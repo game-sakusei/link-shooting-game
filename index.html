@@ -169,7 +169,7 @@ body.inmatch #bombBtn{display:block}
     <button class="dangerbtn endOpenBtn" type="button">⏹ 終了する</button>
   </div>
   <p class="note" id="lobbyErr"></p>
-  <p class="note">PC：WASD＋マウス＋Gキー爆弾／スマホ：左スティック＋右ドラッグ＋攻撃・💣ボタン<br>武器は対戦ごとに銃か槍（2人とも同じ）。爆弾は1人1回だけ、近くで爆発するとハート3つ！<br>素材：Kenney Blaster Kit（CC0）</p>
+  <p class="note">PC：WASD＋マウス＋Gキー爆弾／スマホ：左スティック＋右ドラッグ＋攻撃・💣ボタン<br>武器は対戦ごとに銃か槍（2人とも同じ）。槍は飛ばないよ、近づいて突く近距離武器（当たるとハート2つ、空振りは隙が大きい）。爆弾は1人1回だけ、近くで爆発するとハート3つ！<br>素材：Kenney Blaster Kit（CC0）</p>
 </div>
 
 <div class="panel" id="result">
@@ -220,6 +220,7 @@ function sBeep(go){tone(go?1046:660,go?1046:660,go?.35:.14,"sine",.16);}
 function sWin(){[523,659,784,1046].forEach(function(f,i){tone(f,f,.28,"triangle",.16,i*.13);});}
 function sLose(){[494,440,349,262].forEach(function(f,i){tone(f,f,.3,"triangle",.14,i*.16);});}
 function sThrow(){tone(520,1180,.16,"sine",.09);}
+function sThrust(vol){vol=vol==null?1:vol;tone(880,220,.16,"triangle",.09*vol);tone(1400,500,.1,"sine",.04*vol);}
 function sBoom(vol){
   var ac=audio();if(!ac)return;vol=vol==null?1:vol;
   tone(150,38,.55,"sine",.32*vol);tone(90,30,.7,"triangle",.22*vol,.02);
@@ -734,7 +735,7 @@ function makeChar(bodyCol,accentCol,earCol){
   g.userData={body:body,head:head,footL:footL,footR:footR,armL:armL,armR:armR};
   return g;
 }
-/* cute spear, tip toward +Z (projectile lookAt / foe front) */
+/* cute spear, tip toward +Z (foe front; the viewmodel group flips it) */
 function makeSpearMesh(){
   var g=new THREE.Group();
   var shaft=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,1.05,10),mat(0xc98a5a,.7));
@@ -753,7 +754,12 @@ function makeSpearMesh(){
   return g;
 }
 var weapon="gun"; // gun|spear, same for both players, host picks per round
-var foeGunHolder=null,foeSpearHolder=null,spearHideUntil=0,foeSpearHideUntil=0;
+/* Spear is a melee thrust, never thrown: it only reaches SPEAR_REACH
+   metres, deals 2 damage, and a whiff leaves a long recovery (slower
+   movement + no next thrust) so closing in is a real risk. */
+var SPEAR_REACH=2.5,SPEAR_DAMAGE=2,SPEAR_HIT_CD=620,SPEAR_WHIFF_CD=900;
+var foeGunHolder=null,foeSpearHolder=null;
+var spearAnimAt=-1e9,foeThrustAt=-1e9,spearReadyAt=0,spearSlowUntil=0,crossInRange=false;
 var foeChar=makeChar(0x8fe8d2,0x20bfa5,0x5fd6ba); // mint (recolored by role)
 foeChar.visible=false;scene.add(foeChar);
 var foeGunAnchor=new THREE.Object3D();foeGunAnchor.position.set(.12,.92,.55);foeChar.add(foeGunAnchor);
@@ -789,7 +795,7 @@ function applyWeapon(w){
   spearGroup.visible=(weapon==="spear");
   if(foeGunHolder)foeGunHolder.visible=(weapon==="gun");
   if(foeSpearHolder)foeSpearHolder.visible=(weapon==="spear");
-  $("fireBtn").textContent=(weapon==="spear")?"なげる！":"うつ！";
+  $("fireBtn").textContent=(weapon==="spear")?"つく！":"うつ！";
 }
 applyWeapon("gun");
 var gunTemplate=null,gunWaiters=[];
@@ -930,6 +936,7 @@ function resetPositions(){
   bullets.forEach(function(b){scene.remove(b.mesh);scene.remove(b.trail);});bullets=[];
   bombs.forEach(function(b){scene.remove(b.mesh);if(b.trail)scene.remove(b.trail);});bombs=[];
   myBombLeft=1;foeBombLeft=1;seenBombs={};
+  spearAnimAt=-1e9;foeThrustAt=-1e9;spearReadyAt=0;spearSlowUntil=0;
   if(bombEndTimer){clearTimeout(bombEndTimer);bombEndTimer=null;}
   bombEndPending=false;
   updateBombBtn();
@@ -1552,41 +1559,36 @@ function showHitmark(){
   requestAnimationFrame(function(){h.style.transition="opacity .35s,transform .35s";h.style.opacity="0";h.style.transform="translate(-50%,-50%) rotate(45deg) scale(.9)";});
 }
 
-/* ============ shooting / spear / bomb ============
+/* ============ shooting / spear thrust / bomb ============
    Gun: fast bullet, 1 damage, victim-authoritative instant hit test
-   (rewound), as before. Spear: slower thrown projectile (32 u/s, slight
-   gravity), 2 damage, hit tested on the victim as the spear actually
-   arrives, so it can be dodged. Bomb: 1 per player per round, thrown in
-   an arc, bounces, explodes after a short fuse; anyone (thrower too)
-   within the blast radius with clear line of sight takes 3 damage.
+   (rewound), as before. Spear: melee thrust only — it never leaves the
+   hand. The attacker sends the thrust origin/direction; the victim
+   judges it against their rewound position within SPEAR_REACH, with
+   cover blocking, for 2 damage. A whiff has a long recovery. Bomb: 1
+   per player per round, thrown in an arc, bounces, explodes after a
+   short fuse; anyone (thrower too) within the blast radius with clear
+   line of sight takes 3 damage.
    Each player is authoritative for their own life and reports it back
    (hitme / bombhit + the regular state sync), so lives cannot diverge. */
 var _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_v3=new THREE.Vector3();
-function spawnBullet(origin,dir,color,mine,shotId,opts){
-  opts=opts||{};
-  var kind=opts.kind||"gun",mesh;
-  if(kind==="spear"){
-    mesh=makeSpearMesh();mesh.scale.setScalar(.85);
-  }else{
-    mesh=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),
-      new THREE.MeshBasicMaterial({color:0xffffff}));
-    var glow=new THREE.Mesh(new THREE.SphereGeometry(.115,12,10),
-      new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:.5,depthWrite:false,
-        blending:THREE.AdditiveBlending}));
-    glow.scale.set(1,1,3.4);mesh.add(glow);
-    var halo=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:color,transparent:true,
-      opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));
-    halo.scale.setScalar(.4);mesh.add(halo);
-  }
+function spawnBullet(origin,dir,color,mine,shotId){
+  var mesh=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),
+    new THREE.MeshBasicMaterial({color:0xffffff}));
+  var glow=new THREE.Mesh(new THREE.SphereGeometry(.115,12,10),
+    new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:.5,depthWrite:false,
+      blending:THREE.AdditiveBlending}));
+  glow.scale.set(1,1,3.4);mesh.add(glow);
+  var halo=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:color,transparent:true,
+    opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));
+  halo.scale.setScalar(.4);mesh.add(halo);
   mesh.position.copy(origin);scene.add(mesh);
   mesh.lookAt(origin.clone().add(dir));
   var trailGeo=new THREE.BufferGeometry().setFromPoints([origin.clone(),origin.clone()]);
   var trail=new THREE.Line(trailGeo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,
     opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));
   scene.add(trail);
-  var speed=opts.speed||58;
-  bullets.push({pos:origin.clone(),vel:dir.clone().multiplyScalar(speed),
-    gravity:opts.gravity||0,kind:kind,mesh:mesh,trail:trail,life:2.2,mine:mine,
+  bullets.push({pos:origin.clone(),vel:dir.clone().multiplyScalar(58),
+    mesh:mesh,trail:trail,life:2.2,mine:mine,
     id:shotId,trailPts:[origin.clone()],colorObj:new THREE.Color(color)});
 }
 function removeBulletAt(i){
@@ -1616,10 +1618,48 @@ function damageMe(amount,reason){
   hurtMeEffects(amount>=2);
   if(me.life<=0&&!maybeBombDelayEnd())endRound(false,reason);
 }
+/* Thrust extension 0..1 over ~0.55s: slight wind-up, fast extension,
+   brief hold, then return. Negative during the wind-up. */
+function thrustExt(t){
+  if(t<0||t>.55)return 0;
+  if(t<.08)return -.18*(t/.08);
+  if(t<.20){var k=(t-.08)/.12;return -.18+1.18*(1-Math.pow(1-k,3));}
+  if(t<.30)return 1;
+  var k2=(t-.30)/.25;return 1-k2*k2*(3-2*k2);
+}
+/* Does a thrust from o along d reach the capsule at center? Reach is
+   measured to the capsule's closest approach, so dead-center aim hits
+   at exactly SPEAR_REACH metres center-to-center and no farther;
+   cover between attacker and target blocks it. */
+function spearHitTest(o,d,center){
+  var t=rayCapsule(o,d,center);
+  if(t<0||t>SPEAR_REACH)return false;
+  return t<=rayWalls(o,d,SPEAR_REACH+1)+.05;
+}
+function tryThrust(now){
+  if(now<spearReadyAt)return;
+  audio();
+  var camDir=new THREE.Vector3();camera.getWorldDirection(camDir);
+  var camPos=camera.position.clone();
+  /* Local prediction only picks the recovery length; the victim's side
+     makes the authoritative hit call (handleFoeShot). */
+  var predicted=!!foeId&&spearHitTest(camPos,camDir,foe.pos);
+  spearAnimAt=now;lastShot=now;
+  spearReadyAt=now+(predicted?SPEAR_HIT_CD:SPEAR_WHIFF_CD);
+  spearSlowUntil=now+(predicted?260:620); // whiff = big opening
+  shotSeq++;
+  send({t:"shot",id:shotSeq,w:"spear",
+    o:[Math.round(camPos.x*1000)/1000,Math.round(camPos.y*1000)/1000,Math.round(camPos.z*1000)/1000],
+    d:[Math.round(camDir.x*1000)/1000,Math.round(camDir.y*1000)/1000,Math.round(camDir.z*1000)/1000]});
+  recoil=.4;shake=Math.min(shake+.12,1);
+  sThrust(1);
+  var tip=camPos.clone().addScaledVector(camDir,2.1);
+  burst(tip,predicted?0xffd23f:0xffffff,predicted?10:4,1,.28,.13);
+}
 function tryShoot(now){
   if(state!=="playing"||confirmOpen||me.life<=0||foe.life<=0)return;
-  var isSpear=(weapon==="spear");
-  if(now-lastShot<(isSpear?650:190))return;
+  if(weapon==="spear"){tryThrust(now);return;}
+  if(now-lastShot<190)return;
   lastShot=now;
   audio();
   // 1) crosshair ray from camera center
@@ -1629,34 +1669,21 @@ function tryShoot(now){
   var aimDist=wallDist;
   if(foeId){var ct=rayCapsule(camPos,camDir,foe.pos);if(ct>0&&ct<aimDist)aimDist=ct;}
   var aimPoint=camPos.clone().addScaledVector(camDir,Math.max(aimDist,.6));
-  // 2) projectile leaves the hand/muzzle and converges on the aim point
-  var origin;
-  if(isSpear){
-    var right=new THREE.Vector3().crossVectors(camDir,new THREE.Vector3(0,1,0)).normalize();
-    origin=camPos.clone().addScaledVector(camDir,1.0).addScaledVector(right,.22);
-    origin.y-=.12;
-  }else{
-    origin=new THREE.Vector3();muzzleLocal.getWorldPosition(origin);
-  }
+  // 2) bullet leaves the muzzle and converges on the aim point
+  var origin=new THREE.Vector3();muzzleLocal.getWorldPosition(origin);
   var dir=aimPoint.clone().sub(origin).normalize();
   shotSeq++;
-  spawnBullet(origin,dir,0xff5f9e,true,shotSeq,
-    isSpear?{kind:"spear",speed:32,gravity:3.5}:{kind:"gun",speed:58});
+  spawnBullet(origin,dir,0xff5f9e,true,shotSeq);
   send({t:"shot",id:shotSeq,w:weapon,
     o:[Math.round(origin.x*1000)/1000,Math.round(origin.y*1000)/1000,Math.round(origin.z*1000)/1000],
     d:[Math.round(dir.x*1000)/1000,Math.round(dir.y*1000)/1000,Math.round(dir.z*1000)/1000]});
-  recoil=1;shake=Math.min(shake+(isSpear?.22:.35),1);
-  if(isSpear){
-    spearHideUntil=now+430;sThrow();
-    burst(origin,0xffd23f,6,1,.25,.13);
-  }else{
-    flash.material.opacity=.95;flash.scale.setScalar(1.4+Math.random()*.7);
-    flashSprite.material.opacity=.95;flashSprite.material.rotation=Math.random()*Math.PI;
-    flashSprite.scale.setScalar(.55+Math.random()*.3);
-    muzzleLight.position.copy(origin);muzzleLight.color.set(0xffc46b);muzzleLight.intensity=16;
-    burst(origin,0xffd23f,5,1.1,.22,.13);
-    sShoot(1);
-  }
+  recoil=1;shake=Math.min(shake+.35,1);
+  flash.material.opacity=.95;flash.scale.setScalar(1.4+Math.random()*.7);
+  flashSprite.material.opacity=.95;flashSprite.material.rotation=Math.random()*Math.PI;
+  flashSprite.scale.setScalar(.55+Math.random()*.3);
+  muzzleLight.position.copy(origin);muzzleLight.color.set(0xffc46b);muzzleLight.intensity=16;
+  burst(origin,0xffd23f,5,1.1,.22,.13);
+  sShoot(1);
 }
 function rewindPos(){
   var back=clamp(150+rttMs/2,150,450),target=performance.now()-back;
@@ -1681,28 +1708,36 @@ function handleFoeShot(d){
   if(seenShots[shotKey])return;            // de-dupe
   seenShots[shotKey]=now;
   var isSpear=(d.w==="spear")||(!d.w&&weapon==="spear");
-  if(now-lastFoeShotAt<(isSpear?350:90))return; // rate-limit abuse
+  if(now-lastFoeShotAt<(isSpear?480:90))return; // rate-limit abuse
   lastFoeShotAt=now;
   var o=new THREE.Vector3(d.o[0],d.o[1],d.o[2]);
   var dir=new THREE.Vector3(d.d[0],d.d[1],d.d[2]).normalize();
-  // sanity: origin near the foe's newest reported position
+  // sanity: origin near the foe's newest reported position (a thrust
+  // origin is the attacker's eye, so it must be right at the attacker)
   var ref=foe.buf.length?foe.buf[foe.buf.length-1]:foe.pos;
-  if(o.distanceTo(_v1.set(ref.x,1.2,ref.z))>5.5)return;
-  spawnBullet(o,dir,0x2fd6b5,false,d.id,
-    isSpear?{kind:"spear",speed:32,gravity:3.5}:{kind:"gun",speed:58});
+  if(o.distanceTo(_v1.set(ref.x,1.2,ref.z))>(isSpear?2.2:5.5))return;
   var dist=o.distanceTo(me.pos);
   if(isSpear){
-    foeSpearHideUntil=now+430;
-    sThrow();
-  }else{
-    foeFlashSprite.position.copy(o);foeFlashSprite.material.opacity=.9;
-    foeFlashSprite.material.rotation=Math.random()*Math.PI;
-    muzzleLight.position.copy(o);muzzleLight.color.set(0x7fe3cf);muzzleLight.intensity=10;
-    burst(o,0x7fe3cf,5,1.1,.22,.13);
-    sShoot(clamp(1.1-dist/38,.12,1));
+    /* Melee thrust: animate the foe's spear, judge the hit here on the
+       victim side against the rewound position. Nothing flies. */
+    foeThrustAt=now;
+    sThrust(clamp(1.1-dist/14,.08,1));
+    if(state==="playing"&&me.life>0&&spearHitTest(o,dir,rewindPos())){
+      var tip=o.clone().addScaledVector(dir,Math.min(dist,SPEAR_REACH));
+      burst(tip,0xffd23f,22,2.4,.5,.22);
+      spawnRing(tip,0xffd23f,1.8,.4);
+      send({t:"hitme",id:d.id,life:Math.max(0,me.life-SPEAR_DAMAGE)});
+      damageMe(SPEAR_DAMAGE,"槍が当たってしまった…");
+    }
+    return;
   }
+  spawnBullet(o,dir,0x2fd6b5,false,d.id);
+  foeFlashSprite.position.copy(o);foeFlashSprite.material.opacity=.9;
+  foeFlashSprite.material.rotation=Math.random()*Math.PI;
+  muzzleLight.position.copy(o);muzzleLight.color.set(0x7fe3cf);muzzleLight.intensity=10;
+  burst(o,0x7fe3cf,5,1.1,.22,.13);
+  sShoot(clamp(1.1-dist/38,.12,1));
   if(state!=="playing")return;
-  if(isSpear)return; // spear damage is tested as it arrives (updateBullets)
   // gun: victim-authoritative hit test, rewound by interp delay + one-way
   // latency so shots land where the shooter actually saw the target
   var hitT=rayCapsule(o,dir,rewindPos());
@@ -1717,27 +1752,11 @@ function handleFoeShot(d){
 function updateBullets(dt){
   for(var i=bullets.length-1;i>=0;i--){
     var b=bullets[i];
-    b.vel.y-=b.gravity*dt;
     var next=b.pos.clone().addScaledVector(b.vel,dt);
     var segLen=b.pos.distanceTo(next);
     var segDir=segLen>1e-6?next.clone().sub(b.pos).divideScalar(segLen):b.vel.clone().normalize();
     var hitWallT=segBox(b.pos,next);
     var endPos=next,dead=false;
-    /* foe spear: victim-authoritative arrival hit test (2 damage).
-       Rewound position compensates the shooter's view, as with the gun. */
-    if(!b.mine&&b.kind==="spear"&&state==="playing"){
-      var capT=rayCapsule(b.pos,segDir,rewindPos());
-      if(capT>=0&&capT<=segLen&&(hitWallT<0||capT<=hitWallT+.05)){
-        endPos=b.pos.clone().addScaledVector(segDir,capT);dead=true;
-        burst(endPos.clone(),0xffd23f,22,2.4,.5,.22);
-        spawnRing(endPos.clone(),0xffd23f,1.8,.4);
-        send({t:"hitme",id:b.id,life:Math.max(0,me.life-2)});
-        b.pos.copy(endPos);b.mesh.position.copy(endPos);
-        removeBulletAt(i);
-        damageMe(2,"槍が当たってしまった…");
-        continue;
-      }
-    }
     if(hitWallT>=0){endPos=b.pos.clone().addScaledVector(segDir,hitWallT);dead=true;
       burst(endPos,STAGES[currentStage].decor[0],14,2,.45,.17);
       burst(endPos,0xffffff,6,1.2,.3,.13);
@@ -2135,6 +2154,7 @@ function step(dt,now){
       if(len>1){f/=len;s/=len;}
       var dash=(keys.ShiftLeft||keys.ShiftRight||dashTouch);
       var speed=dash?9.2:5.6;
+      if(now<spearSlowUntil)speed*=.45; // thrust recovery, worst on a whiff
       var sin=Math.sin(me.yaw),cos=Math.cos(me.yaw);
       // forward = (-sin,-cos), right = (cos,-sin)
       var vx=(-sin*f+cos*s)*speed,vz=(-cos*f-sin*s)*speed;
@@ -2176,11 +2196,18 @@ function step(dt,now){
     foeChar.visible=false;
   }
   recoil=Math.max(0,recoil-dt*7);
-  spearGroup.visible=(weapon==="spear"&&now>=spearHideUntil);
-  if(foeSpearHolder)foeSpearHolder.visible=(weapon==="spear"&&now>=foeSpearHideUntil);
-  spearGroup.position.z=-.78+recoil*.16;
-  spearGroup.position.y=-.30+(moving?Math.sin(bobT*2)*.012:Math.sin(now*.0018)*.006)+recoil*.05;
-  spearGroup.rotation.x=.04+recoil*.45;
+  spearGroup.visible=(weapon==="spear");
+  if(foeSpearHolder)foeSpearHolder.visible=(weapon==="spear");
+  /* thrust animation: spear lunges toward the crosshair and returns;
+     while recovering (longest after a whiff) it droops to show the opening */
+  var ext=thrustExt((now-spearAnimAt)/1000);
+  var droop=(weapon==="spear"&&now<spearReadyAt)
+    ?clamp((now-spearAnimAt-450)/200,0,1):0;
+  spearGroup.position.x=.34-ext*.16;
+  spearGroup.position.z=-.78-ext*.62;
+  spearGroup.position.y=-.30+(moving?Math.sin(bobT*2)*.012:Math.sin(now*.0018)*.006)+ext*.05-droop*.07;
+  spearGroup.rotation.x=.04-ext*.08+droop*.3;
+  spearGroup.rotation.z=.10-ext*.06;
   gunGroup.position.z=-.62+recoil*.09;
   gunGroup.position.y=-.30+(moving?Math.sin(bobT*2)*.012:Math.sin(now*.0018)*.006)+recoil*.03;
   gunGroup.rotation.x=recoil*.22;
@@ -2231,6 +2258,26 @@ function step(dt,now){
     foeBlob.position.set(foe.pos.x,.045,foe.pos.z);
     var blobScale=1-clamp(foeChar.position.y,0,.4)*.5;
     foeBlob.scale.set(blobScale,blobScale,1);
+  }
+  /* foe thrust animation (spear lunges forward, never leaves the hand) */
+  if(foeSpearHolder){
+    var fext=thrustExt((now-foeThrustAt)/1000);
+    foeSpearHolder.position.set(-fext*.06,.06+fext*.04,.25+fext*.8);
+    foeSpearHolder.rotation.x=-.06+fext*.04;
+  }
+  /* crosshair turns gold when a thrust would connect right now */
+  var inRange=false;
+  if(weapon==="spear"&&state==="playing"&&foeId&&foe.life>0){
+    var camDir2=new THREE.Vector3();camera.getWorldDirection(camDir2);
+    inRange=spearHitTest(camera.position,camDir2,foe.pos);
+  }
+  if(inRange!==crossInRange){
+    crossInRange=inRange;
+    var crossEl=$("cross");
+    crossEl.style.boxShadow=inRange
+      ?"0 0 0 3px rgba(255,210,63,.95),0 2px 10px rgba(0,0,0,.35)":"";
+    crossEl.style.transform=inRange
+      ?"translate(-50%,-50%) scale(1.18)":"translate(-50%,-50%)";
   }
   lastMoving=moving;
   if(myHitT>0)myHitT-=dt;
