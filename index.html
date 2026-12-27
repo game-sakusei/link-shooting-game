@@ -87,6 +87,8 @@ body.lowlife #dmg.flash{opacity:1}
 .subbtn{transition:filter .15s,transform .08s;background:linear-gradient(180deg,#ffffff,#dffaf2)}
 @media(hover:hover){.bigbtn:hover,.subbtn:hover{filter:brightness(1.07)}}
 .subbtn:active{transform:translateY(3px)}
+.solobtn{display:block;width:100%;min-height:58px;border:0;border-radius:18px;background:linear-gradient(180deg,#5fe3c8,#17b894);color:#fff;font:inherit;font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 6px 0 #0d7a66,0 10px 20px rgba(23,184,148,.4);margin:12px 0 4px;padding:12px}
+.solobtn:active{transform:translateY(4px);box-shadow:0 2px 0 #0d7a66}
 #stageNote{font-weight:800;color:#b04a7d;background:#fff0f6;border:2px dashed #ffb7d1;border-radius:14px;padding:7px 10px}
 #stick{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 #knob{background:radial-gradient(circle at 35% 30%,#fff,#ffd3e4);box-shadow:0 4px 12px rgba(120,60,110,.35)}
@@ -315,7 +317,9 @@ body.mode-melon.inmatch #melonRule{display:block}
 <div id="toolPad"></div>
 <div class="panel" id="lobby">
   <h1>🎮 リンク対戦ゲームセット 🐰🐱</h1>
-  <p>招待リンクを送って<b>1たい1</b>で対戦だよ。<br>遊ぶゲームを選んでね（ホストが選ぶよ）。</p>
+  <p>招待リンクを送って<b>1たい1</b>で対戦だよ。<br>遊ぶゲームを選んでね（ホストが選ぶよ）。<br><b>1人でもBOT相手に全12モード練習できるよ。</b></p>
+  <button class="solobtn" id="soloBtn" type="button">🤖 1人練習をはじめる</button>
+  <p class="note">下でゲームを選んでから押してね。相手なしでそのまま始まるよ。</p>
   <div class="modeMenu" id="modeMenuLobby"></div>
   <div class="diffMenu" id="diffMenuLobby"></div>
   <p class="note" id="modeNote"></p>
@@ -351,6 +355,7 @@ body.mode-melon.inmatch #melonRule{display:block}
   <p id="endedScore"></p>
   <p id="endedSub"></p>
   <button class="bigbtn" id="endedNewBtn" type="button">新しい部屋を作る</button>
+  <button class="solobtn" id="endedSoloBtn" type="button">🤖 1人練習する</button>
   <p class="note">新しい招待リンクを相手に送って、また遊んでね。</p>
 </div>
 
@@ -1016,6 +1021,7 @@ var MODES={
 };
 var MODE_ORDER=["shoot","box","sumo","snow","tug","daruma","bike","boss","melon","eat","toilet","treasure"];
 var gameMode="shoot";
+var solo=false; /* 1人練習: BOTがゲスト役を務める */
 var selectedMode="shoot";
 function isBoxing(){return gameMode==="box";}
 function modeIs(m){return gameMode===m;}
@@ -1447,7 +1453,7 @@ function applyMode(m){
     me.life=MAXLIFE;foe.life=MAXLIFE;updateHearts();}
   document.querySelector("#myLifeBox .who").textContent="あなた";
   document.querySelector("#foeLifeBox .who").textContent=
-    m==="boss"?"なかま":(m==="melon"?"あいて":"あいて");
+    solo?(m==="boss"?"なかまBOT":"BOT"):(m==="boss"?"なかま":"あいて");
   if(m==="boss"&&typeof resetBoss==="function")resetBoss();
   else if(boss)boss.visible=false;
   if(m==="toilet"&&typeof setupToilets==="function")setupToilets();
@@ -1754,8 +1760,9 @@ function updateHearts(){
 }
 function setStatus(t){$("status").textContent=t;}
 function updateScore(){
-  $("score").innerHTML='<span class="me">あなた '+myWins+'勝</span> - <span class="foe">'+foeWins+'勝 あいて</span>';
-  var sc="通算 あなた "+myWins+"勝"+foeWins+"敗 ／ あいて "+foeWins+"勝"+myWins+"敗";
+  var foeName=solo?"BOT":"あいて";
+  $("score").innerHTML='<span class="me">あなた '+myWins+'勝</span> - <span class="foe">'+foeWins+'勝 '+foeName+'</span>';
+  var sc="通算 あなた "+myWins+"勝"+foeWins+"敗 ／ "+foeName+" "+foeWins+"勝"+myWins+"敗";
   var lines=[];
   MODE_ORDER.forEach(function(id){
     var w=winsByMode[id];
@@ -1935,6 +1942,7 @@ function hashTag(str){
   return (h2>>>0).toString(36)+(h1>>>0).toString(36);
 }
 function send(obj){
+  if(solo){soloIntercept(obj);return;}
   obj.mid=myId+":"+(++msgSeq);obj.from=myId;
   if(roomSecret)obj.tag=hashTag(roomSecret+"|"+JSON.stringify(obj));
   var payload=JSON.stringify(obj);
@@ -2096,6 +2104,8 @@ document.addEventListener("visibilitychange",function(){
    mode "new"  -> fresh room + fresh invite link (host)
    mode "retry"-> reconnect to the same room in the same role */
 function enterRoom(mode){
+  solo=false;
+  var lb=$("leaveBtn");if(lb)lb.textContent="待ち画面に戻る";
   audio();lobbyError("");quitToken++;closeConfirm();$("ended").style.display="none";
   destroyNet(true);
   swapSides=false;round=0;claimAt=Date.now();peers={};
@@ -2131,7 +2141,7 @@ function enterRoom(mode){
   startNet();
 }
 function onDisconnect(){
-  if(state==="ended")return;
+  if(solo||state==="ended")return;
   closeConfirm();
   var wasPlaying=(state==="playing"||state==="countdown");
   foeId=null;guestStartedRound=0;foeStateRound=0;wantRematch=false;foeChar.visible=false;foeStateSeq=-1;
@@ -2179,12 +2189,13 @@ function hostStartRound(){
 }
 function beginCountdown(){
   resetPositions();closeConfirm();
+  if(solo)botResetRound();
   $("lobby").style.display="none";$("result").style.display="none";$("ended").style.display="none";
   document.body.classList.add("playing");document.body.classList.add("inmatch");$("cross").style.display="block";
   state="countdown";
   setStatus("まもなく開始！");
   var n=3;
-  var sub=modeLabel()+(gameMode==="shoot"?"（"+weaponLabel()+"）":"")
+  var sub=(solo?"🤖 1人練習　":"")+modeLabel()+(gameMode==="shoot"?"（"+weaponLabel()+"）":"")
     +"／"+STAGES[currentStage].icon+" "+STAGES[currentStage].name;
   if(gameMode==="sumo")sub="🤼 はっけよい…　"+sub;
   else if(gameMode==="daruma")sub=(role===oniRole?"👹 あなたが鬼！クリックで振り向く":"🏃 鬼にタッチしたら勝ち！")+"　"+sub;
@@ -2748,7 +2759,7 @@ function modeStatusText(){
     case "tug":return "🪢 連打＋タイミングで引け！";
     case "daruma":return role===oniRole?"👹 鬼！クリックで振り向く":"🏃 止まれと言われたら止まれ！";
     case "bike":return "🚴 ペダル連打！2周でゴール";
-    case "boss":return "🐲 弱点を狙って2人で倒せ！";
+    case "boss":return solo?"🐲 BOTと協力して弱点を狙え！":"🐲 弱点を狙って2人で倒せ！";
     case "melon":return role===melonAttacker?"🍉 画面の指示を見て進んで「叩く！」":"🍉 ボタンで方向を伝えて「叩け！」";
     case "eat":return "🍜 噛むタイミングと水が大事！";
     case "toilet":return "🚽 洗剤→待つ→ブラシ→シャワー！";
@@ -3036,8 +3047,14 @@ function updateSnowballs(dt){
       damageMe(1,"雪玉が当たってしまった…");
       continue;
     }
-    if(b.mine&&foeId&&segCapsule(prev,b.pos,foe.pos))
+    if(b.mine&&foeId&&segCapsule(prev,b.pos,foe.pos)){
       burst(b.pos.clone(),0xffffff,12,1.8,.4,.2);
+      if(solo&&state==="playing"&&foe.life>0){
+        scene.remove(b.mesh);snowballs.splice(i,1);
+        botDamage(1,b.id);
+        continue;
+      }
+    }
   }
 }
 /* ---- host verdicts (ring-out / rope / daruma / race) ---- */
@@ -3647,6 +3664,15 @@ function updateBossClient(dt,now){
       damageMe(1,"ボスの攻撃が当たってしまった…");
       continue;
     }
+    if(!dead&&solo&&state==="playing"&&foe.life>0&&
+       performance.now()>botBossHurtAt&&segCapsule(prev,b.pos,foe.pos)){
+      botBossHurtAt=performance.now()+700;
+      foe.life=Math.max(0,foe.life-1);updateHearts();foeHitT=.35;
+      burst(foe.pos.clone().setY(1.3),0xff5f6b,24,2.6,.5,.24);
+      if(foe.life<=0)setStatus("なかまBOTが倒れた…あとは任せた！");
+      scene.remove(b.mesh);bossShots.splice(i,1);
+      continue;
+    }
     if(dead){
       burst(b.pos.clone(),0xff9ec2,10,1.6,.35,.16);
       scene.remove(b.mesh);bossShots.splice(i,1);
@@ -3662,6 +3688,11 @@ function updateBossClient(dt,now){
       burst(pos,0xffd23f,40,4,.7,.26);
       spawnRing(pos,0xff9e5f,a.r*1.7,.6);
       sBoom(clamp(1.1-Math.hypot(me.pos.x-a.x,me.pos.z-a.z)/26,.15,1));
+      if(solo&&state==="playing"&&foe.life>0&&
+         Math.hypot(foe.pos.x-a.x,foe.pos.z-a.z)<=a.r){
+        foe.life=Math.max(0,foe.life-(bossDiff>=8?2:1));updateHearts();foeHitT=.35;
+        if(foe.life<=0)setStatus("なかまBOTが倒れた…あとは任せた！");
+      }
       if(state==="playing"&&me.life>0&&
          Math.hypot(me.pos.x-a.x,me.pos.z-a.z)<=a.r){
         knockVel.add(new THREE.Vector3(me.pos.x-a.x,0,me.pos.z-a.z)
@@ -3743,6 +3774,12 @@ function hostMelonTurn(turn){
 function applyMelonTurn(){
   melonStartAt=performance.now();
   melonSpawnPos();placeMelon();updateMelonRoles();
+  if(solo){ /* BOT takes the other role's start position */
+    if(melonAttacker==="guest"){botPos.set(0,0,12);botYaw=0;botGuideCmd="";botSwingQueued=false;}
+    else{botPos.set(7.5,0,8.5);botYaw=Math.atan2(7.5,8.5);}
+    botVel.set(0,0,0);
+    foe.buf=[{x:botPos.x,z:botPos.z,yaw:botYaw,pitch:0,moving:false,at:performance.now()}];
+  }
   $("guideMsg").style.display="none";
   bigMsg(role===melonAttacker?"🙈 あなたの番！":"📣 指示してあげて！",
     role===melonAttacker?"画面の指示を見て進んで、「叩け！」で叩いて！":"下のボタンで方向を伝えてね",2200);
@@ -3759,7 +3796,7 @@ function melonTurnDone(timeMs){
   }else{
     var h=melonTimes.host,g=melonTimes.guest;
     var hOk=h!=null&&h<=60000,gOk=g!=null&&g<=60000;
-    var reason="ホスト "+(hOk?fmtTime(h):"時間切れ")+" ／ ゲスト "+(gOk?fmtTime(g):"時間切れ");
+    var reason=(solo?"あなた ":"ホスト ")+(hOk?fmtTime(h):"時間切れ")+" ／ "+(solo?"BOT ":"ゲスト ")+(gOk?fmtTime(g):"時間切れ");
     if(hOk&&gOk&&Math.abs(h-g)<50)hostVerdict("draw",reason);
     else if(hOk&&(!gOk||h<g))hostVerdict("host",reason);
     else if(gOk)hostVerdict("guest",reason);
@@ -4015,7 +4052,7 @@ function applyToiletAction(id,tool,quality,fromRole){
   if(fromRole==="host")toiletFeedback(t,ok);
   if(toiletScore.host>=3||toiletScore.guest>=3){
     hostVerdict(toiletScore.host>=3?"host":"guest",
-      "ピカピカ対決 ホスト "+toiletScore.host+" - "+toiletScore.guest+" ゲスト");
+      "ピカピカ対決 "+(solo?"あなた":"ホスト")+" "+toiletScore.host+" - "+toiletScore.guest+" "+(solo?"BOT":"ゲスト"));
   }
   updateModeHud();
 }
@@ -4413,6 +4450,19 @@ function explodeBomb(b){
     me.life=Math.max(0,me.life-dmg);updateHearts();
     hurtMeEffects(true);
   }
+  if(solo&&foe.life>0){
+    var distFoe=pos.distanceTo(foe.pos.clone().setY(.9)),dmgFoe=0;
+    if(distFoe<=BOMB_RADIUS){
+      var wallTF=segBox(pos,foe.pos.clone().setY(.9));
+      if(!(wallTF>=0&&wallTF<distFoe-.35))dmgFoe=BOMB_DAMAGE;
+    }
+    if(dmgFoe>0){
+      foe.life=Math.max(0,foe.life-dmgFoe);updateHearts();foeHitT=.4;
+      burst(foe.pos.clone().setY(1.25),0xffd23f,34,3.4,.65,.28);
+      popClass($("foeLifeBox"),"hitpop");sHit();showHitmark();
+    }
+    if(foe.life<=0)scheduleBombEndCheck();
+  }
   send({t:"bombhit",id:b.id,round:round,life:me.life,dmg:dmg});
   sendState(false);
   if(me.life<=0)scheduleBombEndCheck();
@@ -4495,9 +4545,11 @@ function openConfirm(){
   confirmOpen=true;firing=false;keys={};
   stickVec.x=0;stickVec.y=0;
   if(document.pointerLockElement)document.exitPointerLock();
-  $("confirmText").textContent=foeId
-    ?"相手にも「相手が終了しました」と伝わります。通算 あなた "+myWins+"勝"+foeWins+"敗です。"
-    :"部屋を閉じて終了します。";
+  $("confirmText").textContent=solo
+    ?"1人練習を終了します。通算 あなた "+myWins+"勝"+foeWins+"敗です。"
+    :(foeId
+      ?"相手にも「相手が終了しました」と伝わります。通算 あなた "+myWins+"勝"+foeWins+"敗です。"
+      :"部屋を閉じて終了します。");
   $("confirmWrap").classList.add("open");
 }
 function closeConfirm(){
@@ -4515,7 +4567,9 @@ function showEnded(who){
   updateScore();
   if(who==="me"){
     $("endedTitle").textContent="👋 あなたが終了しました";
-    $("endedSub").textContent="相手にも終了を伝えました。また遊ぶときは新しい部屋を作って招待リンクを送ってね。";
+    $("endedSub").textContent=solo
+      ?"また1人練習するか、新しい部屋を作って招待リンクを送ってね。"
+      :"相手にも終了を伝えました。また遊ぶときは新しい部屋を作って招待リンクを送ってね。";
     setStatus("あなたが終了しました");
   }else{
     $("endedTitle").textContent="👋 相手が終了しました";
@@ -4671,6 +4725,8 @@ document.querySelectorAll(".endOpenBtn").forEach(function(btn){
 $("confirmCancelBtn").addEventListener("click",function(){audio();closeConfirm();});
 $("confirmEndBtn").addEventListener("click",function(){quitGame();});
 $("endedNewBtn").addEventListener("click",function(){audio();enterRoom("new");});
+$("soloBtn").addEventListener("click",function(){startSolo();});
+$("endedSoloBtn").addEventListener("click",function(){startSolo();});
 $("eatBiteBtn").addEventListener("click",eatBite);
 $("eatChewBtn").addEventListener("click",eatChew);
 $("eatSwallowBtn").addEventListener("click",eatSwallow);
@@ -4684,6 +4740,455 @@ document.querySelectorAll("#guidePad button").forEach(function(btn){
     setStatus("「"+btn.getAttribute("data-guide")+"」と伝えた！");
   });
 });
+
+
+/* ============ 1人練習 BOT ============
+   The BOT plays the guest role locally: it moves/acts on its own and
+   talks to the host logic through the same onData messages a real
+   guest would send (state/shot/punch/snow/pull/...), while the
+   player's outgoing messages are intercepted in send() and judged
+   against the BOT instead of going to the network. That keeps every
+   mode's existing rules, host verdicts and rematch flow intact. */
+var botPos=new THREE.Vector3(15,0,-15),botYaw=0,botVel=new THREE.Vector3();
+var botNextAtkAt=0,botNextSampleAt=0,botStrafe=1,botStrafeAt=0,botSeq=0;
+var botGuardUntil=0,botStunUntil=0,botStamina=100,botSnow=3,botMakingUntil=0;
+var botBombUsed=false,botBossHurtAt=0,botSlowUntil=0;
+var botTheta=0,botLane=1.1,botSpeed=0;
+var botEatProg=0,botEatDelayUntil=0,botSabotageAt=0;
+var botGuideCmd="",botSwingQueued=false,botGuideSentAt=0,botGuideLastCmd="";
+var botDigId=-1,botDigProg=0,botDigOrder=[];
+var botToiletId=-1,botActAt=0;
+var botTurnAt=0,botMistakeUntil=0,botCaughtAt=0;
+var botCheckPos=new THREE.Vector3(),botCheckAt=0,botSideUntil=0,botSideDir=1;
+function startSolo(){
+  audio();lobbyError("");quitToken++;closeConfirm();
+  destroyNet(true); /* leave any 2P room cleanly */
+  solo=true;role="host";foeId="bot";lastFoeMsgAt=Date.now();
+  round=0;swapSides=false;darumaTurn=0;scoreCountedRound=0;
+  myWins=0;foeWins=0;MODE_ORDER.forEach(function(id){winsByMode[id]={me:0,foe:0};});
+  updateScore();
+  recolorFoe(false);
+  foeChar.visible=true;
+  $("leaveBtn").textContent="ロビーに戻る（2人対戦）";
+  applyMode(selectedMode);updateModeUI();
+  hostStartRound();
+}
+function botResetRound(){
+  botPos.copy(foe.pos);botYaw=foe.yaw;botVel.set(0,0,0);
+  botNextAtkAt=performance.now()+1400;botStrafe=Math.random()<.5?-1:1;
+  botStrafeAt=0;botGuardUntil=0;botStunUntil=0;botStamina=100;
+  botSnow=3;botMakingUntil=0;foeMaking=false;foeGuarding=false;
+  botBombUsed=false;botBossHurtAt=0;botSlowUntil=0;
+  botTheta=0;botLane=1.1;botSpeed=0;foeProg=0;
+  botEatProg=0;botEatDelayUntil=0;botSabotageAt=performance.now()+9000;
+  botGuideCmd="";botSwingQueued=false;botGuideSentAt=0;botGuideLastCmd="";
+  botDigId=-1;botDigProg=0;
+  botDigOrder=digSpots.map(function(sp){return sp.id;})
+    .sort(function(){return Math.random()-.5;});
+  botToiletId=-1;botActAt=0;botTurnAt=0;botMistakeUntil=0;botCaughtAt=0;
+  botCheckAt=0;botSideUntil=0;
+  foeChar.visible=true;
+  foe.buf=[{x:botPos.x,z:botPos.z,yaw:botYaw,pitch:0,moving:false,at:performance.now()}];
+  botSample(performance.now(),false);
+}
+function botSample(now,moving){
+  foe.buf.push({x:botPos.x,z:botPos.z,yaw:botYaw,pitch:0,moving:!!moving,at:now});
+  if(foe.buf.length>14)foe.buf.shift();
+  lastFoeMsgAt=Date.now();
+}
+function botMsg(obj){obj.from="bot";onData(obj);}
+function botDamage(amount,id,extra){
+  if(foe.life<=0||state!=="playing")return;
+  foe.life=Math.max(0,foe.life-amount);updateHearts();
+  var m={t:"hitme",id:id,life:foe.life,dmg:amount};
+  if(extra)for(var k in extra)m[k]=extra[k];
+  botMsg(m);
+}
+/* player's outgoing traffic, judged against the BOT */
+function soloIntercept(obj){
+  var now=performance.now();
+  if(obj.t==="shot"&&gameMode==="shoot"&&state==="playing"&&foe.life>0&&obj.o&&obj.d){
+    var o=new THREE.Vector3(obj.o[0],obj.o[1],obj.o[2]);
+    var d=new THREE.Vector3(obj.d[0],obj.d[1],obj.d[2]).normalize();
+    if(obj.w==="spear"){
+      if(spearHitTest(o,d,foe.pos))botDamage(SPEAR_DAMAGE,obj.id);
+    }else{
+      var hitT=rayCapsule(o,d,foe.pos);
+      if(hitT>0&&hitT<=rayWalls(o,d,90)+.05)botDamage(1,obj.id);
+    }
+    return;
+  }
+  if(obj.t==="punch"&&(gameMode==="box"||gameMode==="sumo")&&state==="playing"&&foe.life>0&&obj.o&&obj.d){
+    var side=obj.side==="R"?"R":"L",spec=punchSpec(side);
+    var po=new THREE.Vector3(obj.o[0],obj.o[1],obj.o[2]);
+    var pd=new THREE.Vector3(obj.d[0],obj.d[1],obj.d[2]).normalize();
+    if(!spearHitTest(po,pd,foe.pos,spec.reach))return;
+    var away=botPos.clone().sub(me.pos).setY(0);
+    if(away.lengthSq()<.01)away.set(pd.x,0,pd.z);
+    away.normalize();
+    if(gameMode==="sumo"&&side==="R"){
+      var ang=.85,ca=Math.cos(ang),sa=Math.sin(ang);
+      away.set(away.x*ca-away.z*sa,0,away.x*sa+away.z*ca);
+    }
+    var botFwd=new THREE.Vector3(-Math.sin(botYaw),0,-Math.cos(botYaw));
+    var toMe=me.pos.clone().sub(botPos).setY(0).normalize();
+    if(now<botGuardUntil&&botFwd.dot(toMe)>.3){
+      botStamina-=(gameMode==="sumo"?(side==="R"?30:18):(side==="R"?26:17));
+      botVel.addScaledVector(away,spec.knock*.24);
+      var dmg=(gameMode==="sumo"&&side==="R")?1:0,broke=botStamina<=0;
+      if(broke){botStamina=0;botGuardUntil=0;botStunUntil=now+(gameMode==="sumo"?900:1300);
+        if(gameMode==="sumo")dmg=Math.max(dmg,1);}
+      if(dmg>0)botDamage(dmg,obj.id,{blocked:1,brk:broke?1:0});
+      else botMsg({t:"hitme",id:obj.id,life:foe.life,blocked:1,brk:broke?1:0});
+      return;
+    }
+    botVel.addScaledVector(away,spec.knock);
+    botDamage(spec.dmg,obj.id);
+    return;
+  }
+  if(obj.t==="guide"&&gameMode==="melon"){
+    botGuideCmd=obj.cmd||"";
+    if(botGuideCmd.indexOf("叩け")>=0)botSwingQueued=true;
+    return;
+  }
+  if(obj.t==="sabotage"&&gameMode==="eat"){
+    botEatDelayUntil=now+2800;
+    setStatus("🌶️ BOTに激辛追加！チャンス！");
+    return;
+  }
+  if(obj.t==="toiletSabotage"&&gameMode==="toilet"){
+    botSlowUntil=now+2200;
+    burst(botPos.clone().setY(1.2),0x9fe8ff,30,3,.6,.24);
+    setStatus("💦 BOTに水しぶき！チャンス！");
+    return;
+  }
+  /* everything else (start/state/verdict/boss sync/...) is already
+     applied locally on the host side */
+}
+function botFace(x,z,dt,rate){
+  var dx=x-botPos.x,dz=z-botPos.z;
+  if(dx*dx+dz*dz<.0001)return;
+  var target=Math.atan2(-dx,-dz);
+  botYaw=angleLerp(botYaw,target,Math.min(1,dt*(rate||7)));
+}
+function botMoveToward(x,z,speed,dt,stopDist){
+  var dx=x-botPos.x,dz=z-botPos.z,dist=Math.hypot(dx,dz);
+  if(dist<=(stopDist||0))return dist;
+  var now=performance.now();
+  /* stuck on a cover block? sidestep around it for a moment */
+  if(now<botSideUntil){
+    botPos.x+=(-dz/dist)*botSideDir*speed*dt;
+    botPos.z+=(dx/dist)*botSideDir*speed*dt;
+    collideCircle(botPos);
+    return dist;
+  }
+  if(now-botCheckAt>700){
+    if(botCheckAt&&botPos.distanceTo(botCheckPos)<.28&&dist>(stopDist||0)+1.2){
+      botSideUntil=now+650;botSideDir=Math.random()<.5?-1:1;
+    }
+    botCheckPos.copy(botPos);botCheckAt=now;
+  }
+  var step=Math.min(dist-(stopDist||0),speed*dt);
+  botPos.x+=dx/dist*step;botPos.z+=dz/dist*step;
+  collideCircle(botPos);
+  return dist;
+}
+function botStrafeMove(speed,dt){
+  var rx=Math.cos(botYaw),rz=-Math.sin(botYaw);
+  botPos.x+=rx*botStrafe*speed*dt;botPos.z+=rz*botStrafe*speed*dt;
+  collideCircle(botPos);
+}
+function botEye(){return new THREE.Vector3(botPos.x,1.45,botPos.z);}
+function botAimAt(target,err){
+  var d=target.clone().sub(botEye()).normalize();
+  d.x+=(Math.random()*2-1)*err;d.y+=(Math.random()*2-1)*err*.6;
+  d.z+=(Math.random()*2-1)*err;
+  return d.normalize();
+}
+function updateBot(dt,now){
+  if(state!=="playing"&&state!=="countdown")return;
+  var moving=false;
+  if(now>botStrafeAt){botStrafeAt=now+1400+Math.random()*1600;
+    if(Math.random()<.6)botStrafe*=-1;}
+  botStamina=Math.min(100,botStamina+22*dt);
+  foeGuarding=now<botGuardUntil;
+  foeStamina=botStamina;
+  var distMe=Math.hypot(me.pos.x-botPos.x,me.pos.z-botPos.z);
+  var stunned=now<botStunUntil;
+  if(state==="playing"&&!stunned){
+    if(gameMode==="shoot"){
+      botFace(me.pos.x,me.pos.z,dt,6);
+      var want=weapon==="spear"?1.9:10.5;
+      if(distMe>want+1.5)moving=botMoveToward(me.pos.x,me.pos.z,weapon==="spear"?7.6:6.4,dt,want)>0;
+      else if(distMe<want-2.5)moving=botMoveToward(me.pos.x*2-botPos.x,me.pos.z*2-botPos.z,5.2,dt,0)>0;
+      else{botStrafeMove(3.4,dt);moving=true;}
+      if(foe.life>0&&me.life>0&&now>botNextAtkAt){
+        if(weapon==="spear"){
+          if(distMe<2.6){
+            botNextAtkAt=now+1000+Math.random()*450;botSeq++;
+            var so=botEye(),sd=botAimAt(me.pos.clone().setY(1.2),.05);
+            botMsg({t:"shot",id:"bot"+botSeq,w:"spear",
+              o:[so.x,so.y,so.z],d:[sd.x,sd.y,sd.z]});
+          }else botNextAtkAt=now+220;
+        }else{
+          botNextAtkAt=now+820+Math.random()*420;botSeq++;
+          var go=botEye(),gd=botAimAt(me.pos.clone().setY(1.2),.038+distMe*.0016);
+          botMsg({t:"shot",id:"bot"+botSeq,w:"gun",
+            o:[go.x,go.y,go.z],d:[gd.x,gd.y,gd.z]});
+          if(!botBombUsed&&distMe>6&&distMe<15&&Math.random()<.3){
+            botBombUsed=true;botSeq++;
+            var bo=botEye(),bd=me.pos.clone().sub(botPos).setY(0).normalize();
+            var bv=bd.multiplyScalar(12.5);bv.y=5.2;
+            botMsg({t:"bomb",id:round+":bot"+botSeq,round:round,
+              o:[bo.x,bo.y,bo.z],v:[bv.x,bv.y,bv.z]});
+          }
+        }
+      }
+    }
+    else if(gameMode==="box"||gameMode==="sumo"){
+      botFace(me.pos.x,me.pos.z,dt,8);
+      var edge=Math.hypot(botPos.x,botPos.z);
+      if(gameMode==="sumo"&&edge>4.6){
+        moving=botMoveToward(0,0,4.4,dt,.5)>0;
+        if(Math.random()<dt*1.6)botGuardUntil=now+650;
+      }else if(distMe>1.95){
+        moving=botMoveToward(me.pos.x,me.pos.z,gameMode==="sumo"?4.5:5.6,dt,1.8)>0;
+      }else{botStrafeMove(1.7,dt);moving=true;}
+      if(gameMode==="box"){botPos.x=clamp(botPos.x,-6,6);botPos.z=clamp(botPos.z,-6,6);}
+      /* guard sometimes, especially right after the player swings */
+      if(now>botGuardUntil&&Math.random()<dt*.55&&distMe<3.2&&botStamina>35)
+        botGuardUntil=now+550+Math.random()*450;
+      if(foe.life>0&&me.life>0&&now>botNextAtkAt&&now>=botGuardUntil){
+        if(distMe<2.55){
+          var side=Math.random()<(gameMode==="sumo"?.32:.38)?"R":"L";
+          botNextAtkAt=now+(side==="R"?980:720)+Math.random()*380;botSeq++;
+          var po2=botEye(),pd2=botAimAt(me.pos.clone().setY(1.2),.06);
+          botMsg({t:"punch",id:"bot"+botSeq,side:side,mode:gameMode,
+            o:[po2.x,po2.y,po2.z],d:[pd2.x,pd2.y,pd2.z]});
+          var lunge=me.pos.clone().sub(botPos).setY(0).normalize();
+          botVel.addScaledVector(lunge,side==="R"?1.4:.9);
+        }else botNextAtkAt=now+180;
+      }
+    }
+    else if(gameMode==="snow"){
+      botFace(me.pos.x,me.pos.z,dt,6);
+      foeMaking=now<botMakingUntil;
+      if(distMe>14)moving=botMoveToward(me.pos.x,me.pos.z,6.2,dt,11)>0;
+      else if(distMe<7)moving=botMoveToward(me.pos.x*2-botPos.x,me.pos.z*2-botPos.z,5.4,dt,0)>0;
+      else{botStrafeMove(foeMaking?1.6:3.6,dt);moving=true;}
+      if(foe.life>0&&me.life>0&&now>botNextAtkAt){
+        if(botSnow>0&&!foeMaking){
+          botSnow--;botNextAtkAt=now+1350+Math.random()*500;botSeq++;
+          var so2=botEye(),toMe2=me.pos.clone().setY(1.15).sub(so2);
+          var dd=toMe2.length();
+          var vel=toMe2.normalize().multiplyScalar(24);
+          vel.y+=3.4+dd*.16;
+          vel.x+=(Math.random()*2-1)*1.1;vel.z+=(Math.random()*2-1)*1.1;
+          botMsg({t:"snow",id:round+":bot"+botSeq,round:round,
+            o:[so2.x,so2.y,so2.z],v:[vel.x,vel.y,vel.z]});
+        }else{
+          botMakingUntil=now+1500;botSnow=Math.min(6,botSnow+3);
+          botNextAtkAt=now+1650;
+        }
+      }
+    }
+    else if(gameMode==="tug"){
+      var baseX=3.6*(swapSides?-1:1);
+      botPos.x=baseX+ropePos/100*1.15;botPos.z=0;
+      botYaw=baseX<0?-Math.PI/2:Math.PI/2;
+      moving=Math.abs(ropePos)>2;
+      if(now>botNextAtkAt){
+        botNextAtkAt=now+400+Math.random()*190;
+        botMsg({t:"pull",p:.72+Math.random()*.5,round:round});
+      }
+    }
+    else if(gameMode==="daruma"){
+      if(oniRole==="guest"){ /* BOT is oni */
+        botPos.set(11,0,0);
+        var ty=darumaPhase==="turn"?Math.PI/2:-Math.PI/2;
+        botYaw=angleLerp(botYaw,ty,Math.min(1,dt*7));
+        if(darumaPhase==="chant"){
+          if(!botTurnAt)botTurnAt=now+1500+Math.random()*1700;
+          else if(now>botTurnAt){botTurnAt=0;hostDarumaPhase("turn");}
+        }else botTurnAt=0;
+      }else{ /* BOT runs */
+        if(darumaPhase==="chant"){
+          botMistakeUntil=0;
+          botFace(me.pos.x,me.pos.z,dt,8);
+          moving=botMoveToward(me.pos.x,me.pos.z,5.1,dt,0)>0;
+          if(Math.hypot(me.pos.x-botPos.x,me.pos.z-botPos.z)<1.7)
+            hostVerdict("guest","BOTにタッチされた！");
+        }else if(darumaPhase==="turn"){
+          if(!botCaughtAt&&Math.random()<.16){
+            botCaughtAt=now+420; /* keeps moving: a mistake */
+          }
+          if(botCaughtAt&&now<botCaughtAt){
+            moving=botMoveToward(me.pos.x,me.pos.z,4.6,dt,0)>0;
+          }else if(botCaughtAt&&now>=botCaughtAt){
+            botCaughtAt=0;strikes++;
+            sBreak();
+            bigMsg("BOTが動いた！",strikes>=3?"3回目…BOT脱落！":"BOTはスタートに戻るよ（"+strikes+"/3）",1500);
+            botPos.set(-14,0,0);botYaw=-Math.PI/2;
+            syncDarumaHearts();
+            if(strikes>=3)hostVerdict("host","BOTが3回動いて脱落！");
+            else hostDarumaPhase("chant");
+          }
+        }
+      }
+    }
+    else if(gameMode==="bike"){
+      var target=10.1+Math.sin(now*.00045)*.8+(bikeProg>foeProg?.55:-.35);
+      botSpeed+=(target-botSpeed)*Math.min(1,dt*.7);
+      botTheta+=botSpeed*dt/11.6;
+      foeProg=botTheta/(Math.PI*2);
+      botLane=clamp(1.1+Math.sin(now*.0006)*.55,-1.35,1.35);
+      bikePoint(botTheta,botLane,botPos);
+      var tdx=-Math.sin(botTheta)*(13+botLane);
+      var tdz=Math.cos(botTheta)*(9+botLane*.7);
+      botYaw=Math.atan2(-tdx,-tdz);
+      moving=botSpeed>.6;
+    }
+    else if(gameMode==="boss"){
+      if(foe.life>0&&bossPos&&!bossDead){
+        var bd2=Math.hypot(bossPos.x-botPos.x,bossPos.z-botPos.z);
+        botFace(bossPos.x,bossPos.z,dt,6);
+        if(bd2>11)moving=botMoveToward(bossPos.x,bossPos.z,6.6,dt,9)>0;
+        else if(bd2<6.5)moving=botMoveToward(bossPos.x*2-botPos.x,bossPos.z*2-botPos.z,5.6,dt,0)>0;
+        else{botStrafeMove(3.2,dt);moving=true;}
+        if(now>botNextAtkAt){
+          botNextAtkAt=now+430+Math.random()*160;botSeq++;
+          var weak=Math.random()<.35;
+          var aim=bossCorePos(new THREE.Vector3());
+          if(!weak){aim.copy(bossPos);aim.y+=1.5*bossDef().scale;}
+          var bo2=botEye(),bdir=aim.clone().sub(bo2).normalize();
+          spawnBullet(bo2,bdir,0x2fd6b5,false,"bot"+botSeq);
+          foeFlashSprite.position.copy(bo2);foeFlashSprite.material.opacity=.9;
+          sShoot(clamp(1.1-distMe/38,.1,.7));
+          applyBossHit(weak,"guest");
+        }
+      }
+    }
+    else if(gameMode==="melon"){
+      if(melonAttacker==="host"){ /* player blindfolded, BOT guides */
+        botFace(melonPos?melonPos.x:0,melonPos?melonPos.z:0,dt,4);
+        if(melonPos&&!melonSplitAt&&now-botGuideSentAt>950){
+          var toM=melonPos.clone().sub(me.pos).setY(0);
+          var dm=toM.length();toM.normalize();
+          var right=new THREE.Vector3(Math.cos(me.yaw),0,-Math.sin(me.yaw));
+          var sideDot=toM.dot(right);
+          var cmd=dm<1.6?"そこ！叩け！":(sideDot>.45?"右！右！":(sideDot<-.45?"左！左！":"まっすぐ！"));
+          if(cmd!==botGuideLastCmd||now-botGuideSentAt>2400){
+            botGuideLastCmd=cmd;botGuideSentAt=now;showGuideMsg(cmd);
+          }
+        }
+      }else{ /* BOT blindfolded, player guides */
+        if(botSwingQueued){
+          botSwingQueued=false;foeSwingAt=now;sPunch(.8,true);
+          var dm2=melonPos?Math.hypot(botPos.x-melonPos.x,botPos.z-melonPos.z):99;
+          var fwd=new THREE.Vector3(-Math.sin(botYaw),0,-Math.cos(botYaw));
+          var toM2=melonPos?melonPos.clone().sub(botPos).setY(0).normalize():fwd;
+          if(dm2<1.75&&fwd.dot(toM2)>.35&&!melonSplitAt){
+            botMsg({t:"split",round:round,time:Math.round(now-melonStartAt)});
+          }else{
+            setStatus("BOTは空振り！もう一度指示してね");
+            botGuideCmd="止まれ！";
+          }
+        }else if(botGuideCmd.indexOf("右")>=0){
+          botYaw-=1.7*dt;
+          botPos.x+=-Math.sin(botYaw)*3.3*dt;botPos.z+=-Math.cos(botYaw)*3.3*dt;
+          collideCircle(botPos);moving=true;
+        }else if(botGuideCmd.indexOf("左")>=0){
+          botYaw+=1.7*dt;
+          botPos.x+=-Math.sin(botYaw)*3.3*dt;botPos.z+=-Math.cos(botYaw)*3.3*dt;
+          collideCircle(botPos);moving=true;
+        }else if(botGuideCmd.indexOf("まっすぐ")>=0){
+          botPos.x+=-Math.sin(botYaw)*3.6*dt;botPos.z+=-Math.cos(botYaw)*3.6*dt;
+          collideCircle(botPos);moving=true;
+        }
+      }
+    }
+    else if(gameMode==="eat"){
+      var ex=(2.6)*(swapSides?-1:1);
+      botPos.set(ex,0,0);botYaw=Math.atan2(ex,0);
+      if(now>botEatDelayUntil&&botEatProg<500){
+        var cycle=(now%5200)/5200;
+        if(cycle<.78)botEatProg=Math.min(500,botEatProg+12.6*dt);
+      }
+      foeProg=botEatProg/100;
+      if(now>botSabotageAt){
+        botSabotageAt=now+14000;
+        if(botEatProg<eatProg-55)botMsg({t:"sabotage",round:round});
+      }
+    }
+    else if(gameMode==="toilet"){
+      var speed=now<botSlowUntil?2.4:5.7;
+      var target=null;
+      for(var pass=0;pass<4&&!target;pass++){
+        var bestD=1e9;
+        toilets.forEach(function(t){
+          if(t.stage>=4)return;
+          var want=pass===0?t.stage===2
+            :pass===1?(t.stage===1&&now>=t.soakUntil)
+            :pass===2?t.stage===0
+            :(t.stage===1);
+          if(!want)return;
+          var d=Math.hypot(t.x-botPos.x,t.z-botPos.z);
+          if(d<bestD){bestD=d;target=t;}
+        });
+      }
+      if(target){
+        botFace(target.x,target.z,dt,7);
+        var td=Math.hypot(target.x-botPos.x,target.z-botPos.z);
+        if(td>2.5)moving=botMoveToward(target.x,target.z,speed,dt,2.2)>0;
+        else if(now>botActAt){
+          botActAt=now+1080;
+          var tool=target.stage===0?"spray":(target.stage===2?"rinse":"brush");
+          if(!(tool==="brush"&&now<target.soakUntil)){
+            burst(new THREE.Vector3(target.x,1,target.z),
+              tool==="spray"?0xffffff:(tool==="brush"?0xffd23f:0x9fe8ff),14,2,.45,.18);
+            applyToiletAction(target.id,tool,Math.random()<.5?1:.55,"guest");
+          }
+        }
+      }
+      if(now>botSabotageAt){
+        botSabotageAt=now+17000;
+        if(distMe<8&&Math.random()<.55)botMsg({t:"toiletSabotage",round:round});
+      }
+    }
+    else if(gameMode==="treasure"){
+      var spot=null;
+      for(var i=0;i<botDigOrder.length;i++){
+        var sp=digSpots[botDigOrder[i]];
+        if(sp&&!sp.dug){spot=sp;break;}
+      }
+      if(spot){
+        botFace(spot.x,spot.z,dt,7);
+        var sd2=Math.hypot(spot.x-botPos.x,spot.z-botPos.z);
+        if(sd2>1.6){moving=botMoveToward(spot.x,spot.z,5.8,dt,1.3)>0;botDigProg=0;}
+        else{
+          botDigProg+=dt/2.7;
+          if(Math.random()<dt*7)
+            burst(new THREE.Vector3(spot.x,.5,spot.z),0xc9a05e,8,1.8,.4,.18);
+          if(botDigProg>=1){
+            botDigProg=0;
+            var wasType=spot.type;
+            hostDigResult(spot.id,"guest");
+            if(wasType==="trap")botStunUntil=now+2000;
+          }
+        }
+      }
+    }
+  }
+  /* knockback slide (not for fixed-position modes) */
+  if(gameMode!=="tug"&&gameMode!=="eat"&&gameMode!=="bike"&&botVel.lengthSq()>.001){
+    botPos.x+=botVel.x*dt;botPos.z+=botVel.z*dt;
+    collideCircle(botPos);
+    botVel.multiplyScalar(Math.exp(-6.5*dt));
+    if(botVel.lengthSq()<.002)botVel.set(0,0,0);
+    moving=true;
+  }
+  if(now>=botNextSampleAt){botNextSampleAt=now+40;botSample(now,moving);}
+}
 
 /* ============ main loop ============ */
 var lastT=performance.now(),lastStateSentAt=0,menuOrbit=0;
@@ -5153,6 +5658,7 @@ function step(dt,now){
         t.mesh.userData.sparkle.material.opacity=.6+.35*Math.sin(now*.008);
     });
   }
+  if(solo)updateBot(dt,now);
   updateSnowballs(dt);
   if(state==="playing"||state==="countdown")updateModeHud();
   /* crosshair turns gold when a thrust would connect right now */
