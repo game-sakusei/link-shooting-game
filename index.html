@@ -44,7 +44,9 @@ canvas{display:block}
 .err{color:#d62b4f;font-weight:800}
 #result{display:none}
 #result h1{font-size:40px}
-.touch{position:fixed;z-index:6;display:none}
+.touch{position:fixed;z-index:6;display:none;touch-action:none}
+#knob{pointer-events:none}
+canvas{touch-action:none}
 body.inmatch.touchui .touch{display:block}
 #stick{left:18px;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid rgba(255,255,255,.75);box-shadow:0 6px 18px rgba(80,40,100,.25)}
 #knob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.92);border:3px solid #ff9ec2;transform:translate(-50%,-50%)}
@@ -169,7 +171,7 @@ body.boxing.inmatch #stamWrap{display:block}
 #guardBtn{right:134px;bottom:calc(100px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:72px;height:72px;
   background:radial-gradient(circle at 35% 30%,rgba(160,245,225,.95),rgba(20,160,140,.92));font-size:13px}
 body:not(.mode-box):not(.mode-sumo) #punchRBtn{display:none!important}
-body:not(.mode-box):not(.mode-sumo):not(.mode-snow):not(.mode-bike) #guardBtn{display:none!important}
+body:not(.mode-box):not(.mode-sumo):not(.mode-snow):not(.mode-bike):not(.mode-soccer):not(.mode-daruma) #guardBtn{display:none!important}
 body.mode-tug #dashBtn{display:none!important}
 body.nohearts .hearts{display:none}
 body.nohearts .lifebox{display:none}
@@ -331,7 +333,7 @@ body.touchui #toolPad,body.touchui #guidePad{bottom:calc(140px + max(env(safe-ar
   #melonRule,#tugRule{top:calc(env(safe-area-inset-top,0px) + 192px);font-size:12px;padding:7px 10px}
   #tugLab{font-size:12px}
 }
-/* lobby actions stay visible while scrolling the 12 mode cards, so
+/* lobby actions stay visible while scrolling the 13 mode cards, so
    picking a lower mode never means scrolling back up to start */
 .lobbyActions{display:flex;gap:8px;position:sticky;top:0;z-index:3;
   background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(255,243,248,.96));
@@ -353,10 +355,10 @@ body.mode-box #fireBtn,body.mode-sumo #fireBtn{
 body.mode-box #punchRBtn,body.mode-sumo #punchRBtn{
   right:14px;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   width:88px;height:88px;font-size:13px}
-body.mode-box #guardBtn,body.mode-sumo #guardBtn,body.mode-snow #guardBtn,body.mode-bike #guardBtn{
+body.mode-box #guardBtn,body.mode-sumo #guardBtn,body.mode-snow #guardBtn,body.mode-bike #guardBtn,body.mode-soccer #guardBtn,body.mode-daruma #guardBtn{
   right:112px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   width:64px;height:64px;font-size:12px}
-body.mode-box #dashBtn,body.mode-sumo #dashBtn,body.mode-snow #dashBtn,body.mode-bike #dashBtn{
+body.mode-box #dashBtn,body.mode-sumo #dashBtn,body.mode-snow #dashBtn,body.mode-bike #dashBtn,body.mode-soccer #dashBtn{
   right:112px;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   width:62px;height:62px;font-size:12px}
 body.touchui.mode-box #stamWrap,body.touchui.mode-sumo #stamWrap{width:min(240px,46vw)}
@@ -387,7 +389,7 @@ body.touchui.mode-box #stamWrap,body.touchui.mode-sumo #stamWrap{width:min(240px
   #melonRule,#tugRule{top:calc(env(safe-area-inset-top,0px) + 132px);font-size:12px;padding:6px 10px}
 }
 /* ===== first-time clarity: numbered steps, selected mode, win line =====
-   The sticky start bar stays pinned while scrolling the 12 cards and
+   The sticky start bar stays pinned while scrolling the 13 cards and
    always shows which mode is selected and how to start it. */
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 2px}
 .steps>div{background:#fff7e8;border:2px solid #ffd9a8;border-radius:14px;
@@ -477,7 +479,7 @@ body.blindfolded .touch{z-index:13}
 <div class="panel" id="lobby">
   <h1>🎮 リンク対戦ゲームセット 🐰🐱</h1>
   <div class="steps">
-    <div><b id="step1T">① ゲームを選ぶ</b><span id="step1D">下の12モードから1つタップ</span></div>
+    <div><b id="step1T">① ゲームを選ぶ</b><span id="step1D">下の13モードから1つタップ</span></div>
     <div><b id="step2T">② 始める</b><span id="step2D">1人練習か、招待リンクを送る</span></div>
     <div><b id="step3T">③ 2人の場合</b><span id="step3D">相手がリンクを開くと自動で開始</span></div>
   </div>
@@ -490,8 +492,8 @@ body.blindfolded .touch{z-index:13}
     </div>
     <div id="startHow">1人なら左のボタンですぐ開始。2人なら右でリンクをコピーして相手に送ってね。</div>
   </div>
-  <h2 class="stepHead" id="step1Head">① ゲームを選ぶ（全12モード）</h2>
-  <p class="note" id="step1Note">カードをタップすると選択中になるよ。1人練習はBOT相手に全12モード遊べるよ。</p>
+  <h2 class="stepHead" id="step1Head">① ゲームを選ぶ（全13モード）</h2>
+  <p class="note" id="step1Note">カードをタップすると選択中になるよ。1人練習はBOT相手に全13モード遊べるよ。</p>
   <div class="modeMenu" id="modeMenuLobby"></div>
   <div class="diffMenu" id="diffMenuLobby"></div>
   <p class="note" id="modeNote"></p>
@@ -1080,6 +1082,7 @@ function applyStage(idx){
 }
 function pickStage(){
   if(gameMode==="snow"){applyStage(1);return;}
+  if(gameMode==="soccer"){applyStage(0);return;}
   var n;
   do{n=Math.floor(Math.random()*STAGES.length);}while(STAGES.length>1&&n===currentStage);
   applyStage(n);
@@ -1168,53 +1171,58 @@ var MODES={
     desc:"両手グローブで近距離パンチ。ガード・回避・スタミナ勝負。ライフ10",
     hint:"左クリック左パンチ ／ 右クリック右パンチ ／ Space長押しガード ／ Shift回避 ／ WASD移動",
     controls:"PC：左クリック＝左パンチ／右クリック＝右パンチ（強い）／Space長押し＝ガード／Shift＝回避ステップ<br>スマホ：<b>左側ボタン＝左パンチ／右側ボタン＝右パンチ</b>、右下の🛡️ガード長押し／その上の回避ボタン、移動は左スティック<br>ガード中はダメージ無効！でもスタミナを消費して移動も遅い。スタミナが尽きるとガードブレイクで無防備になるよ。回避中はパンチが当たらない。"},
+  soccer:{id:"soccer",icon:"⚽",name:"サッカー",life:5,
+    desc:"1対1サッカー。ドリブル・溜めシュート・タックル、先に3点！",
+    hint:"スティック/WASD移動 ／ シュート長押しで溜めて離す ／ タックルで奪う",
+    controls:"<b>⚽ 先に3点取ったら勝ち</b>（3分で決まらなければ得点が多い方、同点は次の1点で勝ち）。<br>ボールに触れるとドリブル。スマホ：左スティック移動・右ドラッグで向き・<b>シュートボタン長押しで溜めて、離すとシュート</b>・タックルボタンでボール奪取。PC：WASD＋マウス、クリック長押しで溜めシュート、Space＝タックル、Shift＝ダッシュ。<br>強いシュートも体でブロックできるよ。ゴールしたら真ん中から再開！"},
   sumo:{id:"sumo",icon:"🤼",name:"相撲",life:5,
-    desc:"土俵で押し出し・投げ・倒し。踏ん張りと土俵際の勝負",
+    desc:"土俵で押し出し・投げ。時間が経つと土俵が縮む！",
     hint:"左クリック突っ張り ／ 右クリック投げ ／ Space長押し踏ん張り ／ Shift突進 ／ WASD移動",
-    controls:"PC：左クリック＝突っ張り／右クリック＝投げ（近距離・強い）／Space長押し＝踏ん張り／Shift＝突進<br>スマホ：<b>左側ボタン＝突っ張り／右側ボタン＝投げ</b>、右下の踏ん張り長押し／その上の突進ボタン、移動は左スティック<br>土俵の外に出るか、バランス（ハート）が0で負け。踏ん張り中は押しに強いけどスタミナ消費＆移動が遅い。"},
+    controls:"PC：左クリック＝突っ張り／右クリック＝投げ（近距離・強い）／Space長押し＝踏ん張り／Shift＝突進<br>スマホ：<b>左側ボタン＝突っ張り／右側ボタン＝投げ</b>、右下の踏ん張り長押し／その上の突進ボタン、移動は左スティック<br>土俵の外に出るか、バランス（ハート）が0で負け。踏ん張り中は押しに強いけどスタミナ消費＆移動が遅い。<b>25秒経つと土俵がだんだん縮む</b>から、逃げ回れないよ！"},
   snow:{id:"snow",icon:"❄️",name:"雪合戦",life:5,
-    desc:"雪玉を作って山なり投擲。雪壁に隠れてライフ5",
+    desc:"雪玉は最初から6個。満タンで作り続けると特大雪玉！",
     hint:"クリック雪玉を投げる ／ R・Space長押しで雪玉を作る ／ Shiftダッシュ ／ WASD移動",
-    controls:"PC：クリック＝雪玉を投げる／RかSpace長押し＝雪玉を作る（その間は遅くて無防備）<br>スマホ：右の投げるボタン／その左の❄️作るボタン長押し、移動は左スティック<br>雪玉は最初3個・最大6個。投げると減るから、雪壁の影で作って補充してね。当たるとハート1つ、<b>相手のライフを0にしたら勝ち</b>。"},
+    controls:"PC：クリック＝雪玉を投げる／RかSpace長押し＝雪玉を作る（その間は遅くて無防備）<br>スマホ：右の投げるボタン／その左の❄️作るボタン長押し、移動は左スティック<br>雪玉は最初から6個（最大6個）。投げると減るから、雪壁の影で作って補充してね。<b>6個満タンで作り続けると特大雪玉（ハート2つ）</b>になるよ。当たると相手は少し遅くなる。<b>相手のライフを0にしたら勝ち</b>。"},
   tug:{id:"tug",icon:"🪢",name:"綱引き",life:5,
-    desc:"「引く！」連打＋黄色タイミング。旗を自分の側の端まで引いたら勝ち",
+    desc:"黄色コンボとフィーバータイムで大逆転の綱引き",
     hint:"「引く！」連打 ／ 針が黄色のときが強い ／ 旗を端まで引いたら勝ち",
-    controls:"<b>🪢 綱引きのルール</b><br>① 押すもの：スマホは<b>「引く！」ボタン連打</b>、PCは<b>クリックかSpace連打</b>。移動はしなくてOK。<br>② タイミング：下のゲージの<b>針が黄色ゾーン</b>にあるときに押すとぐっと強い（黄色になるとゲージが光るよ）。<br>③ 勝ち方：真ん中の<b>🚩旗を自分の側の端まで</b>引いたら勝ち。旗の位置と優勢は画面のバーで分かるよ（ライフはないよ）。<br>④ スタミナ：引くと減って、尽きると弱くなる。少し待つと回復するよ。音が出なくても画面表示だけで遊べるよ。"},
+    controls:"<b>🪢 綱引きのルール</b><br>① 押すもの：スマホは<b>「引く！」ボタン連打</b>、PCは<b>クリックかSpace連打</b>。移動はしなくてOK。<br>② タイミング：下のゲージの<b>針が黄色ゾーン</b>にあるときに押すとぐっと強い（黄色になるとゲージが光るよ）。<br>③ 勝ち方：真ん中の<b>🚩旗を自分の側の端まで</b>引いたら勝ち。旗の位置と優勢は画面のバーで分かるよ（ライフはないよ）。<br>④ スタミナ：引くと減って、尽きると弱くなる。少し待つと回復するよ。<b>黄色を連続で当てるとコンボでどんどん強く</b>なり、時々来る<b>🔥フィーバータイムは引く力が大幅アップ</b>！"},
   daruma:{id:"daruma",icon:"👹",name:"だるまさんがころんだ",life:3,
-    desc:"鬼が振り向いたら止まれ。タッチで勝ち、3回動くと脱落",
+    desc:"鬼のフェイントに騙されるな。タッチで勝ち、3回動くと脱落",
     hint:"鬼が後ろ向きの間に進め！振り向いたら絶対止まれ",
-    controls:"進む側：鬼が後ろを向いて画面に「だるまさんが…」と出ている間に近づいてタッチしたら勝ち。画面に「止まれ！！」と出たときに動くとスタートに戻され、3回で脱落（音が出なくても画面表示だけで分かるよ）。<br>鬼側：クリックかSpace（スマホは右の振り向くボタン）で好きなタイミングに振り向けるよ。進む側はスマホなら左スティックで進んで、止まれの間はスティックから指を離してね。鬼は対戦ごとに交代。"},
+    controls:"進む側：鬼が後ろを向いて画面に「だるまさんが…」と出ている間に近づいてタッチしたら勝ち。画面に「止まれ！！」と出たときに動くとスタートに戻され、3回で脱落（音が出なくても画面表示だけで分かるよ）。<br>鬼側：クリックかSpace（スマホは右の振り向くボタン）で好きなタイミングに振り向けるよ。<b>Fキー／フェイントボタンで「振り向くふり」</b>もできる（進む側を止まらせる作戦！）。進む側はスマホなら左スティックで進んで、止まれの間はスティックから指を離してね。鬼は対戦ごとに交代。"},
   bike:{id:"bike",icon:"🚴",name:"自転車レース",life:5,
-    desc:"バンクを2周。ペダルのリズムと車線取り、曲がりすぎると転倒",
+    desc:"バンク2周の高速レース。風除け・捲り・差しで逆転",
     hint:"クリック／Space連打でペダル ／ A・Dで車線変更 ／ 2周でゴール",
     controls:"競輪風バンク<b>2周先にゴールしたら勝ち</b>。ペダルは約0.3秒リズムが最速（連打は弱い）。A・D（スマホは左スティック左右）で車線変更、相手の後ろは風除けで楽になる。<br>スマホは右のペダルボタン、その左下が脚ため長押し、その上がスパート。Sキー長押しで脚をためて、Shiftで捲り／最終直線の差し！速いときに急に曲がったりぶつかると転倒。"},
   boss:{id:"boss",icon:"🐲",name:"ボス協力",life:5,
-    desc:"2人で協力してボス討伐。難易度1〜10、復活なし・銃のみ",
-    hint:"クリックで撃つ ／ WASD移動 ／ Shiftダッシュ ／ 光る弱点を狙うと2倍",
-    controls:"2人協力（1人練習ではBOTと協力）で<b>ボスのHPを0にしたら勝ち</b>！銃のみ・復活なし（倒れたら応援）。<br>光る弱点を狙うとダメージ2倍。ボスは飛んだり跳んだり、狙う相手をランダムに変えてくるよ。難易度1〜10でボスが変わる！"},
+    desc:"2人で協力してボス討伐。倒れた仲間は近づくと復活！",
+    hint:"クリックで撃つ ／ WASD移動 ／ Shiftダッシュ ／ 光る弱点を狙うと3倍",
+    controls:"2人協力（1人練習ではBOTと協力）で<b>ボスのHPを0にしたら勝ち</b>！銃のみ。<br>光る弱点を狙うと<b>ダメージ3倍</b>。倒れた仲間に近づいて少し待つと<b>1回だけ復活</b>させられるよ。ボスのHPが減ると怒って攻撃が速くなるけど、弱点が大きくなるチャンス！難易度1〜10でボスが変わる！"},
   melon:{id:"melon",icon:"🍉",name:"スイカ割り",life:5,
-    desc:"目隠し役と指示役に分かれて交代。画面の指示を見て割るタイム勝負（音なしOK）",
+    desc:"目隠し役と指示役で交代。1人35秒のタイム勝負",
     hint:"目隠し役：画面の指示を見て進み「叩く！」 ／ 指示役：ボタンで方向を伝える",
-    controls:"<b>🍉 スイカ割りのルール</b><br>① 2人で交代に挑戦。1人60秒、早く割った方の勝ち（ライフはないよ）。<br>② <b>目隠し役</b>はスイカが見えない。画面に大きく出る指示 <b>⬆️まっすぐ ➡️右 ⬅️左 ✋止まれ 🍉叩け！</b> を見て進んでね。スマホ：左スティックで移動・右ドラッグで向き・「叩く！」ボタン。PC：WASD＋マウス＋クリック。<br>③ <b>指示役</b>はスイカと相手が見える。1人練習ではBOTが相方になるよ。下のボタンで方向を伝えて、相手がスイカの近くに来たら「🍉 叩け！」を押してね。<br>音が出なくても、画面の表示だけで遊べるよ。"},
+    controls:"<b>🍉 スイカ割りのルール</b><br>① 2人で交代に挑戦。1人35秒、早く割った方の勝ち（ライフはないよ）。<br>② <b>目隠し役</b>はスイカが見えない。画面に大きく出る指示 <b>⬆️まっすぐ ➡️右 ⬅️左 ✋止まれ 🍉叩け！</b> を見て進んでね。スマホ：左スティックで移動・右ドラッグで向き・「叩く！」ボタン。PC：WASD＋マウス＋クリック。<br>③ <b>指示役</b>はスイカと相手が見える。1人練習ではBOTが相方になるよ。下のボタンで方向を伝えて、相手がスイカの近くに来たら「🍉 叩け！」を押してね。<br>音が出なくても、画面の表示だけで遊べるよ。"},
   eat:{id:"eat",icon:"🍜",name:"早食い競争",life:5,
-    desc:"噛む・飲み込む・水のリズム勝負。熱い辛い満腹と妨害あり",
+    desc:"4皿完食レース。噛むタイミング・水・激辛妨害",
     hint:"食べる→噛む（針が黄色で強い）→飲み込む ／ 熱い辛いときは水",
-    controls:"「食べる」で口に入れて、「噛む」はタイミングゲージの針が黄色ゾーンのときに押すとよく噛める。よく噛んでから「飲み込む」！早く飲み込むとむせて止まるよ。<br>熱い・辛い料理は水で冷ましてね。満腹になると遅くなる。負けてるときは「妨害」で相手に激辛追加！5皿完食で勝ち。"},
+    controls:"「食べる」で口に入れて、「噛む」はタイミングゲージの針が黄色ゾーンのときに押すとよく噛める。よく噛んでから「飲み込む」！早く飲み込むとむせて止まるよ。<br>熱い・辛い料理は水で冷ましてね。満腹になると遅くなる。負けてるときは「妨害」で相手に激辛追加！<b>4皿完食で勝ち</b>。"},
   toilet:{id:"toilet",icon:"🚽",name:"トイレ掃除",life:5,
-    desc:"FPSで掃除対決。洗剤→待つ→ブラシ→水流しの手順勝負",
+    desc:"洗剤→ブラシ→シャワー。道具は自動で切り替わる",
     hint:"道具を選んでクリック ／ 1洗剤 2ブラシ 3シャワー ／ G妨害",
-    controls:"汚れたトイレに近づいて、①洗剤スプレー ②少し待つ（浸け置き） ③ブラシ（針が黄色で強い） ④シャワーで流す、の順番でピカピカに！<br>スマホは下の道具ボタンで選んで、右の掃除ボタンを押してね。待ってる間に別のトイレへ行くのがコツ。先に3つ綺麗にした方の勝ち。Gキー／妨害ボタンで相手に水しぶき！"},
+    controls:"汚れたトイレに近づいて、①洗剤スプレー ②少し待つ（浸け置き） ③ブラシ（針が黄色なら1回でOK） ④シャワーで流す、の順番でピカピカに！<br>道具は手順に合わせて自動で切り替わるよ（下のボタンで変更もOK）。待ってる間に別のトイレへ行くのがコツ。先に3つ綺麗にした方の勝ち。Gキー／妨害ボタンで相手に水しぶき！"},
   treasure:{id:"treasure",icon:"🗺️",name:"宝探し",life:5,
-    desc:"探知機の反応を頼りに掘れ。本物は1つ、偽物と罠に注意",
+    desc:"探知機で掘れ。偽物は本物の方向を教えてくれる",
     hint:"探知機が強い場所で掘る ／ WASD移動 Shiftダッシュ",
-    controls:"土の山が8つ。探知機のゲージ（％と色）が大きいほど本物に近いよ（音が出なくても画面表示だけで分かるよ）。山に近づいて「掘る」ボタンを長押しすると掘り始める（その間は無防備）。スマホは移動が左スティック、掘るボタンは下にあるよ。<br>偽物はガラクタ、罠はびっくりして止まる。本物を先に掘り当てた方の勝ち！"}
+    controls:"土の山が8つ。探知機のゲージ（％と色）が大きいほど本物に近いよ（音が出なくても画面表示だけで分かるよ）。山に近づいて「掘る」ボタンを長押しすると掘り始める（その間は無防備）。スマホは移動が左スティック、掘るボタンは下にあるよ。<br>偽物を掘ると<b>本物がある方向のヒント</b>が出るよ。罠はびっくりして少し止まる。本物を先に掘り当てた方の勝ち！"}
 };
-var MODE_ORDER=["shoot","box","sumo","snow","tug","daruma","bike","boss","melon","eat","toilet","treasure"];
+var MODE_ORDER=["shoot","box","soccer","sumo","snow","tug","daruma","bike","boss","melon","eat","toilet","treasure"];
 /* one-line win condition shown on every lobby card, so a first-time
    player can tell how each game is won before picking it */
 var MODE_WIN={
   shoot:"🏆 勝ち方：相手のライフ5を0にする",
   box:"🏆 勝ち方：相手のライフ10を0にする",
+  soccer:"🏆 勝ち方：先に3点ゴールする",
   sumo:"🏆 勝ち方：土俵の外へ出す／バランス0",
   snow:"🏆 勝ち方：相手のライフ5を0にする",
   tug:"🏆 勝ち方：🚩旗を自分の側の端まで引く",
@@ -1222,7 +1230,7 @@ var MODE_WIN={
   bike:"🏆 勝ち方：バンク2周を先にゴール",
   boss:"🏆 勝ち方：協力してボスのHPを0にする",
   melon:"🏆 勝ち方：交代で割って、速い方",
-  eat:"🏆 勝ち方：5皿を先に完食する",
+  eat:"🏆 勝ち方：4皿を先に完食する",
   toilet:"🏆 勝ち方：トイレ3つを先にピカピカ",
   treasure:"🏆 勝ち方：本物の宝を先に掘り当てる"
 };
@@ -1235,6 +1243,7 @@ function modeLabel(m){var d=MODES[m||gameMode];return d.icon+" "+d.name;}
 var MODE_PREVIEW={
   shoot:{bg:"linear-gradient(135deg,#9fdcff,#ffd3e4)",scene:"🐰🔫　🐱"},
   box:{bg:"linear-gradient(135deg,#3f6fd8,#f24e8a)",scene:"🐰🥊🥊🐱"},
+  soccer:{bg:"linear-gradient(135deg,#2fbf71,#bfe9ff)",scene:"🐰⚽🥅🐱"},
   sumo:{bg:"linear-gradient(135deg,#ecc98f,#d9a86c)",scene:"🐰🤼🐱"},
   snow:{bg:"linear-gradient(135deg,#bfe9ff,#ffffff)",scene:"🐰❄️　☃️🐱"},
   tug:{bg:"linear-gradient(135deg,#ffe3ef,#7fe3cf)",scene:"🐰🪢🚩🐱"},
@@ -1259,6 +1268,13 @@ var oniRole="host",darumaTurn=0,darumaPhase="wait",darumaPhaseAt=0,strikes=0,tur
 var bikeTheta=0,bikeLane=0,bikeSpeed=0,bikeProg=0,foeProg=0,raceStartAt=0,fallUntil=0,lastPedalAt=0,pedalAnimAt=-1e9,contactReadyAt=0;
 var verdictSent=false;
 var steerInput=0;
+var ballMesh=null,ballRing=null,ballPos=new THREE.Vector3(0,.38,0),ballVel=new THREE.Vector3();
+var ballTargetPos=null,ballTargetVel=null,soccerScore={host:0,guest:0};
+var soccerKickoffUntil=0,soccerCelebrateUntil=0,soccerGolden=false;
+var soccerCharge=0,soccerCharging=false,soccerPrevFire=false,soccerPrevGuard=false;
+var tackleReadyAt=0,lastTackleAt={host:0,guest:0},soccerPrevMe=null,soccerPrevFoe=null;
+var tugCombo=0,snowBig=false,fakeReadyAt=0;
+var bossReviveUsed={host:false,guest:false},bossReviveProg=0,bossReviveSync=0;
 var bikeStamina=60,bikeSpurtUntil=0,bikeDraft=false;
 var toilets=[],toiletTool="spray",toiletScore={host:0,guest:0},toiletSabotageReadyAt=0,slowUntil=0;
 var digSpots=[],diggingId=-1,digProg=0,signalLevel=0,lastBeepAt=0;
@@ -1604,6 +1620,77 @@ var eatFoodMeshes=[];
   var sign=new THREE.Mesh(new THREE.BoxGeometry(3.8,.62,.08),mat(0xf24e8a,.6));
   sign.position.set(0,2.55,-1.6);eatG.add(sign);
   scene.add(eatG);modeProps.eat=eatG;
+  /* soccer pitch */
+  var pitch=new THREE.Group();
+  var pitchTex=canvasTex(function(g,w,h){
+    for(var i=0;i<8;i++){g.fillStyle=i%2?"#3ecf6e":"#34bd60";g.fillRect(i*w/8,0,w/8,h);}
+  });
+  pitchTex.repeat.set(2,1);
+  var pitchMesh=new THREE.Mesh(new THREE.PlaneGeometry(34,23),
+    new THREE.MeshStandardMaterial({map:pitchTex,roughness:.95}));
+  pitchMesh.rotation.x=-Math.PI/2;pitchMesh.position.y=.035;pitchMesh.receiveShadow=true;
+  pitch.add(pitchMesh);
+  function pitchLine(x,z,w,d){
+    var l=new THREE.Mesh(new THREE.BoxGeometry(w,.03,d),mat(0xffffff,.85));
+    l.position.set(x,.055,z);pitch.add(l);
+  }
+  pitchLine(0,-11.3,32.4,.22);pitchLine(0,11.3,32.4,.22);
+  pitchLine(-16,0,.22,22.8);pitchLine(16,0,.22,22.8);
+  pitchLine(0,0,.22,22.8);
+  var centerRing=new THREE.Mesh(new THREE.RingGeometry(2.9,3.12,44),
+    new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));
+  centerRing.rotation.x=-Math.PI/2;centerRing.position.y=.055;pitch.add(centerRing);
+  var centerDot=flatCircle(.28,0xffffff,.055,1);pitch.add(centerDot);
+  [-1,1].forEach(function(sd){
+    pitchLine(sd*12.4,0,.2,13);pitchLine(sd*14.2,-6.5,3.8,.2);pitchLine(sd*14.2,6.5,3.8,.2);
+    pitchLine(sd*14.6,0,.18,6.4);pitchLine(sd*15.3,-3.2,1.6,.18);pitchLine(sd*15.3,3.2,1.6,.18);
+    /* goal frame + net */
+    var goalCol=sd<0?0xf24e8a:0x17b894;
+    [-3.2,3.2].forEach(function(gz){
+      var post=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,2.6,12),mat(0xffffff,.4));
+      post.position.set(sd*16,1.3,gz);post.castShadow=true;pitch.add(post);
+      var backPost=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.6,8),mat(goalCol,.5));
+      backPost.position.set(sd*17.35,1.3,gz);pitch.add(backPost);
+    });
+    var bar=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,6.6,12),mat(0xffffff,.4));
+    bar.rotation.x=Math.PI/2;bar.position.set(sd*16,2.6,0);bar.castShadow=true;pitch.add(bar);
+    var netMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.28,
+      side:THREE.DoubleSide,depthWrite:false});
+    var netBack=new THREE.Mesh(new THREE.PlaneGeometry(6.4,2.6),netMat);
+    netBack.rotation.y=Math.PI/2;netBack.position.set(sd*17.35,1.3,0);pitch.add(netBack);
+    var netTop=new THREE.Mesh(new THREE.PlaneGeometry(1.35,6.4),netMat);
+    netTop.rotation.x=-Math.PI/2;netTop.rotation.z=Math.PI/2;
+    netTop.position.set(sd*16.68,2.6,0);pitch.add(netTop);
+    [-3.2,3.2].forEach(function(gz){
+      var netSide=new THREE.Mesh(new THREE.PlaneGeometry(1.35,2.6),netMat);
+      netSide.position.set(sd*16.68,1.3,gz);pitch.add(netSide);
+    });
+    var glow=flatCircle(2.6,goalCol,.045,.35);glow.position.x=sd*14.6;pitch.add(glow);
+  });
+  [[-16,-11.3],[16,-11.3],[-16,11.3],[16,11.3]].forEach(function(cn,i){
+    var pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1.5,8),mat(0xffffff,.6));
+    pole.position.set(cn[0],.75,cn[1]);pitch.add(pole);
+    var flag=new THREE.Mesh(new THREE.ConeGeometry(.22,.55,4),mat(i%2?0x17b894:0xf24e8a,.6));
+    flag.rotation.z=-Math.PI/2;flag.position.set(cn[0]+.28,1.38,cn[1]);pitch.add(flag);
+  });
+  scene.add(pitch);modeProps.soccer=pitch;
+  /* soccer ball (shown only in soccer) */
+  var ballTex=canvasTex(function(g,w,h){
+    g.fillStyle="#ffffff";g.fillRect(0,0,w,h);g.fillStyle="#2b2135";
+    for(var i=0;i<14;i++){g.beginPath();
+      g.arc((i%5)*52+26,Math.floor(i/5)*86+42,17,0,7);g.fill();}
+    g.fillStyle="#f24e8a";
+    for(var j=0;j<8;j++){g.beginPath();g.arc(j*32+8,128,7,0,7);g.fill();}
+  });
+  ballMesh=new THREE.Mesh(new THREE.SphereGeometry(.38,26,20),
+    new THREE.MeshStandardMaterial({map:ballTex,roughness:.45}));
+  ballMesh.castShadow=true;ballMesh.position.copy(ballPos);ballMesh.visible=false;
+  scene.add(ballMesh);
+  ballRing=new THREE.Mesh(new THREE.RingGeometry(.5,.68,32),
+    new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.9,
+      side:THREE.DoubleSide,depthWrite:false}));
+  ballRing.rotation.x=-Math.PI/2;ballRing.position.set(0,.07,0);ballRing.visible=false;
+  scene.add(ballRing);
   Object.keys(modeProps).forEach(function(k){modeProps[k].visible=false;});
 })();
 function weaponLabel(){
@@ -1614,7 +1701,7 @@ function refreshViewmodels(){
   gunGroup.visible=((gameMode==="shoot"||gameMode==="boss")&&weapon==="gun");
   spearGroup.visible=(gameMode==="shoot"&&weapon==="spear");
   gloveL.visible=gloveR.visible=isBoxing();
-  palmL.visible=palmR.visible=(gameMode==="sumo"||gameMode==="tug"||gameMode==="daruma"||gameMode==="melon");
+  palmL.visible=palmR.visible=(gameMode==="sumo"||gameMode==="tug"||gameMode==="daruma"||gameMode==="melon"||gameMode==="soccer");
   snowHand.visible=(gameMode==="snow");
   handlebar.visible=(gameMode==="bike");
   stickGroup.visible=(gameMode==="melon");
@@ -1630,10 +1717,11 @@ function refreshViewmodels(){
   if(foeStick)foeStick.visible=(gameMode==="melon");
   var fire={shoot:(weapon==="spear"?"つく！":"うつ！"),box:"🥊 左パンチ",sumo:"突っ張り",
     snow:"❄️ 投げる",tug:"引く！",daruma:"振り向く",bike:"ペダル！",
-    boss:"うつ！",melon:"叩く！",eat:"食べる",toilet:"掃除！",treasure:"掘る"};
+    boss:"うつ！",melon:"叩く！",eat:"食べる",toilet:"掃除！",treasure:"掘る",soccer:"⚽ シュート"};
   $("fireBtn").textContent=fire[gameMode];
   $("punchRBtn").textContent=gameMode==="sumo"?"投げ":"🥊 右パンチ";
-  $("guardBtn").textContent=gameMode==="sumo"?"踏ん張り":(gameMode==="snow"?"❄️ 作る":"🛡️ ガード");
+  $("guardBtn").textContent=gameMode==="sumo"?"踏ん張り":(gameMode==="snow"?"❄️ 作る":
+    (gameMode==="soccer"?"タックル":(gameMode==="daruma"?"フェイント":"🛡️ ガード")));
   $("dashBtn").textContent=gameMode==="box"?"回避":(gameMode==="sumo"?"突進":
     (gameMode==="bike"?"スパート":"ダッシュ"));
   if(gameMode==="bike")$("guardBtn").textContent="脚ため";
@@ -1650,13 +1738,15 @@ function applyMode(m){
     document.body.classList.toggle("mode-"+id,id===m);});
   document.body.classList.toggle("boxing",isBoxing());
   document.body.classList.toggle("stam",m==="box"||m==="sumo"||m==="tug");
-  document.body.classList.toggle("gauge",m==="snow"||m==="tug"||m==="bike"||m==="boss"||m==="eat"||m==="toilet"||m==="treasure");
-  document.body.classList.toggle("nohearts",m==="tug"||m==="bike"||m==="eat"||m==="toilet"||m==="treasure"||m==="melon");
+  document.body.classList.toggle("gauge",m==="snow"||m==="tug"||m==="bike"||m==="boss"||m==="eat"||m==="toilet"||m==="treasure"||m==="soccer");
+  document.body.classList.toggle("nohearts",m==="tug"||m==="bike"||m==="eat"||m==="toilet"||m==="treasure"||m==="melon"||m==="soccer");
   if(typeof updateMelonRule==="function")updateMelonRule();
   var stamLab=$("stamLab");
   if(stamLab)stamLab.textContent=(m==="tug"?"スタミナ（尽きると弱い）":"スタミナ");
   var gw=$("gaugeWrap");if(gw)gw.classList.remove("sweet");
   Object.keys(modeProps).forEach(function(k){modeProps[k].visible=(k===m);});
+  if(ballMesh)ballMesh.visible=(m==="soccer");
+  if(ballRing)ballRing.visible=(m==="soccer");
   if(typeof currentStage!=="undefined"&&typeof rebuildLayout==="function"&&
      typeof layoutStage!=="undefined"&&layoutStage>=0)
     rebuildLayout(currentStage,STAGES[currentStage]);
@@ -1753,20 +1843,20 @@ function updateModeUI(){
     setText("step2D","開始ボタンは押さなくてOK");
     setText("step3T","③ 自動で開始");
     setText("step3D","ホストとつながると始まるよ");
-    setText("step1Head","① ホストが選んでいるゲーム（全12モード）");
+    setText("step1Head","① ホストが選んでいるゲーム（全13モード）");
     setText("step1Note","あなたはカードを変更できないよ（ホストが選ぶよ）。勝ち方はカードで確認してね。");
     setText("step3Head","②③ 待ち方");
     setText("selectedBar","ホストが選択中："+selLabel);
     setText("startHow","この画面のまま待ってね。ホストとつながると自動で始まるよ（開始ボタンなし）。");
   }else{
     setText("step1T","① ゲームを選ぶ");
-    setText("step1D","下の12モードから1つタップ");
+    setText("step1D","下の13モードから1つタップ");
     setText("step2T","② 始める");
     setText("step2D","1人練習か、招待リンクを送る");
     setText("step3T","③ 2人の場合");
     setText("step3D","相手がリンクを開くと自動で開始");
-    setText("step1Head","① ゲームを選ぶ（全12モード）");
-    setText("step1Note","カードをタップすると選択中になるよ。1人練習はBOT相手に全12モード遊べるよ。");
+    setText("step1Head","① ゲームを選ぶ（全13モード）");
+    setText("step1Note","カードをタップすると選択中になるよ。1人練習はBOT相手に全13モード遊べるよ。");
     setText("step3Head","③ 2人で遊ぶ場合");
     setText("selectedBar","選択中："+selLabel);
     setText("startHow","② 1人なら左のボタンですぐ開始。2人なら右でリンクをコピーして相手に送ってね（相手が開くと自動で開始）。");
@@ -1960,10 +2050,10 @@ function spawnFor(isHostSide){
       if(swapSides)ex=-ex;
       return {x:ex,z:0,yaw:Math.atan2(ex,0),pitch:-0.16};
     }
-    var dist={box:5,sumo:2.3,tug:3.6,boss:6,melon:0}[gameMode]||5;
+    var dist={box:5,sumo:2.3,tug:3.6,boss:6,melon:0,soccer:8.5}[gameMode]||5;
     var bx=isHostSide?-dist:dist;
     if(swapSides)bx=-bx;
-    return {x:bx,z:0,yaw:Math.atan2(bx,0)};
+    return {x:bx,z:0,yaw:Math.atan2(bx,0),pitch:gameMode==="soccer"?-.2:0};
   }
   // host side = NW corner, guest side = SE corner (swapped on rematch)
   var hostCorner=swapSides?{x:15,z:-15}:{x:-15,z:15};
@@ -1984,9 +2074,13 @@ function resetPositions(){
   punchAnimAt=-1e9;foePunchAt=-1e9;punchReadyAt=0;punchSlowUntil=0;
   dodgeUntil=0;dodgeReadyAt=0;stunUntil=0;lastStamUseAt=0;firingR=false;guardTouch=false;
   if(knockVel)knockVel.set(0,0,0);
-  snowCount=3;makeProg=0;making=false;foeMaking=false;seenSnow={};lastThrowAt=0;
+  snowCount=6;makeProg=0;making=false;foeMaking=false;seenSnow={};lastThrowAt=0;snowBig=false;
   snowballs.forEach(function(b){scene.remove(b.mesh);});snowballs=[];
-  ropePos=0;pullAnimAt=-1e9;foePullAt=-1e9;
+  ropePos=0;pullAnimAt=-1e9;foePullAt=-1e9;tugCombo=0;fakeReadyAt=0;
+  soccerScore={host:0,guest:0};soccerGolden=false;soccerCharge=0;soccerCharging=false;
+  soccerKickoffUntil=0;soccerCelebrateUntil=0;ballPos.set(0,.38,0);ballVel.set(0,0,0);
+  ballTargetPos=null;soccerPrevMe=null;soccerPrevFoe=null;lastTackleAt={host:0,guest:0};
+  bossReviveUsed={host:false,guest:false};bossReviveProg=0;bossReviveSync=0;
   strikes=0;darumaPhase="wait";darumaPhaseAt=0;
   bikeTheta=0;bikeSpeed=0;bikeProg=0;foeProg=0;fallUntil=0;raceStartAt=0;bikeStamina=60;bikeSpurtUntil=0;bikeDraft=false;
   bikeLane=(role==="host")?-1.1:1.1;
@@ -2228,7 +2322,11 @@ function sendState(moving){
     g:guarding?1:0,s:Math.round(stamina),
     mk:making?1:0,prog:Math.round((gameMode==="eat"?eatProg/100:bikeProg)*1000)/1000,
     rope:(role==="host"&&gameMode==="tug")?Math.round(ropePos*10)/10:undefined,
-    sig:(role==="host"&&gameMode==="treasure")?Math.round(treasureSignalFor(foe.pos)*100)/100:undefined});
+    sig:(role==="host"&&gameMode==="treasure")?Math.round(treasureSignalFor(foe.pos)*100)/100:undefined,
+    ball:(role==="host"&&gameMode==="soccer")
+      ?[Math.round(ballPos.x*100)/100,Math.round(ballPos.y*100)/100,Math.round(ballPos.z*100)/100,
+        Math.round(ballVel.x*100)/100,Math.round(ballVel.y*100)/100,Math.round(ballVel.z*100)/100]:undefined,
+    goals:(role==="host"&&gameMode==="soccer")?[soccerScore.host,soccerScore.guest]:undefined});
 }
 function lobbyError(t){$("lobbyErr").innerHTML=t?'<span class="err">'+t+"</span>":"";}
 function showFailure(msg){
@@ -2478,10 +2576,11 @@ function beginCountdown(){
   else if(gameMode==="daruma")sub=(role===oniRole?"👹 あなたが鬼！クリックで振り向く":"🏃 鬼にタッチしたら勝ち！")+"　"+sub;
   else if(gameMode==="tug")sub="🪢 「引く！」連打・針が黄色で強い／旗を自分の側の端まで引いたら勝ち　"+sub;
   else if(gameMode==="bike")sub="🚴 バンク2周！　"+sub;
-  else if(gameMode==="melon")sub="🍉 目隠し役と指示役で交代・1人60秒・早く割った方の勝ち　"+sub;
-  else if(gameMode==="eat")sub="🍜 5皿完食で勝ち　"+sub;
+  else if(gameMode==="melon")sub="🍉 目隠し役と指示役で交代・1人35秒・早く割った方の勝ち　"+sub;
+  else if(gameMode==="eat")sub="🍜 4皿完食で勝ち　"+sub;
   else if(gameMode==="toilet")sub="🚽 3つピカピカで勝ち　"+sub;
   else if(gameMode==="treasure")sub="🗺️ 本物を先に掘り当てたら勝ち　"+sub;
+  else if(gameMode==="soccer")sub="⚽ 先に3点！シュート長押しで溜めて離す／タックルで奪う　"+sub;
   else sub+="・ライフ"+MAXLIFE;
   bigMsg(String(n),sub);sBeep(false);
   var iv=setInterval(function(){
@@ -2490,12 +2589,12 @@ function beginCountdown(){
     if(state!=="countdown"){clearInterval(iv);return;}
     if(n>0){bigMsg(String(n),"");sBeep(false);}
     else{clearInterval(iv);
-      bigMsg(gameMode==="sumo"?"のこった！":(gameMode==="tug"?"引けー！":"GO!"),"",800);
+      bigMsg(gameMode==="sumo"?"のこった！":(gameMode==="tug"?"引けー！":(gameMode==="soccer"?"キックオフ！":"GO!")),"",800);
       sBeep(true);state="playing";raceStartAt=gameNow();
       if(gameMode==="daruma"&&role==="host")hostDarumaPhase("chant");
       if(gameMode==="melon"&&role==="host")hostMelonTurn(1);
       setStatus(modeStatusText());updateBombBtn();updateStaminaUI();updateModeHud();}
-  },800);
+  },560);
 }
 function endRound(iWon,reason,isDraw){
   if(state==="over"||state==="ended")return;
@@ -2685,6 +2784,12 @@ function onData(d){
     if(typeof d.prog==="number")foeProg=d.prog;
     if(typeof d.rope==="number"&&role==="guest")ropePos=d.rope;
     if(typeof d.sig==="number"&&role==="guest")signalLevel=d.sig;
+    if(d.ball&&role==="guest"&&gameMode==="soccer"){
+      ballTargetPos=new THREE.Vector3(d.ball[0],d.ball[1],d.ball[2]);
+      ballTargetVel=new THREE.Vector3(d.ball[3],d.ball[4],d.ball[5]);
+      if(!ballPos||ballPos.distanceTo(ballTargetPos)>6)ballPos.copy(ballTargetPos);
+    }
+    if(d.goals&&role==="guest"){soccerScore.host=d.goals[0]||0;soccerScore.guest=d.goals[1]||0;}
     foeStateRound=d.round||foeStateRound;
     if(d.round===round&&typeof d.life==="number"&&(state==="playing"||state==="countdown")&&d.life!==foe.life){
       foe.life=clamp(d.life,0,MAXLIFE);updateHearts();
@@ -2721,6 +2826,7 @@ function onData(d){
       bossTargetPos=new THREE.Vector3(d.x,d.y,d.z);
       if(!bossPos)bossPos=bossTargetPos.clone();
       bossYaw=d.yaw;bossHp=d.hp;bossMaxHp=d.max;bossTargetRole=d.target;
+      bossReviveSync=d.rev||0;
       updateModeHud();
     }
     return;
@@ -2777,7 +2883,7 @@ function onData(d){
       var pos=melonPos.clone().setY(.8);
       burst(pos,0xff4f6b,60,4.5,1,.3);sBoom(.7);
       bigMsg("割れた！🍉",fmtTime(d.time||0),2200);
-      melonTurnDone(clamp(d.time||60001,0,60001));
+      melonTurnDone(clamp(d.time||35001,0,35001));
     }
     return;
   }
@@ -2823,7 +2929,7 @@ function onData(d){
   }
   if(d.t==="dug"){
     if(role==="guest"&&gameMode==="treasure"&&d.round===round)
-      applyDigResult(d.id,d.type,d.by);
+      applyDigResult(d.id,d.type,d.by,d.hint);
     return;
   }
   if(d.t==="touch"){
@@ -2869,6 +2975,54 @@ function onData(d){
     foeHitT=.35;foeFlashT=.2;
     removeMyBullet(d.id);
     if(foe.life<=0&&!maybeBombDelayEnd())endRound(true,"あいてのライフを0にした！");
+    return;
+  }
+  if(d.t==="kick"){
+    if(role==="host"&&gameMode==="soccer"&&d.round===round&&d.dir)
+      trySoccerKick(clamp(d.power||0,0,1),
+        new THREE.Vector3(d.dir[0],d.dir[1],d.dir[2]),"guest");
+    return;
+  }
+  if(d.t==="tackle"){
+    if(role==="host"&&gameMode==="soccer"&&d.round===round)doSoccerTackle("guest");
+    return;
+  }
+  if(d.t==="tackled"){
+    if(gameMode==="soccer"){stunUntil=gameNow()+650;shake=Math.min(shake+.7,1.2);
+      bigMsg("タックルされた！","ボールを奪われた…",1000);sBreak();}
+    return;
+  }
+  if(d.t==="goal"){
+    if(gameMode==="soccer"&&d.round===round){
+      soccerScore.host=d.score[0];soccerScore.guest=d.score[1];
+      soccerCelebrateUntil=gameNow()+2200;
+      showGoalCelebration(d.scorer===role);
+      updateModeHud();
+    }
+    return;
+  }
+  if(d.t==="kickoff"){
+    if(gameMode==="soccer"&&d.round===round){
+      if(d.score){soccerScore.host=d.score[0];soccerScore.guest=d.score[1];}
+      soccerGolden=!!d.golden;
+      if(d.goldenOnly){bigMsg("同点！🔥","次の1点で勝ち！",2200);sBeep(true);}
+      else{applySoccerKickoff();bigMsg("キックオフ！","先に3点だよ",900);sBeep(true);}
+    }
+    return;
+  }
+  if(d.t==="fake"){
+    if(gameMode==="daruma"&&d.round===round&&role!==oniRole){
+      bigMsg("だるまさんが…！","フェイントかも…？",900);sBeep(true);
+    }
+    return;
+  }
+  if(d.t==="revive"){
+    if(gameMode==="boss"&&d.round===round){
+      if(d.who===role){me.life=2;bigMsg("💚 復活！","仲間に助けられた！",1600);sWin();}
+      else{foe.life=2;bigMsg("💚 仲間が復活！","",1400);sBeep(true);}
+      bossReviveUsed[d.who]=true;bossReviveProg=0;bossReviveSync=0;
+      updateHearts();updateModeHud();
+    }
     return;
   }
   if(d.t==="rematch"){
@@ -2939,7 +3093,7 @@ function damageMe(amount,reason){
   me.life=Math.max(0,me.life-amount);updateHearts();
   hurtMeEffects(amount>=2);
   if(me.life<=0&&gameMode==="boss"){
-    bigMsg("倒れた…","復活なし！なかまを応援してね",2400);sLose();
+    bigMsg("倒れた…",bossReviveUsed[role]?"復活はもう使った…応援してね":"なかまが近づくと復活できるよ！",2400);sLose();
     sendState(false);return;
   }
   if(me.life<=0&&!maybeBombDelayEnd())endRound(false,reason);
@@ -3014,7 +3168,8 @@ function tryShoot(now){
     var bodyT=toBody.dot(camDir);
     var bodyDist=bodyT>0?camPos.clone().addScaledVector(camDir,bodyT)
       .distanceTo(bodyC):1e9;
-    var weak=coreT>0&&coreT<wallDist&&coreDist<.48*bossDef().scale;
+    var weakR=(bossHp<=bossMaxHp*.3?.72:.58)*bossDef().scale;
+    var weak=coreT>0&&coreT<wallDist&&coreDist<weakR;
     var bodyHit=bodyT>0&&bodyT<wallDist&&bodyDist<1.35*bossDef().scale;
     if(weak||bodyHit){
       aimDist=Math.min(aimDist,weak?coreT:bodyT);
@@ -3059,6 +3214,7 @@ function modeStatusText(){
     case "eat":return "🍜 噛むタイミングと水が大事！";
     case "toilet":return "🚽 洗剤→待つ→ブラシ→シャワー！";
     case "treasure":return "🗺️ 探知機を頼りに掘れ！";
+    case "soccer":return "⚽ 先に3点！シュート長押しで溜める";
     default:return weaponLabel()+"でたたかえ！";
   }
 }
@@ -3071,17 +3227,20 @@ function updateModeHud(){
   var t="";
   if(gameMode==="box")t="🥊 あなた "+me.life+" - "+foe.life+" あいて";
   else if(gameMode==="sumo"){
-    var d=Math.hypot(me.pos.x,me.pos.z);
-    t=d>4.9?"⚠️ 土俵際！踏ん張れ！":"🤼 バランス あなた "+me.life+" - "+foe.life+" あいて";
+    var d=Math.hypot(me.pos.x,me.pos.z),sr=sumoRadius(gameNow());
+    t=d>sr-1.4?"⚠️ 土俵際！踏ん張れ！":"🤼 バランス あなた "+me.life+" - "+foe.life+" あいて"
+      +(sr<6.25?"　土俵が縮んでる！":"");
   }
-  else if(gameMode==="snow")t="❄️ 雪玉 ×"+snowCount+(making?"　作っています…":(snowCount===0?"　長押しで作って！":""));
+  else if(gameMode==="snow")t="❄️ 雪玉 ×"+snowCount+(snowBig?"　⛄特大雪玉あり！":(making?"　作っています…":(snowCount===0?"　長押しで作って！":(snowCount>=6?"　作り続けると特大に！":""))));
   else if(gameMode==="tug"){
     /* myAdv>0: flag is on my side. The bar always puts あなた on the
        left and あいて on the right, whichever role/side I am. */
     var myAdv=(role==="host"?-ropePos:ropePos);
     var advAbs=Math.round(Math.abs(myAdv)),toGoal=Math.max(0,100-advAbs);
-    t=myAdv>5?"🪢 あなた優勢！勝ちまであと"+toGoal
-      :(myAdv<-5?"🪢 あいて優勢！引いて取り返せ":"🪢 互角！「引く！」連打で引け");
+    t=(myAdv>5?"🪢 あなた優勢！勝ちまであと"+toGoal
+      :(myAdv<-5?"🪢 あいて優勢！引いて取り返せ":"🪢 互角！「引く！」連打で引け"))
+      +(tugCombo>=2?"　🔥"+tugCombo+"コンボ":"")
+      +(tugFever(gameNow())?"　⚡フィーバー中！":"");
     var tugLab=$("tugLab"),tugFill=$("tugFill"),tugMark=$("tugFlagMark");
     if(tugLab){
       var lt=myAdv>5?"🚩 あなた側へ引けてる！あと"+toGoal
@@ -3099,7 +3258,8 @@ function updateModeHud(){
   else if(gameMode==="daruma"){
     t=(role===oniRole?"👹 あなたが鬼":"🏃 あなたは進む側")
       +"　"+(darumaPhase==="turn"?"止まれ！！":(darumaPhase==="chant"?"だるまさんがころんだ…":""))
-      +"　ミス "+strikes+"/3";
+      +"　ミス "+strikes+"/3"
+      +(role!==oniRole?"　進み "+clamp(Math.round((me.pos.x+14)/25*100),0,100)+"%":"");
   }
   else if(gameMode==="toilet"){
     var nt=nearestToilet();
@@ -3114,17 +3274,17 @@ function updateModeHud(){
   }
   else if(gameMode==="eat"){
     var ef=eatFood();
-    t="🍜 "+(eatPlate+1)+"皿目 "+ef.icon+ef.name
-      +"　あなた "+Math.floor(eatProg/5)+"% - "+Math.floor(foeProg*20)+"% あいて"
+    t="🍜 "+(eatPlate+1)+"皿目/4 "+ef.icon+ef.name
+      +"　あなた "+Math.floor(eatProg/4)+"% - "+Math.floor(foeProg*25)+"% あいて"
       +(eatHeat>65?"　🔥熱い！":(eatSpice>65?"　🌶️辛い！":""))
       +(eatFull>75?"　満腹…":"");
   }
   else if(gameMode==="melon"){
     var elapsed=state==="playing"&&melonTurn>0?gameNow()-melonStartAt:0;
     t="🍉 "+melonTurn+"人目　"+(role===melonAttacker?"🙈 あなたは目隠し役":"📣 あなたは指示役")
-      +"　"+fmtTime(elapsed)+" / 1:00";
+      +"　"+fmtTime(elapsed)+" / 0:35";
     var firstT=melonTimes[melonAttacker==="host"?"guest":"host"];
-    if(melonTurn===2&&firstT!=null)t+="　1人目 "+(firstT<=60000?fmtTime(firstT):"時間切れ");
+    if(melonTurn===2&&firstT!=null)t+="　1人目 "+(firstT<=35000?fmtTime(firstT):"時間切れ");
     if(role!==melonAttacker&&melonPos&&state==="playing"){
       var gd=Math.hypot(foe.pos.x-melonPos.x,foe.pos.z-melonPos.z);
       t+="　スイカまで約"+gd.toFixed(1)+"m"+(gd<1.75?"　🍉叩ける距離！「叩け！」を押して":"");
@@ -3133,12 +3293,27 @@ function updateModeHud(){
   else if(gameMode==="boss"){
     var bd=bossDef();
     t=bd.icon+" "+bd.name+"（難易度"+bossDiff+"）HP "+bossHp+"/"+bossMaxHp
-      +(me.life<=0?"　倒れた…応援！":"");
+      +(bossHp>0&&bossHp<=bossMaxHp*.3?"　🔥怒り！弱点が大きい":"")
+      +(me.life<=0?(bossReviveUsed[role]?"　倒れた…応援！":"　倒れた！仲間に近づいてもらうと復活"):"")
+      +(foe.life<=0&&me.life>0&&!bossReviveUsed[role==="host"?"guest":"host"]?"　仲間に近づくと復活！":"")
+      +(bossReviveProg>0||bossReviveSync>0?"　💚復活中 "+Math.round(Math.max(bossReviveProg,bossReviveSync)*100)+"%":"");
+  }
+  else if(gameMode==="soccer"){
+    var myGoals=soccerScore[role],foeGoals=soccerScore[role==="host"?"guest":"host"];
+    var remain=Math.max(0,180000-(state==="playing"?gameNow()-raceStartAt:0));
+    var bd=Math.hypot(ballPos.x-me.pos.x,ballPos.z-me.pos.z);
+    var toBall=Math.atan2(-(ballPos.x-me.pos.x),-(ballPos.z-me.pos.z));
+    var rel=((toBall-me.yaw)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;
+    var arrow=bd<2.2?"⚽":(Math.abs(rel)<.6?"⬆️":(Math.abs(rel)>2.5?"⬇️":(rel>0?"⬅️":"➡️")));
+    t="⚽ あなた "+myGoals+"-"+foeGoals+" あいて　"
+      +(soccerGolden?"🔥 次の1点で勝ち！":fmtTime(remain))
+      +"　ボール"+arrow+bd.toFixed(1)+"m";
   }
   else if(gameMode==="bike"){
     var lap=Math.min(2,Math.floor(bikeProg)+1);
     var rank=bikeProg>=foeProg?"1位":"2位";
-    t="🚴 "+lap+"周目　"+rank+"　"+fmtTime(state==="playing"?gameNow()-raceStartAt:0)
+    var gapM=Math.round(Math.abs(bikeProg-foeProg)*72);
+    t="🚴 "+lap+"周目　"+rank+(gapM>1?"（"+gapM+"m差）":"")+"　"+fmtTime(state==="playing"?gameNow()-raceStartAt:0)
       +"　脚 "+Math.round(bikeStamina)
       +(bikeDraft?"　風除け中":"")
       +(gameNow()<bikeSpurtUntil?"　スパート！":"")
@@ -3150,7 +3325,9 @@ function updateModeHud(){
     fill.style.background="";
     if(gameMode==="snow"){
       fill.style.width=(making?makeProg*100:snowCount/6*100)+"%";
-      lab.textContent=making?"❄️ 雪玉を作っています…":"❄️ 雪玉 "+snowCount+" / 6（長押しで作る）";
+      lab.textContent=snowBig?"⛄ 特大雪玉！投げるとハート2つ"
+        :(making?(snowCount>=6?"⛄ 特大雪玉を作っています…":"❄️ 雪玉を作っています…")
+        :"❄️ 雪玉 "+snowCount+" / 6（長押しで作る・満タンで特大）");
     }else if(gameMode==="tug"){
       /* timing only: the needle + yellow zone. Rope position lives in
          #tugBar above, so the two never share one bar again. */
@@ -3163,7 +3340,7 @@ function updateModeHud(){
         :"タイミング：針が黄色のときに「引く！」";
       if(lab.textContent!==gl)lab.textContent=gl;
     }else if(gameMode==="bike"){
-      fill.style.width=clamp(bikeSpeed/15*100,0,100)+"%";
+      fill.style.width=clamp(bikeSpeed/17.5*100,0,100)+"%";
       lab.textContent="スピード "+Math.round(bikeSpeed*3.6)+" km/h";
     }else if(gameMode==="toilet"){
       var ph3=(gameNow()%1100)/1100;
@@ -3187,6 +3364,14 @@ function updateModeHud(){
       lab.textContent="口 "+Math.round(eatMouth)+"　噛み "+Math.round(eatChewed)
         +"　満腹 "+Math.round(eatFull)+"　熱さ "+Math.round(eatHeat)
         +"　辛さ "+Math.round(eatSpice)+"（針が黄色で噛む！）";
+    }else if(gameMode==="soccer"){
+      fill.style.width=(soccerCharge*100)+"%";
+      fill.style.background=soccerCharge>=1?"linear-gradient(90deg,#ff5f6b,#ffd23f)":"";
+      var sbd=Math.hypot(ballPos.x-me.pos.x,ballPos.z-me.pos.z);
+      lab.textContent=soccerCharging
+        ?(soccerCharge>=1?"⚽ フルパワー！離してシュート！":"⚽ 溜めてる…離すとシュート")
+        :(sbd<2.6?"⚽ シュート長押しで溜めて、離して打て！"
+        :"⚽ ボールまで "+sbd.toFixed(1)+"m（タックルで奪える）");
     }else if(gameMode==="boss"){
       fill.style.width=(bossMaxHp?bossHp/bossMaxHp*100:100)+"%";
       lab.textContent=bossDef().icon+" "+bossDef().name+" HP "+bossHp+" / "+bossMaxHp;
@@ -3195,8 +3380,8 @@ function updateModeHud(){
 }
 function punchSpec(side){
   if(gameMode==="sumo")return side==="R"
-    ?{dmg:2,cd:980,cost:24,reach:2.35,slow:720,knock:9.5}
-    :{dmg:1,cd:500,cost:10,reach:2.65,slow:380,knock:6.8};
+    ?{dmg:2,cd:880,cost:22,reach:2.45,slow:640,knock:10.5}
+    :{dmg:1,cd:430,cost:9,reach:2.75,slow:320,knock:7.6};
   return PUNCH[side];
 }
 function tiredFeedback(now){
@@ -3304,28 +3489,29 @@ function handleFoePunch(d){
     :(side==="R"?"強い右でダウン…":"パンチでダウン…"));
 }
 /* ---- snowballs ---- */
-function spawnSnowball(origin,vel,mine,id){
-  var mesh=new THREE.Mesh(new THREE.SphereGeometry(.15,16,12),mat(0xffffff,.9));
+function spawnSnowball(origin,vel,mine,id,big){
+  var mesh=new THREE.Mesh(new THREE.SphereGeometry(big?.30:.15,16,12),mat(0xffffff,.9));
   mesh.castShadow=true;mesh.position.copy(origin);scene.add(mesh);
   var halo=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xbfe9ff,
     transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));
   halo.scale.setScalar(.45);mesh.add(halo);
-  snowballs.push({pos:origin.clone(),vel:vel.clone(),mesh:mesh,mine:mine,id:id,life:4});
+  snowballs.push({pos:origin.clone(),vel:vel.clone(),mesh:mesh,mine:mine,id:id,life:4,dmg:big?2:1});
 }
 function tryThrowSnow(now){
   if(state!=="playing"||confirmOpen||making||me.life<=0||foe.life<=0)return;
-  if(now-lastThrowAt<450)return;
+  if(now-lastThrowAt<320)return;
   if(snowCount<=0){tiredFeedback(now);setStatus("雪玉がない！長押しで作って！");return;}
   audio();
-  lastThrowAt=now;snowCount--;updateModeHud();
+  lastThrowAt=now;snowCount--;
+  var big=snowBig;snowBig=false;updateModeHud();
   var camDir=new THREE.Vector3();camera.getWorldDirection(camDir);
   var origin=camera.position.clone().addScaledVector(camDir,.7);
   origin.y-=.08;
-  var vel=camDir.clone().multiplyScalar(26);vel.y+=3.2; // lobbed arc
+  var vel=camDir.clone().multiplyScalar(big?22:29);vel.y+=3.2; // lobbed arc
   snowSeq++;
   var id=round+":"+snowSeq;
-  spawnSnowball(origin,vel,true,id);
-  send({t:"snow",id:id,round:round,
+  spawnSnowball(origin,vel,true,id,big);
+  send({t:"snow",id:id,round:round,big:big?1:0,
     o:[Math.round(origin.x*1000)/1000,Math.round(origin.y*1000)/1000,Math.round(origin.z*1000)/1000],
     v:[Math.round(vel.x*1000)/1000,Math.round(vel.y*1000)/1000,Math.round(vel.z*1000)/1000]});
   recoil=.5;sThrow();
@@ -3339,7 +3525,7 @@ function handleFoeSnow(d){
   var ref=foe.buf.length?foe.buf[foe.buf.length-1]:foe.pos;
   if(o.distanceTo(_v1.set(ref.x,1.2,ref.z))>5)return;
   seenSnow[d.id]=Date.now();
-  spawnSnowball(o,v,false,d.id);
+  spawnSnowball(o,v,false,d.id,!!d.big);
   sThrow();
 }
 function updateSnowballs(dt){
@@ -3358,16 +3544,17 @@ function updateSnowballs(dt){
     }
     if(!b.mine&&state==="playing"&&me.life>0&&segCapsule(prev,b.pos,me.pos)){
       burst(me.pos.clone().setY(1.3),0xffffff,30,2.8,.55,.24);
-      send({t:"hitme",id:b.id,life:Math.max(0,me.life-1),dmg:1});
+      send({t:"hitme",id:b.id,life:Math.max(0,me.life-(b.dmg||1)),dmg:b.dmg||1});
       scene.remove(b.mesh);snowballs.splice(i,1);
-      damageMe(1,"雪玉が当たってしまった…");
+      slowUntil=gameNow()+900;
+      damageMe(b.dmg||1,"雪玉が当たってしまった…");
       continue;
     }
     if(b.mine&&foeId&&segCapsule(prev,b.pos,foe.pos)){
       burst(b.pos.clone(),0xffffff,12,1.8,.4,.2);
       if(solo&&state==="playing"&&foe.life>0){
         scene.remove(b.mesh);snowballs.splice(i,1);
-        botDamage(1,b.id);
+        botSlowUntil=gameNow()+900;botDamage(b.dmg||1,b.id);
         continue;
       }
     }
@@ -3402,15 +3589,18 @@ function tryPull(now){
   if(now-lastPullAt<170)return;
   lastPullAt=now;pullAnimAt=now;audio();
   var q=tugQuality(now);
-  var power=(.45+q*1.05);
-  var tired=stamina<7;
-  if(!tired){stamina-=7;lastStamUseAt=now;}
+  if(q>=1)tugCombo++;else if(q<.55)tugCombo=0;
+  var fever=tugFever(now);
+  var power=(.45+q*1.05)*(1+Math.min(tugCombo,8)*.09)*(fever?1.7:1);
+  var tired=stamina<6;
+  if(!tired){stamina-=6;lastStamUseAt=now;}
   else power*=.35;
   updateStaminaUI();
   sPunch(.8,q>=1);
   /* visual feedback for every pull, so it reads with the sound off */
   if(tired)setStatus("😮‍💨 スタミナ切れ！少し待つと回復するよ");
-  else if(q>=1)setStatus("💪 黄色！ぐっと引いた！");
+  else if(fever)setStatus("⚡ フィーバー！すごく引いた！");
+  else if(q>=1)setStatus(tugCombo>=2?"🔥 "+tugCombo+"コンボ！どんどん強い":"💪 黄色！ぐっと引いた！");
   else if(q>=.55)setStatus("🪢 引いた！黄色だともっと強い");
   else setStatus("🪢 弱い…針が黄色のときに押して");
   send({t:"pull",p:Math.round(power*100)/100,round:round});
@@ -3424,7 +3614,7 @@ function handlePull(d){
   if(gameMode!=="tug"||d.round!==round)return;
   foePullAt=gameNow();
   if(role==="host"&&state==="playing"){
-    var p=clamp(d.p||0,0,2);
+    var p=clamp(d.p||0,0,3.6);
     ropePos=clamp(ropePos+p*2.3,-100,100);
     if(ropePos>=100)hostVerdict("guest","旗を引き寄せられた…");
     sendState(false);
@@ -3440,7 +3630,7 @@ function hostDarumaPhase(phase){
 function applyDarumaPhase(phase){
   darumaPhase=phase;darumaPhaseAt=gameNow();
   if(phase==="turn"){
-    turnGraceUntil=gameNow()+220;
+    turnGraceUntil=gameNow()+300;
     bigMsg("止まれ！！","動いたらスタートに戻るよ",1100);sBeep(true);
   }else if(phase==="chant"){
     bigMsg("だるまさんが…","ころんだ！の間に進め",1200);sBeep(false);
@@ -3476,6 +3666,14 @@ function handleCaught(d){
   if(strikes>=3)hostVerdict("host","相手が3回動いて脱落！");
   else hostDarumaPhase("chant");
 }
+function tryFake(now){
+  if(gameMode!=="daruma"||state!=="playing"||role!==oniRole)return;
+  if(darumaPhase!=="chant"||now<fakeReadyAt)return;
+  fakeReadyAt=now+4500;audio();
+  bigMsg("だるまさんが…！","フェイント！相手を止まらせたかな？",900);
+  sBeep(true);
+  send({t:"fake",round:round});
+}
 function tryTurn(now){
   if(gameMode!=="daruma"||state!=="playing"||role!==oniRole)return;
   if(darumaPhase!=="chant"||now-darumaPhaseAt<900)return;
@@ -3498,7 +3696,7 @@ function tryPedal(now){
   if(bikeDraft)power*=1.4;
   if(gameNow()<bikeSpurtUntil)power*=1.35;
   if(power>1.2&&bikeSpeed>3)setStatus("いいリズム！");
-  bikeSpeed=Math.min(15,bikeSpeed+1.15*power);
+  bikeSpeed=Math.min(17.5,bikeSpeed+1.35*power);
   tone(300+bikeSpeed*30,200,.07,"triangle",.05);
 }
 function bikeFall(now,reason){
@@ -3506,6 +3704,237 @@ function bikeFall(now,reason){
   shake=Math.min(shake+1,1.5);sBreak();
   bigMsg("転倒！",reason,1100);
   burst(me.pos.clone().setY(.6),0xffd23f,26,2.6,.6,.24);
+}
+
+
+/* ---- soccer (host simulates the ball; guest sends kick/tackle intents) ---- */
+function soccerAttackSign(roleName){
+  var hostSign=swapSides?-1:1;
+  return roleName==="host"?hostSign:-hostSign;
+}
+function sumoRadius(now){
+  if(state!=="playing")return 6.3;
+  var el=(now-raceStartAt)/1000;
+  if(el<25)return 6.3;
+  return Math.max(4.4,6.3-(el-25)*.055);
+}
+function tugFever(now){
+  if(state!=="playing")return false;
+  var el=now-raceStartAt;
+  return el>9000&&(el%14000)>10500;
+}
+function soccerPlayerPos(roleName){
+  if(roleName===role)return me.pos;
+  return solo?botPos:foe.pos;
+}
+function showGoalCelebration(mine){
+  bigMsg(mine?"⚽ ゴール！！":"ゴールされた…",
+    "あなた "+soccerScore[role]+" - "+soccerScore[role==="host"?"guest":"host"]+" あいて"
+    +(soccerScore[role]>=3||soccerScore[role==="host"?"guest":"host"]>=3?"":"　まもなくキックオフ"),2200);
+  if(mine){sWin();burst(ballPos.clone().setY(1.4),0xffd23f,60,5,1.2,.3);
+    burst(ballPos.clone().setY(1.8),0xff9ec2,50,4,1.3,.28);
+    spawnRing(ballPos.clone().setY(1.2),0xffd23f,4.5,.8);}
+  else{sLose();burst(ballPos.clone().setY(1.2),0x7fe3cf,40,4,1,.26);}
+  shake=Math.min(shake+.5,1.2);
+}
+function applySoccerKickoff(){
+  var sp=spawnFor(role==="host");
+  me.pos.set(sp.x,0,sp.z);me.yaw=sp.yaw;me.pitch=-.2;knockVel.set(0,0,0);
+  ballPos.set(0,.38,0);ballVel.set(0,0,0);ballTargetPos=null;
+  soccerCharge=0;soccerCharging=false;
+  soccerKickoffUntil=gameNow()+900;
+  soccerPrevMe=null;soccerPrevFoe=null;
+  if(role==="host"){
+    var fp=spawnFor(false);
+    foe.pos.set(fp.x,0,fp.z);foe.yaw=fp.yaw;foe.buf=[];
+    if(solo){botPos.set(fp.x,0,fp.z);botYaw=fp.yaw;botVel.set(0,0,0);
+      foe.buf=[{x:botPos.x,z:botPos.z,yaw:botYaw,pitch:0,moving:false,at:gameNow()}];}
+  }
+  updateModeHud();
+}
+function hostSoccerGoal(scorer){
+  soccerScore[scorer]++;
+  soccerCelebrateUntil=gameNow()+2200;
+  ballVel.multiplyScalar(.25);
+  send({t:"goal",round:round,scorer:scorer,
+    score:[soccerScore.host,soccerScore.guest]});
+  showGoalCelebration(scorer==="host");
+  updateModeHud();
+  var done=soccerScore[scorer]>=3||soccerGolden;
+  (function goalLater(){
+    setTimeout(function(){
+    if(paused){goalLater();return;}
+    if(state!=="playing"||gameMode!=="soccer")return;
+    if(done){
+      hostVerdict(scorer,"⚽ "+(solo?"あなた":"ホスト")+" "+soccerScore.host
+        +" - "+soccerScore.guest+" "+(solo?"BOT":"ゲスト"));
+    }else{
+      send({t:"kickoff",round:round,golden:soccerGolden?1:0,
+        score:[soccerScore.host,soccerScore.guest]});
+      applySoccerKickoff();
+      bigMsg("キックオフ！","先に3点だよ",900);sBeep(true);
+    }
+    },2300);
+  })();
+}
+function trySoccerKick(power,dir,fromRole){
+  if(role!=="host"||gameMode!=="soccer"||state!=="playing")return false;
+  var now=gameNow();
+  if(now<soccerKickoffUntil||now<soccerCelebrateUntil)return false;
+  var pp=soccerPlayerPos(fromRole);
+  var dist=Math.hypot(ballPos.x-pp.x,ballPos.z-pp.z);
+  if(dist>3.4||ballPos.y>1.9)return false;
+  var d=dir.clone();d.y=clamp(d.y,-.15,.75);
+  if(d.lengthSq()<.01)d.set(soccerAttackSign(fromRole),.12,0);
+  d.normalize();
+  var speed=10.5+power*16.5;
+  ballVel.copy(d).multiplyScalar(speed);
+  ballVel.y=Math.max(ballVel.y,1.2+power*4.6);
+  burst(ballPos.clone(),power>.75?0xffd23f:0xffffff,power>.75?30:14,2.6,.5,.22);
+  if(power>.75)spawnRing(ballPos.clone(),0xffd23f,2.2,.45);
+  tone(power>.75?180:260,70,.18,"sine",.28);
+  if(fromRole===role){recoil=.6;shake=Math.min(shake+.25,1);}
+  return true;
+}
+function doSoccerTackle(fromRole){
+  if(role!=="host"||gameMode!=="soccer"||state!=="playing")return;
+  var now=gameNow();
+  if(now-lastTackleAt[fromRole]<900)return;
+  lastTackleAt[fromRole]=now;
+  if(now<soccerKickoffUntil||now<soccerCelebrateUntil)return;
+  var pp=soccerPlayerPos(fromRole);
+  var otherRole=fromRole==="host"?"guest":"host";
+  var op=soccerPlayerPos(otherRole);
+  var ballDist=Math.hypot(ballPos.x-pp.x,ballPos.z-pp.z);
+  var foeDist=Math.hypot(op.x-pp.x,op.z-pp.z);
+  var yaw=fromRole===role?me.yaw:(solo?botYaw:foe.yaw);
+  var fwd=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+  burst(pp.clone().setY(.35),0xffffff,16,2,.45,.2);
+  sDodge();
+  if(ballDist<2.5&&ballPos.y<1.4){
+    /* poke the ball loose, away from the tackler's facing */
+    ballVel.copy(fwd).multiplyScalar(12.5);
+    ballVel.y=2.4;
+    burst(ballPos.clone(),0x7fe3cf,26,3,.55,.24);
+    spawnRing(ballPos.clone(),0x7fe3cf,2,.45);
+    if(foeDist<2.6){
+      if(otherRole===role){
+        stunUntil=now+650;shake=Math.min(shake+.7,1.2);
+        bigMsg("タックルされた！","ボールを奪われた…",1000);sBreak();
+      }else if(solo){botStunUntil=now+750;
+        setStatus("タックル成功！ボールを奪った！");sHit();showHitmark();}
+      else send({t:"tackled",round:round});
+      if(fromRole===role&&!solo){setStatus("タックル成功！");sHit();showHitmark();}
+    }else if(fromRole===role)setStatus("ボールを弾いた！");
+  }else if(fromRole===role){
+    setStatus("タックル空振り…ボールに近づいて！");
+  }
+}
+function updateSoccer(dt,now){
+  if(gameMode!=="soccer"||!ballMesh)return;
+  ballMesh.visible=true;
+  if(role!=="host"){
+    /* guest: extrapolate the host's ball, then ease toward it */
+    if(ballTargetPos&&ballTargetVel){
+      ballTargetPos.addScaledVector(ballTargetVel,dt);
+      if(ballTargetPos.y<.38){ballTargetPos.y=.38;ballTargetVel.y*=-.5;}
+      ballPos.lerp(ballTargetPos,Math.min(1,dt*14));
+      ballVel.copy(ballTargetVel);
+    }
+  }else if(state==="playing"||state==="countdown"){
+    var locked=now<soccerKickoffUntil;
+    if(!locked){
+      var steps=3,sdt=dt/steps;
+      for(var si=0;si<steps;si++){
+        ballVel.y-=17*sdt;
+        ballVel.multiplyScalar(Math.exp(-.22*sdt));
+        ballPos.addScaledVector(ballVel,sdt);
+        if(ballPos.y<.38){
+          ballPos.y=.38;
+          if(ballVel.y<-1.6){ballVel.y=-ballVel.y*.55;
+            burst(ballPos.clone().setY(.2),0xffffff,6,1.2,.3,.14);}
+          else ballVel.y=0;
+          var fr=Math.exp(-1.15*sdt);ballVel.x*=fr;ballVel.z*=fr;
+        }
+        /* side lines */
+        if(ballPos.z>11.3){ballPos.z=11.3;ballVel.z=-Math.abs(ballVel.z)*.72;}
+        if(ballPos.z<-11.3){ballPos.z=-11.3;ballVel.z=Math.abs(ballVel.z)*.72;}
+        /* goal lines */
+        [-1,1].forEach(function(sd){
+          var inMouth=Math.abs(ballPos.z)<3.2&&ballPos.y<2.45;
+          if(sd>0&&ballPos.x>16&&!inMouth&&now>=soccerCelebrateUntil){
+            ballPos.x=16;ballVel.x=-Math.abs(ballVel.x)*.72;}
+          if(sd<0&&ballPos.x<-16&&!inMouth&&now>=soccerCelebrateUntil){
+            ballPos.x=-16;ballVel.x=Math.abs(ballVel.x)*.72;}
+        });
+        if(now<soccerCelebrateUntil){
+          ballPos.x=clamp(ballPos.x,-17.2,17.2);
+        }else if(state==="playing"){
+          if(ballPos.x>16.15&&Math.abs(ballPos.z)<3.2&&ballPos.y<2.6){
+            hostSoccerGoal(soccerAttackSign("host")>0?"host":"guest");
+          }else if(ballPos.x<-16.15&&Math.abs(ballPos.z)<3.2&&ballPos.y<2.6){
+            hostSoccerGoal(soccerAttackSign("host")<0?"host":"guest");
+          }
+        }
+      }
+      /* player <-> ball: dribble slow balls, block fast shots */
+      [["host",me.pos,soccerPrevMe],["guest",soccerPlayerPos("guest"),soccerPrevFoe]]
+      .forEach(function(entry){
+        var pp=entry[1],prev=entry[2];
+        var dx=ballPos.x-pp.x,dz=ballPos.z-pp.z;
+        var dist=Math.hypot(dx,dz);
+        if(dist<1.22&&ballPos.y<1.15&&now>=soccerCelebrateUntil){
+          var nx=dist>.01?dx/dist:1,nz=dist>.01?dz/dist:0;
+          ballPos.x=pp.x+nx*1.22;ballPos.z=pp.z+nz*1.22;
+          var pvx=prev&&dt>0?(pp.x-prev.x)/dt:0;
+          var pvz=prev&&dt>0?(pp.z-prev.z)/dt:0;
+          var speed=Math.hypot(ballVel.x,ballVel.z);
+          if(speed>13){
+            /* body block / save */
+            var dot=ballVel.x*nx+ballVel.z*nz;
+            ballVel.x=(ballVel.x-2*dot*nx)*.42+pvx*.4;
+            ballVel.z=(ballVel.z-2*dot*nz)*.42+pvz*.4;
+            ballVel.y=Math.max(ballVel.y,2.2);
+            burst(ballPos.clone(),0xffd23f,24,3,.5,.24);
+            spawnRing(ballPos.clone().setY(.7),0xffd23f,2,.45);
+            tone(220,90,.16,"sine",.25);
+            if(entry[0]==="host")setStatus("ナイスブロック！");
+          }else{
+            ballVel.x=pvx*1.12+nx*2.4;
+            ballVel.z=pvz*1.12+nz*2.4;
+            if(ballVel.y<0)ballVel.y=0;
+          }
+        }
+      });
+    }
+    soccerPrevMe={x:me.pos.x,z:me.pos.z};
+    var fp2=soccerPlayerPos("guest");
+    soccerPrevFoe={x:fp2.x,z:fp2.z};
+    /* match clock */
+    if(state==="playing"&&now-raceStartAt>180000&&!soccerGolden
+       &&now>=soccerCelebrateUntil){
+      if(soccerScore.host!==soccerScore.guest){
+        hostVerdict(soccerScore.host>soccerScore.guest?"host":"guest",
+          "⚽ 時間終了 "+soccerScore.host+" - "+soccerScore.guest);
+      }else{
+        soccerGolden=true;
+        bigMsg("同点！🔥","次の1点で勝ち！",2200);sBeep(true);
+        send({t:"kickoff",round:round,golden:1,goldenOnly:1,
+          score:[soccerScore.host,soccerScore.guest]});
+      }
+    }
+  }
+  ballMesh.position.copy(ballPos);
+  if(ballRing){ballRing.visible=true;
+    ballRing.position.set(ballPos.x,.07,ballPos.z);
+    var rp=1+.12*Math.sin(now*.01);ballRing.scale.set(rp,rp,1);}
+  var bs=Math.hypot(ballVel.x,ballVel.z);
+  if(bs>.2){
+    ballMesh.rotation.x+=ballVel.z*dt/.38;
+    ballMesh.rotation.z-=ballVel.x*dt/.38;
+    if(bs>13&&Math.random()<dt*22)
+      burst(ballPos.clone(),0xffd23f,3,1,.35,.16);
+  }
 }
 
 /* ============ boss co-op ============
@@ -3725,7 +4154,7 @@ function bossCorePos(out){
 function resetBoss(){
   bossDiff=selectedDiff;
   buildBoss(bossDiff);
-  bossMaxHp=26+bossDiff*11;bossHp=bossMaxHp;
+  bossMaxHp=20+bossDiff*8;bossHp=bossMaxHp;
   bossPos=new THREE.Vector3(0,1.2,-7);
   bossTargetPos=bossPos.clone();
   bossYaw=0;bossDead=false;bossHitFlashT=0;
@@ -3889,6 +4318,23 @@ function updateBossHost(dt,now){
       .normalize().multiplyScalar(8));
     damageMe(1,"突進に当たってしまった…");
   }
+  /* revive: stand next to a downed partner (once per player) */
+  var downRole=me.life<=0?"host":(foe.life<=0?"guest":null);
+  var upRole=downRole==="host"?"guest":"host";
+  if(downRole&&!bossReviveUsed[downRole]&&
+     (downRole==="host"?foe.life:me.life)>0&&
+     Math.hypot(me.pos.x-foe.pos.x,me.pos.z-foe.pos.z)<2.8){
+    bossReviveProg+=dt/2.6;
+    if(Math.random()<dt*8)
+      burst((downRole==="host"?me.pos:foe.pos).clone().setY(1),0x7fe3a8,8,1.8,.5,.2);
+    if(bossReviveProg>=1){
+      bossReviveProg=0;bossReviveUsed[downRole]=true;
+      if(downRole==="host"){me.life=2;bigMsg("💚 復活！","仲間に助けられた！",1600);sWin();}
+      else{foe.life=2;bigMsg("💚 仲間が復活！","",1400);sBeep(true);}
+      send({t:"revive",who:downRole,round:round});
+      updateHearts();updateModeHud();
+    }
+  }else bossReviveProg=Math.max(0,bossReviveProg-dt*.8);
   if(now>bossNextAtkAt&&state==="playing"){
     var kinds=bossAttackKinds();
     var kind=kinds[Math.floor(Math.random()*kinds.length)];
@@ -3897,19 +4343,20 @@ function updateBossHost(dt,now){
       setTimeout(function(){if(state==="playing"&&!bossDead)bossFire("burst");},260);
       setTimeout(function(){if(state==="playing"&&!bossDead)bossFire("burst");},520);
     }
-    bossNextAtkAt=now+Math.max(1250,2700-bossDiff*155)+Math.random()*500;
+    var enraged=bossHp<=bossMaxHp*.3;
+    bossNextAtkAt=now+(Math.max(1150,2500-bossDiff*145)+Math.random()*450)*(enraged?.72:1);
   }
   if(now-bossLastSyncAt>85){
     bossLastSyncAt=now;
     send({t:"boss",round:round,x:Math.round(bossPos.x*100)/100,
       y:Math.round(bossPos.y*100)/100,z:Math.round(bossPos.z*100)/100,
       yaw:Math.round(bossYaw*100)/100,hp:bossHp,max:bossMaxHp,
-      target:bossTargetRole,diff:bossDiff});
+      target:bossTargetRole,diff:bossDiff,rev:Math.round(bossReviveProg*100)/100});
   }
 }
 function applyBossHit(weak,fromRole){
   if(role!=="host"||bossDead||state!=="playing")return;
-  var dmg=weak?2:1;
+  var dmg=weak?3:1;
   bossHp=Math.max(0,bossHp-dmg);
   bossHitFlashT=.22;
   send({t:"bosshitok",to:fromRole,weak:weak?1:0,hp:bossHp,round:round});
@@ -3928,7 +4375,7 @@ function applyBossHit(weak,fromRole){
 }
 function showBossHitFeedback(weak){
   sHit();showHitmark();
-  if(weak)setStatus("弱点ヒット！ダメージ2倍！");
+  if(weak)setStatus("弱点ヒット！ダメージ3倍！");
   var pos=bossCorePos(new THREE.Vector3());
   burst(pos,weak?0xffd23f:0xffffff,weak?26:14,2.6,.5,.22);
   spawnRing(pos,0xffd23f,weak?2.4:1.6,.45);
@@ -3953,7 +4400,7 @@ function updateBossClient(dt,now){
     seg.rotation.x=Math.sin(t*2.6-i*.5)*.12;
   });
   u.core.rotation.y+=dt*3.2;u.core.rotation.x+=dt*1.7;
-  var pulse=1+.16*Math.sin(t*6);
+  var pulse=(bossHp<=bossMaxHp*.3?1.45:1)+.16*Math.sin(t*6);
   u.core.scale.setScalar(pulse);
   u.coreRing.scale.setScalar(1+.12*Math.sin(t*6));
   u.coreRing.rotation.z+=dt*2;
@@ -3991,7 +4438,7 @@ function updateBossClient(dt,now){
       botBossHurtAt=gameNow()+700;
       foe.life=Math.max(0,foe.life-1);updateHearts();foeHitT=.35;
       burst(foe.pos.clone().setY(1.3),0xff5f6b,24,2.6,.5,.24);
-      if(foe.life<=0)setStatus("なかまBOTが倒れた…あとは任せた！");
+      if(foe.life<=0)setStatus(bossReviveUsed.guest?"なかまBOTが倒れた…あとは任せた！":"なかまBOTが倒れた！近づくと復活できるよ");
       scene.remove(b.mesh);bossShots.splice(i,1);
       continue;
     }
@@ -4013,7 +4460,7 @@ function updateBossClient(dt,now){
       if(solo&&state==="playing"&&foe.life>0&&
          Math.hypot(foe.pos.x-a.x,foe.pos.z-a.z)<=a.r){
         foe.life=Math.max(0,foe.life-(bossDiff>=8?2:1));updateHearts();foeHitT=.35;
-        if(foe.life<=0)setStatus("なかまBOTが倒れた…あとは任せた！");
+        if(foe.life<=0)setStatus(bossReviveUsed.guest?"なかまBOTが倒れた…あとは任せた！":"なかまBOTが倒れた！近づくと復活できるよ");
       }
       if(state==="playing"&&me.life>0&&
          Math.hypot(me.pos.x-a.x,me.pos.z-a.z)<=a.r){
@@ -4120,7 +4567,7 @@ function melonTurnDone(timeMs){
     })();
   }else{
     var h=melonTimes.host,g=melonTimes.guest;
-    var hOk=h!=null&&h<=60000,gOk=g!=null&&g<=60000;
+    var hOk=h!=null&&h<=35000,gOk=g!=null&&g<=35000;
     var reason=(solo?"あなた ":"ホスト ")+(hOk?fmtTime(h):"時間切れ")+" ／ "+(solo?"BOT ":"ゲスト ")+(gOk?fmtTime(g):"時間切れ");
     if(hOk&&gOk&&Math.abs(h-g)<50)hostVerdict("draw",reason);
     else if(hOk&&(!gOk||h<g))hostVerdict("host",reason);
@@ -4149,7 +4596,10 @@ function trySwing(now){
     if(role==="host")melonTurnDone(elapsed);
     else send({t:"split",round:round,time:Math.round(elapsed)});
   }else{
-    setStatus(dist<2.6?"おしい！あと少し前へ！":"空振り…画面の指示を見て進んでね");
+    var sideDot2=toM.dot(new THREE.Vector3(Math.cos(me.yaw),0,-Math.sin(me.yaw)));
+    setStatus(dist<2.6?"おしい！あと少し前へ！"
+      :(dist<4.5?(sideDot2>.4?"空振り…スイカは右の方！":(sideDot2<-.4?"空振り…スイカは左の方！":"空振り…まっすぐ進んで！"))
+      :"空振り…画面の指示を見て進んでね"));
     burst(me.pos.clone().addScaledVector(fwd,1.4).setY(.5),0xd9a86c,10,1.4,.4,.16);
   }
 }
@@ -4214,7 +4664,7 @@ function eatBite(){
   if(eatBlocked(now))return;
   if(eatMouth>45){setStatus("口がいっぱい！噛んで！");return;}
   audio();eatAnimAt=now;
-  var bite=34*(1-eatFull/220);
+  var bite=38*(1-eatFull/220);
   eatMouth=Math.min(100,eatMouth+bite);
   tone(500,300,.09,"triangle",.09);
   updateModeHud();
@@ -4225,7 +4675,7 @@ function eatChew(){
   if(eatMouth<=0){setStatus("まず食べて！");return;}
   audio();eatAnimAt=now;
   var q=tugQuality(now); /* same timing gauge */
-  var gain=(q>=1?38:(q>.4?24:12))*(1-eatFull/260);
+  var gain=(q>=1?46:(q>.4?30:15))*(1-eatFull/260);
   eatChewed=Math.min(100,eatChewed+gain);
   if(q>=1)setStatus("いい噛み！");
   tone(700+q*500,900,.08,"sine",.08);
@@ -4244,7 +4694,7 @@ function eatSwallow(){
   }
   var food=eatFood();
   var amount=eatMouth;
-  eatProg=Math.min(500,eatProg+amount);
+  eatProg=Math.min(400,eatProg+amount);
   eatFull=Math.min(100,eatFull+food.full*amount/100);
   eatHeat=Math.min(100,eatHeat+food.heat*amount/100);
   eatSpice=Math.min(100,eatSpice+food.spice*amount/100);
@@ -4252,20 +4702,20 @@ function eatSwallow(){
   tone(400,180,.18,"sine",.14);
   burst(camera.position.clone().add(new THREE.Vector3(0,-.25,-.6)),
     0xffd23f,14,1.6,.45,.18);
-  var newPlate=Math.min(4,Math.floor(eatProg/100));
+  var newPlate=Math.min(3,Math.floor(eatProg/100));
   if(newPlate!==eatPlate){
     eatPlate=newPlate;
     bigMsg(eatFood().icon+" "+eatFood().name,"次の皿！",1300);sBeep(true);
   }
-  if(eatProg>=500)setStatus("完食！");
+  if(eatProg>=400)setStatus("完食！");
   updateEatFoodMeshes();updateModeHud();sendState(false);
 }
 function eatWater(){
   var now=gameNow();
   if(gameMode!=="eat"||state!=="playing"||now<eatWaterReadyAt)return;
-  audio();eatWaterReadyAt=now+2600;eatAnimAt=now;
-  eatHeat=Math.max(0,eatHeat-42);
-  eatSpice=Math.max(0,eatSpice-42);
+  audio();eatWaterReadyAt=now+2000;eatAnimAt=now;
+  eatHeat=Math.max(0,eatHeat-55);
+  eatSpice=Math.max(0,eatSpice-55);
   eatFull=Math.min(100,eatFull+4);
   tone(900,500,.2,"sine",.1);
   setStatus("💧 ふう、落ち着いた");
@@ -4275,7 +4725,7 @@ function eatSabotage(){
   var now=gameNow();
   if(gameMode!=="eat"||state!=="playing"||now<eatSabotageReadyAt)return;
   if(eatProg>=foeProg*100){setStatus("妨害は負けてるときだけ！");return;}
-  audio();eatSabotageReadyAt=now+12000;
+  audio();eatSabotageReadyAt=now+9000;
   send({t:"sabotage",round:round});
   setStatus("🌶️ 相手に激辛追加した！");
   tone(1200,700,.18,"square",.1);
@@ -4359,10 +4809,10 @@ function applyToiletAction(id,tool,quality,fromRole){
   var t=toilets[id];if(!t||t.stage>=4)return;
   var now=gameNow();
   var ok=false;
-  if(tool==="spray"&&t.stage===0){t.stage=1;t.soakUntil=now+3200;ok=true;}
+  if(tool==="spray"&&t.stage===0){t.stage=1;t.soakUntil=now+1600;ok=true;}
   else if(tool==="brush"&&t.stage===1&&now>=t.soakUntil){
     t.brush+=quality>=1?2:1;
-    if(t.brush>=3){t.stage=2;}
+    if(t.brush>=2){t.stage=2;}
     ok=true;
   }
   else if(tool==="brush"&&t.stage===1&&now<t.soakUntil){
@@ -4388,6 +4838,9 @@ function syncToiletVisual(t){
   t.mesh.userData.sparkle.material.opacity=t.stage>=4?.95:0;
 }
 function toiletFeedback(t,ok){
+  /* auto-switch to the next tool so the flow never stalls on menus */
+  var nextTool=t.stage===0?"spray":(t.stage===1?"brush":(t.stage===2?"rinse":"spray"));
+  if(toiletTool!==nextTool){toiletTool=nextTool;renderToolPad();}
   if(t.stage>=4){bigMsg("✨ピカピカ！","あと"+Math.max(0,3-toiletScore[role])+"つ",1200);sWin();}
   else if(ok){sHit();setStatus(toiletStageLabel(t));}
   else setStatus(t.stage===1?"まだ浸け置き中…待ってね":"順番が違うよ："+toiletStageLabel(t));
@@ -4413,7 +4866,7 @@ function toiletSabotage(){
   if(Math.hypot(me.pos.x-foe.pos.x,me.pos.z-foe.pos.z)>9){
     setStatus("妨害は相手に近づいてから！");return;
   }
-  audio();toiletSabotageReadyAt=now+15000;
+  audio();toiletSabotageReadyAt=now+9000;
   send({t:"toiletSabotage",round:round});
   setStatus("💦 水しぶきで妨害した！");
   sThrow();
@@ -4464,7 +4917,7 @@ function treasureSignalFor(pos){
   digSpots.forEach(function(sp){if(sp.type==="real")real=sp;});
   if(!real)return 0;
   var d=Math.hypot(pos.x-real.x,pos.z-real.z);
-  return clamp(1-d/34,0,1);
+  return clamp(1-d/27,0,1);
 }
 function nearestDigSpot(){
   var best=null,bd=1e9;
@@ -4511,13 +4964,24 @@ function hostDigResult(id,fromRole){
   if(role!=="host"||state!=="playing")return;
   var sp=digSpots[id];if(!sp||sp.dug)return;
   var type=sp.type;
-  send({t:"dug",id:id,type:type,by:fromRole,round:round});
-  applyDigResult(id,type,fromRole);
+  var hint="";
+  if(type==="fake"){
+    var real=null;
+    digSpots.forEach(function(x){if(x.type==="real")real=x;});
+    if(real){
+      var dx=real.x-sp.x,dz=real.z-sp.z;
+      hint=(Math.abs(dx)>Math.abs(dz)*2?(dx>0?"東":"西")
+        :(Math.abs(dz)>Math.abs(dx)*2?(dz>0?"南":"北")
+        :(dz>0?(dx>0?"南東":"南西"):(dx>0?"北東":"北西"))));
+    }
+  }
+  send({t:"dug",id:id,type:type,by:fromRole,hint:hint,round:round});
+  applyDigResult(id,type,fromRole,hint);
   if(type==="real"){
     hostVerdict(fromRole,"本物のお宝を掘り当てた！💎");
   }
 }
-function applyDigResult(id,type,byRole){
+function applyDigResult(id,type,byRole,hint){
   var sp=digSpots[id];if(!sp)return;
   revealDigSpot(sp,type);
   var pos=new THREE.Vector3(sp.x,.7,sp.z);
@@ -4527,12 +4991,12 @@ function applyDigResult(id,type,byRole){
   }else if(type==="trap"){
     burst(pos,0xff5f6b,45,4.5,.8,.28);sBoom(.8);
     if(byRole===role){
-      stunUntil=gameNow()+2000;shake=Math.min(shake+1,1.5);
+      stunUntil=gameNow()+1200;shake=Math.min(shake+1,1.5);
       bigMsg("💥 罠だ！","びっくりして動けない…",1500);
     }else setStatus("相手が罠を掘った！チャンス！");
   }else{
     burst(pos,0xc9a05e,30,3,.7,.24);sLose();
-    if(byRole===role)bigMsg("ガラクタ…","偽物だった",1300);
+    if(byRole===role)bigMsg("ガラクタ…",hint?"でもヒント！本物は"+hint+"の方":"偽物だった",1600);
     else setStatus("相手は偽物を掘ったよ");
   }
   updateModeHud();
@@ -4868,7 +5332,9 @@ function updateBombs(dt,now){
 /* ============ pause (synced in 2P, local in solo) ============ */
 function clearPauseInputs(){
   firing=false;firingR=false;keys={};dashTouch=false;guardTouch=false;
-  if(typeof stickVec!=="undefined"){stickVec.x=0;stickVec.y=0;}
+  if(typeof resetAllTouchInputs==="function"&&typeof knobEl!=="undefined"&&knobEl)
+    resetAllTouchInputs();
+  else if(typeof stickVec!=="undefined"&&stickVec){stickVec.x=0;stickVec.y=0;}
 }
 function setPaused(v,by){
   if(v===paused)return;
@@ -4917,7 +5383,7 @@ function openConfirm(){
   if(state==="ended"||confirmOpen)return;
   audio();
   confirmOpen=true;firing=false;keys={};
-  stickVec.x=0;stickVec.y=0;
+  resetAllTouchInputs();
   if(document.pointerLockElement)document.exitPointerLock();
   $("confirmText").textContent=solo
     ?"1人練習を終了します。通算 あなた "+myWins+"勝"+foeWins+"敗です。"
@@ -5010,16 +5476,32 @@ document.addEventListener("mouseup",function(e){
 document.addEventListener("contextmenu",function(e){e.preventDefault();});
 document.addEventListener("pointerlockchange",function(){
   if(!document.pointerLockElement){firing=false;firingR=false;}});
-addEventListener("blur",function(){keys={};firing=false;firingR=false;dashTouch=false;guardTouch=false;});
-/* touch: left stick, right-side look drag, fire/dash buttons (multi-touch) */
-var stickVec={x:0,y:0},stickId=null,lookId=null,lookLast=null,dashTouch=false;
+/* touch: left stick, right-side look drag, fire/dash buttons (multi-touch).
+   Move/up/cancel are tracked on the WINDOW, not just on the stick element:
+   a finger pushed to full tilt usually slides outside the stick circle,
+   and in webviews where setPointerCapture does not retarget events the
+   release then lands on whatever is under the finger — the stick input
+   used to stay latched and the character kept running after letting go. */
+var stickVec={x:0,y:0},stickId=null,stickTouchId=null,lookId=null,lookLast=null,dashTouch=false;
 var stickEl=$("stick"),knobEl=$("knob");
+var holdResets=[];
+function resetStick(){stickId=null;stickTouchId=null;stickVec.x=0;stickVec.y=0;
+  knobEl.style.transform="translate(-50%,-50%)";}
+function resetAllTouchInputs(){
+  resetStick();lookId=null;lookLast=null;
+  firing=false;firingR=false;dashTouch=false;guardTouch=false;
+  holdResets.forEach(function(fn){fn();});
+}
+addEventListener("blur",function(){keys={};resetAllTouchInputs();});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden)resetAllTouchInputs();});
 function stickCenter(){var r=stickEl.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,r:r.width/2};}
-stickEl.addEventListener("pointerdown",function(e){audio();stickId=e.pointerId;try{stickEl.setPointerCapture(e.pointerId);}catch(err){}moveStick(e);e.preventDefault();});
+stickEl.addEventListener("pointerdown",function(e){
+  audio();if(stickId!==null)return;
+  stickId=e.pointerId;
+  try{stickEl.setPointerCapture(e.pointerId);}catch(err){}
+  moveStick(e);e.preventDefault();});
 document.addEventListener("pointerdown",function(){audio();},{passive:true});
-stickEl.addEventListener("pointermove",function(e){if(e.pointerId===stickId)moveStick(e);});
-function endStick(e){if(e.pointerId===stickId){stickId=null;stickVec.x=0;stickVec.y=0;knobEl.style.transform="translate(-50%,-50%)";}}
-stickEl.addEventListener("pointerup",endStick);stickEl.addEventListener("pointercancel",endStick);
 function moveStick(e){
   var c=stickCenter(),dx=e.clientX-c.x,dy=e.clientY-c.y;
   var len=Math.hypot(dx,dy),max=c.r-8;
@@ -5027,24 +5509,47 @@ function moveStick(e){
   knobEl.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))";
   stickVec.x=dx/max;stickVec.y=dy/max;
 }
+function endStick(e){if(e.pointerId===stickId)resetStick();}
+stickEl.addEventListener("lostpointercapture",endStick);
+/* remember which physical touch owns the stick, as a fallback release
+   signal for webviews that drop pointerup entirely */
+stickEl.addEventListener("touchstart",function(e){
+  if(stickTouchId===null&&e.changedTouches.length)
+    stickTouchId=e.changedTouches[0].identifier;
+},{passive:true});
 renderer.domElement.addEventListener("pointerdown",function(e){
   audio();
   if(e.pointerType==="touch"&&lookId===null){lookId=e.pointerId;lookLast={x:e.clientX,y:e.clientY};}
 });
-renderer.domElement.addEventListener("pointermove",function(e){
-  if(e.pointerId!==lookId||!lookLast)return;
-  me.yaw-=(e.clientX-lookLast.x)*.0052;
-  me.pitch=clamp(me.pitch-(e.clientY-lookLast.y)*.0052,-1.35,1.35);
-  lookLast={x:e.clientX,y:e.clientY};
-});
 function endLook(e){if(e.pointerId===lookId){lookId=null;lookLast=null;}}
-renderer.domElement.addEventListener("pointerup",endLook);
-renderer.domElement.addEventListener("pointercancel",endLook);
+addEventListener("pointermove",function(e){
+  if(e.pointerId===stickId)moveStick(e);
+  if(e.pointerId===lookId&&lookLast){
+    me.yaw-=(e.clientX-lookLast.x)*.0052;
+    me.pitch=clamp(me.pitch-(e.clientY-lookLast.y)*.0052,-1.35,1.35);
+    lookLast={x:e.clientX,y:e.clientY};
+  }
+},{passive:true});
+addEventListener("pointerup",function(e){endStick(e);endLook(e);},true);
+addEventListener("pointercancel",function(e){endStick(e);endLook(e);},true);
+function onTouchEnd(e){
+  for(var i=0;i<e.changedTouches.length;i++)
+    if(e.changedTouches[i].identifier===stickTouchId)resetStick();
+  if(e.touches.length===0)resetAllTouchInputs();
+}
+addEventListener("touchend",onTouchEnd,{passive:true});
+addEventListener("touchcancel",onTouchEnd,{passive:true});
 function bindHold(el,on,off){
-  el.addEventListener("pointerdown",function(e){e.preventDefault();audio();el.classList.add("on");on();});
-  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
-    el.addEventListener(ev,function(){el.classList.remove("on");off();});
-  });
+  var heldId=null;
+  function release(){if(heldId===null)return;heldId=null;el.classList.remove("on");off();}
+  holdResets.push(release);
+  el.addEventListener("pointerdown",function(e){
+    e.preventDefault();audio();if(heldId!==null)return;
+    heldId=e.pointerId;el.classList.add("on");on();});
+  el.addEventListener("pointerleave",function(e){
+    if(e.pointerId===heldId)release();});
+  addEventListener("pointerup",function(e){if(e.pointerId===heldId)release();},true);
+  addEventListener("pointercancel",function(e){if(e.pointerId===heldId)release();},true);
 }
 bindHold($("fireBtn"),function(){firing=true;modeActionPress();},function(){firing=false;});
 bindHold($("dashBtn"),function(){dashTouch=true;},function(){dashTouch=false;});
@@ -5148,6 +5653,7 @@ var botDigId=-1,botDigProg=0,botDigOrder=[];
 var botToiletId=-1,botActAt=0;
 var botTurnAt=0,botMistakeUntil=0,botCaughtAt=0;
 var botCheckPos=new THREE.Vector3(),botCheckAt=0,botSideUntil=0,botSideDir=1;
+var botFlinchUntil=0,botFakeAt=0,botTackleAt=0;
 function startSolo(){
   audio();lobbyError("");quitToken++;closeConfirm();clearPauseLocal();
   destroyNet(true); /* leave any 2P room cleanly */
@@ -5165,7 +5671,7 @@ function botResetRound(){
   botPos.copy(foe.pos);botYaw=foe.yaw;botVel.set(0,0,0);
   botNextAtkAt=gameNow()+1400;botStrafe=Math.random()<.5?-1:1;
   botStrafeAt=0;botGuardUntil=0;botStunUntil=0;botStamina=100;
-  botSnow=3;botMakingUntil=0;foeMaking=false;foeGuarding=false;
+  botSnow=6;botMakingUntil=0;foeMaking=false;foeGuarding=false;
   botBombUsed=false;botBossHurtAt=0;botSlowUntil=0;
   botTheta=0;botLane=1.1;botSpeed=0;foeProg=0;
   botEatProg=0;botEatDelayUntil=0;botSabotageAt=gameNow()+9000;
@@ -5174,7 +5680,7 @@ function botResetRound(){
   botDigOrder=digSpots.map(function(sp){return sp.id;})
     .sort(function(){return Math.random()-.5;});
   botToiletId=-1;botActAt=0;botTurnAt=0;botMistakeUntil=0;botCaughtAt=0;
-  botCheckAt=0;botSideUntil=0;
+  botCheckAt=0;botSideUntil=0;botFlinchUntil=0;botFakeAt=0;botTackleAt=0;
   foeChar.visible=true;
   foe.buf=[{x:botPos.x,z:botPos.z,yaw:botYaw,pitch:0,moving:false,at:gameNow()}];
   botSample(gameNow(),false);
@@ -5233,6 +5739,10 @@ function soloIntercept(obj){
     }
     botVel.addScaledVector(away,spec.knock);
     botDamage(spec.dmg,obj.id);
+    return;
+  }
+  if(obj.t==="fake"&&gameMode==="daruma"){
+    if(Math.random()<.75)botFlinchUntil=now+750;
     return;
   }
   if(obj.t==="guide"&&gameMode==="melon"){
@@ -5337,7 +5847,7 @@ function updateBot(dt,now){
     else if(gameMode==="box"||gameMode==="sumo"){
       botFace(me.pos.x,me.pos.z,dt,8);
       var edge=Math.hypot(botPos.x,botPos.z);
-      if(gameMode==="sumo"&&edge>4.6){
+      if(gameMode==="sumo"&&edge>sumoRadius(now)-1.7){
         moving=botMoveToward(0,0,4.4,dt,.5)>0;
         if(Math.random()<dt*1.6)botGuardUntil=now+650;
       }else if(distMe>1.95){
@@ -5362,9 +5872,10 @@ function updateBot(dt,now){
     else if(gameMode==="snow"){
       botFace(me.pos.x,me.pos.z,dt,6);
       foeMaking=now<botMakingUntil;
-      if(distMe>14)moving=botMoveToward(me.pos.x,me.pos.z,6.2,dt,11)>0;
-      else if(distMe<7)moving=botMoveToward(me.pos.x*2-botPos.x,me.pos.z*2-botPos.z,5.4,dt,0)>0;
-      else{botStrafeMove(foeMaking?1.6:3.6,dt);moving=true;}
+      var snowSpd=now<botSlowUntil?.5:1;
+      if(distMe>14)moving=botMoveToward(me.pos.x,me.pos.z,6.2*snowSpd,dt,11)>0;
+      else if(distMe<7)moving=botMoveToward(me.pos.x*2-botPos.x,me.pos.z*2-botPos.z,5.4*snowSpd,dt,0)>0;
+      else{botStrafeMove((foeMaking?1.6:3.6)*snowSpd,dt);moving=true;}
       if(foe.life>0&&me.life>0&&now>botNextAtkAt){
         if(botSnow>0&&!foeMaking){
           botSnow--;botNextAtkAt=now+1350+Math.random()*500;botSeq++;
@@ -5376,7 +5887,7 @@ function updateBot(dt,now){
           botMsg({t:"snow",id:round+":bot"+botSeq,round:round,
             o:[so2.x,so2.y,so2.z],v:[vel.x,vel.y,vel.z]});
         }else{
-          botMakingUntil=now+1500;botSnow=Math.min(6,botSnow+3);
+          botMakingUntil=now+1100;botSnow=Math.min(6,botSnow+3);
           botNextAtkAt=now+1650;
         }
       }
@@ -5388,7 +5899,7 @@ function updateBot(dt,now){
       moving=Math.abs(ropePos)>2;
       if(now>botNextAtkAt){
         botNextAtkAt=now+400+Math.random()*190;
-        botMsg({t:"pull",p:.72+Math.random()*.5,round:round});
+        botMsg({t:"pull",p:(.72+Math.random()*.5)*(tugFever(now)?1.5:1),round:round});
       }
     }
     else if(gameMode==="daruma"){
@@ -5397,14 +5908,19 @@ function updateBot(dt,now){
         var ty=darumaPhase==="turn"?Math.PI/2:-Math.PI/2;
         botYaw=angleLerp(botYaw,ty,Math.min(1,dt*7));
         if(darumaPhase==="chant"){
-          if(!botTurnAt)botTurnAt=now+1500+Math.random()*1700;
+          if(!botTurnAt)botTurnAt=now+1300+Math.random()*1500;
           else if(now>botTurnAt){botTurnAt=0;hostDarumaPhase("turn");}
+          else if(now>botFakeAt&&Math.random()<dt*.35){
+            botFakeAt=now+5000;
+            bigMsg("だるまさんが…！","フェイントかも…？",900);sBeep(true);
+          }
         }else botTurnAt=0;
       }else{ /* BOT runs */
         if(darumaPhase==="chant"){
           botMistakeUntil=0;
           botFace(me.pos.x,me.pos.z,dt,8);
-          moving=botMoveToward(me.pos.x,me.pos.z,5.1,dt,0)>0;
+          if(now>=botFlinchUntil)
+            moving=botMoveToward(me.pos.x,me.pos.z,5.4,dt,0)>0;
           if(Math.hypot(me.pos.x-botPos.x,me.pos.z-botPos.z)<1.7)
             hostVerdict("guest","BOTにタッチされた！");
         }else if(darumaPhase==="turn"){
@@ -5426,7 +5942,8 @@ function updateBot(dt,now){
       }
     }
     else if(gameMode==="bike"){
-      var target=10.1+Math.sin(now*.00045)*.8+(bikeProg>foeProg?.55:-.35);
+      var gap=bikeProg-foeProg;
+      var target=10.7+Math.sin(now*.00045)*.7+(gap>.05?.9:(gap<-.05?-.8:0));
       botSpeed+=(target-botSpeed)*Math.min(1,dt*.7);
       botTheta+=botSpeed*dt/11.6;
       foeProg=botTheta/(Math.PI*2);
@@ -5438,7 +5955,11 @@ function updateBot(dt,now){
       moving=botSpeed>.6;
     }
     else if(gameMode==="boss"){
-      if(foe.life>0&&bossPos&&!bossDead){
+      if(foe.life>0&&me.life<=0&&!bossReviveUsed.host){
+        botFace(me.pos.x,me.pos.z,dt,7);
+        moving=botMoveToward(me.pos.x,me.pos.z,7,dt,1.6)>0;
+      }
+      else if(foe.life>0&&bossPos&&!bossDead){
         var bd2=Math.hypot(bossPos.x-botPos.x,bossPos.z-botPos.z);
         botFace(bossPos.x,bossPos.z,dt,6);
         if(bd2>11)moving=botMoveToward(bossPos.x,bossPos.z,6.6,dt,9)>0;
@@ -5460,7 +5981,7 @@ function updateBot(dt,now){
     else if(gameMode==="melon"){
       if(melonAttacker==="host"){ /* player blindfolded, BOT guides */
         botFace(melonPos?melonPos.x:0,melonPos?melonPos.z:0,dt,4);
-        if(melonPos&&!melonSplitAt&&now-botGuideSentAt>950){
+        if(melonPos&&!melonSplitAt&&now-botGuideSentAt>700){
           var toM=melonPos.clone().sub(me.pos).setY(0);
           var dm=toM.length();toM.normalize();
           var right=new THREE.Vector3(Math.cos(me.yaw),0,-Math.sin(me.yaw));
@@ -5499,9 +6020,9 @@ function updateBot(dt,now){
     else if(gameMode==="eat"){
       var ex=(2.6)*(swapSides?-1:1);
       botPos.set(ex,0,0);botYaw=Math.atan2(ex,0);
-      if(now>botEatDelayUntil&&botEatProg<500){
+      if(now>botEatDelayUntil&&botEatProg<400){
         var cycle=(now%5200)/5200;
-        if(cycle<.78)botEatProg=Math.min(500,botEatProg+12.6*dt);
+        if(cycle<.78)botEatProg=Math.min(400,botEatProg+11.4*dt);
       }
       foeProg=botEatProg/100;
       if(now>botSabotageAt){
@@ -5530,7 +6051,7 @@ function updateBot(dt,now){
         var td=Math.hypot(target.x-botPos.x,target.z-botPos.z);
         if(td>2.5)moving=botMoveToward(target.x,target.z,speed,dt,2.2)>0;
         else if(now>botActAt){
-          botActAt=now+1080;
+          botActAt=now+1250;
           var tool=target.stage===0?"spray":(target.stage===2?"rinse":"brush");
           if(!(tool==="brush"&&now<target.soakUntil)){
             burst(new THREE.Vector3(target.x,1,target.z),
@@ -5544,6 +6065,50 @@ function updateBot(dt,now){
         if(distMe<8&&Math.random()<.55)botMsg({t:"toiletSabotage",round:round});
       }
     }
+    else if(gameMode==="soccer"){
+      var atkSign=soccerAttackSign("guest");
+      var goalX=atkSign*16,ownGoalX=-atkSign*16;
+      var ballDistBot=Math.hypot(ballPos.x-botPos.x,ballPos.z-botPos.z);
+      var ballDistMe=Math.hypot(ballPos.x-me.pos.x,ballPos.z-me.pos.z);
+      var goalDistBot=Math.hypot(goalX-botPos.x,botPos.z);
+      var speedAdj=soccerScore.guest<soccerScore.host?.5:(soccerScore.guest>soccerScore.host?-.5:0);
+      if(now<soccerKickoffUntil||now<soccerCelebrateUntil){
+        botFace(ballPos.x,ballPos.z,dt,6);
+      }else if(ballDistBot<=ballDistMe+1.2||ballPos.x*atkSign>2){
+        /* attack: dribble toward goal, shoot in range */
+        botFace(goalX,clamp(ballPos.z,-2,2),dt,7);
+        if(ballDistBot>1.05){
+          moving=botMoveToward(ballPos.x,ballPos.z,6.6+speedAdj,dt,.55)>0;
+        }else if(goalDistBot<11.5&&now>botNextAtkAt){
+          botNextAtkAt=now+1500;
+          var aimZ=me.pos.z>0?-2.4:2.4;
+          var aim=new THREE.Vector3(goalX-ballPos.x,.28,aimZ-ballPos.z).normalize();
+          trySoccerKick(.6+Math.random()*.35,aim,"guest");
+          setStatus("BOTのシュート！ブロックして！");
+        }else{
+          var laneZ=clamp(ballPos.z+(me.pos.z>ballPos.z?-2.2:2.2),-8,8);
+          moving=botMoveToward(goalX,laneZ,5.7+speedAdj,dt,0)>0;
+          if(distMe<2.4&&now>botNextAtkAt){
+            botNextAtkAt=now+1300;
+            var clear=new THREE.Vector3(atkSign,.2,clamp(-ballPos.z*.4,-1,1)).normalize();
+            trySoccerKick(.45,clear,"guest");
+          }
+        }
+      }else{
+        /* defend goal-side, tackle when close */
+        var defX=ballPos.x+(ownGoalX-ballPos.x)*.38;
+        var defZ=ballPos.z*.62;
+        botFace(ballPos.x,ballPos.z,dt,7);
+        if(ballDistBot<2.3&&distMe<2.8&&now>botTackleAt){
+          botTackleAt=now+1600;
+          var lunge2=me.pos.clone().sub(botPos).setY(0).normalize();
+          botVel.addScaledVector(lunge2,9);
+          doSoccerTackle("guest");
+        }else{
+          moving=botMoveToward(defX,defZ,6.4+speedAdj,dt,.4)>0;
+        }
+      }
+    }
     else if(gameMode==="treasure"){
       var spot=null;
       for(var i=0;i<botDigOrder.length;i++){
@@ -5553,16 +6118,16 @@ function updateBot(dt,now){
       if(spot){
         botFace(spot.x,spot.z,dt,7);
         var sd2=Math.hypot(spot.x-botPos.x,spot.z-botPos.z);
-        if(sd2>1.6){moving=botMoveToward(spot.x,spot.z,5.8,dt,1.3)>0;botDigProg=0;}
+        if(sd2>1.6){moving=botMoveToward(spot.x,spot.z,5.4,dt,1.3)>0;botDigProg=0;}
         else{
-          botDigProg+=dt/2.7;
+          botDigProg+=dt/3.4;
           if(Math.random()<dt*7)
             burst(new THREE.Vector3(spot.x,.5,spot.z),0xc9a05e,8,1.8,.4,.18);
           if(botDigProg>=1){
             botDigProg=0;
             var wasType=spot.type;
             hostDigResult(spot.id,"guest");
-            if(wasType==="trap")botStunUntil=now+2000;
+            if(wasType==="trap")botStunUntil=now+1200;
           }
         }
       }
@@ -5604,16 +6169,19 @@ function step(dt,now){
       lastStamUseAt=now;
       if(stamina<=0)guarding=false;
     }else if(now-lastStamUseAt>650&&stamina<100){
-      stamina=Math.min(100,stamina+(gameMode==="tug"?17:25)*dt);
+      stamina=Math.min(100,stamina+(gameMode==="tug"?21:25)*dt);
     }
     if(gameMode==="snow"){
-      if(makeHeld&&snowCount<6&&me.life>0&&!confirmOpen){
-        making=true;makeProg+=dt/.75;
+      if(makeHeld&&me.life>0&&!confirmOpen&&!(snowCount>=6&&snowBig)){
+        making=true;
+        makeProg+=dt/(snowCount>=6?.9:.42);
         if(makeProg>=1){
-          makeProg=0;snowCount++;updateModeHud();
+          makeProg=0;
+          if(snowCount>=6){snowBig=true;setStatus("⛄ 特大雪玉ができた！ハート2つだよ");}
+          else{snowCount++;if(snowCount>=6)setStatus("雪玉いっぱい！作り続けると特大になるよ");}
+          updateModeHud();
           tone(900,1300,.12,"sine",.1);
           burst(camera.position.clone().add(new THREE.Vector3(0,-.2,0)),0xffffff,10,1,.35,.15);
-          if(snowCount>=6)setStatus("雪玉いっぱい！投げよう！");
         }
       }else{
         making=false;
@@ -5631,7 +6199,7 @@ function step(dt,now){
     if(keys.KeyS||keys.ArrowDown)f-=1;
     if(keys.KeyD||keys.ArrowRight)s+=1;
     if(keys.KeyA||keys.ArrowLeft)s-=1;
-    f+=-stickVec.y;s+=stickVec.x;
+    if(stickId!==null){f+=-stickVec.y;s+=stickVec.x;}
     var inputLen=Math.hypot(f,s);
     var dashHeld=!!(keys.ShiftLeft||keys.ShiftRight||dashTouch);
     if(now<stunUntil){f=0;s=0;}
@@ -5666,7 +6234,7 @@ function step(dt,now){
       if(dashHeld&&!dashHeldPrev&&bikeStamina>=25&&now>=fallUntil){
         bikeStamina-=25;bikeSpurtUntil=now+2100;
         var finalStraight=bikeProg>1.72;
-        bikeSpeed=Math.min(16.5,bikeSpeed+(finalStraight?3.4:2.4));
+        bikeSpeed=Math.min(19,bikeSpeed+(finalStraight?3.6:2.6));
         bigMsg(finalStraight?"差し！":"捲り！","スパート！",900);sBeep(true);
         burst(me.pos.clone().setY(.6),0xffd23f,26,3,.6,.24);
       }
@@ -5713,10 +6281,11 @@ function step(dt,now){
         if(len>1){f/=len;s/=len;}
         var speed;
         if(gameMode==="box")speed=guarding?2.7:6.1;
-        else if(gameMode==="sumo")speed=guarding?2.1:4.7;
+        else if(gameMode==="sumo")speed=guarding?2.4:5.5;
         else if(gameMode==="snow")speed=making?2.3:(dashHeld?8.6:5.4);
-        else if(gameMode==="daruma")speed=dashHeld?8.8:6.1;
-        else if(gameMode==="melon")speed=role===melonAttacker?3.9:(dashHeld?8.4:6.2);
+        else if(gameMode==="daruma")speed=dashHeld?9.4:6.6;
+        else if(gameMode==="melon")speed=role===melonAttacker?4.7:(dashHeld?8.4:6.2);
+        else if(gameMode==="soccer")speed=(dashHeld?9.4:6.2)*(soccerCharging?.5:1);
         else speed=dashHeld?9.2:5.6;
         if(now<spearSlowUntil)speed*=.45;
         if(now<punchSlowUntil)speed*=.5;
@@ -5781,11 +6350,46 @@ function step(dt,now){
           useToiletTool._last=now;useToiletTool();
         }
       }
+      else if(gameMode==="soccer"){
+        var guardNow=!!(keys.Space||keys.KeyF||guardTouch);
+        if(guardNow&&!soccerPrevGuard&&now>tackleReadyAt&&now>=soccerKickoffUntil){
+          tackleReadyAt=now+1100;
+          var tfwd=new THREE.Vector3(-Math.sin(me.yaw),0,-Math.cos(me.yaw));
+          knockVel.addScaledVector(tfwd,10.5);
+          audio();sDodge();
+          burst(me.pos.clone().setY(.35),0xffffff,14,2,.4,.2);
+          if(role==="host")doSoccerTackle("host");
+          else send({t:"tackle",round:round});
+        }
+        soccerPrevGuard=guardNow;
+        if(firing&&now>=soccerKickoffUntil&&now>=soccerCelebrateUntil){
+          if(!soccerCharging){soccerCharging=true;soccerCharge=0;}
+          soccerCharge=Math.min(1,soccerCharge+dt/.85);
+          if(soccerCharge>=1&&Math.random()<dt*10)
+            burst(ballPos.clone().setY(.6),0xffd23f,4,1.4,.3,.16);
+        }else if(!firing&&soccerPrevFire&&soccerCharging){
+          soccerCharging=false;
+          var camDirS=new THREE.Vector3();camera.getWorldDirection(camDirS);
+          var bdS=Math.hypot(ballPos.x-me.pos.x,ballPos.z-me.pos.z);
+          if(bdS>3.4)setStatus("ボールに近づいてシュート！");
+          else if(role==="host")trySoccerKick(soccerCharge,camDirS,"host");
+          else send({t:"kick",round:round,power:Math.round(soccerCharge*100)/100,
+            dir:[Math.round(camDirS.x*1000)/1000,Math.round(camDirS.y*1000)/1000,
+                 Math.round(camDirS.z*1000)/1000]});
+          soccerCharge=0;
+        }
+        soccerPrevFire=!!firing;
+      }
+      else if(gameMode==="daruma"){
+        var fakeNow=!!(keys.KeyF||guardTouch);
+        if(fakeNow&&!soccerPrevGuard)tryFake(now);
+        soccerPrevGuard=fakeNow;
+      }
       else if(gameMode==="treasure"){
         var spot=nearestDigSpot();
         if(firing&&spot&&now>stunUntil){
           if(diggingId!==spot.id){diggingId=spot.id;digProg=0;}
-          digProg+=dt/2.4;
+          digProg+=dt/1.55;
           if(Math.random()<dt*8)
             burst(new THREE.Vector3(spot.x,.5,spot.z),0xc9a05e,8,1.8,.4,.18);
           if(digProg>=1){
@@ -5800,8 +6404,9 @@ function step(dt,now){
   /* host-authoritative mode checks */
   if(role==="host"&&state==="playing"&&foeId){
     if(gameMode==="sumo"){
-      var myOut=Math.hypot(me.pos.x,me.pos.z)>6.3;
-      var foeOut=Math.hypot(foe.pos.x,foe.pos.z)>6.3;
+      var srNow=sumoRadius(now);
+      var myOut=Math.hypot(me.pos.x,me.pos.z)>srNow;
+      var foeOut=Math.hypot(solo?botPos.x:foe.pos.x,solo?botPos.z:foe.pos.z)>srNow;
       if(myOut&&foeOut)hostVerdict("draw","両方とも土俵の外！");
       else if(foeOut)hostVerdict("host","押し出した！");
       else if(myOut)hostVerdict("guest","押し出された…");
@@ -5812,8 +6417,8 @@ function step(dt,now){
       if(ropePos<=-100)hostVerdict("host","旗を引き寄せた！");
       else if(ropePos>=100)hostVerdict("guest","旗を引き寄せられた…");
     }else if(gameMode==="daruma"){
-      if(darumaPhase==="chant"&&now-darumaPhaseAt>4300)hostDarumaPhase("turn");
-      else if(darumaPhase==="turn"&&now-darumaPhaseAt>1350)hostDarumaPhase("chant");
+      if(darumaPhase==="chant"&&now-darumaPhaseAt>3600)hostDarumaPhase("turn");
+      else if(darumaPhase==="turn"&&now-darumaPhaseAt>1150)hostDarumaPhase("chant");
     }else if(gameMode==="bike"){
       if(bikeProg>=2||foeProg>=2){
         if(Math.abs(bikeProg-foeProg)<.002)hostVerdict("draw","同時ゴール！");
@@ -5821,17 +6426,17 @@ function step(dt,now){
           bikeProg>foeProg?"先にゴールした！":"相手が先にゴール…");
       }
     }else if(gameMode==="eat"){
-      if(eatProg>=500||foeProg>=5){
-        if(eatProg>=500&&foeProg>=5)hostVerdict("draw","同時完食！");
-        else hostVerdict(eatProg>=500?"host":"guest",
-          eatProg>=500?"先に完食した！":"相手が先に完食…");
+      if(eatProg>=400||foeProg>=4){
+        if(eatProg>=400&&foeProg>=4)hostVerdict("draw","同時完食！");
+        else hostVerdict(eatProg>=400?"host":"guest",
+          eatProg>=400?"先に完食した！":"相手が先に完食…");
       }
     }else if(gameMode==="melon"){
-      if(!melonSplitAt&&melonTurn>0&&now-melonStartAt>60000){
+      if(!melonSplitAt&&melonTurn>0&&now-melonStartAt>35000){
         melonSplitAt=now;placeMelon();
         bigMsg("時間切れ！","",1600);sLose();
         send({t:"melontimeout",round:round});
-        melonTurnDone(60001);
+        melonTurnDone(35001);
       }
     }else if(gameMode==="boss"){
       updateBossHost(dt,now);
@@ -5980,7 +6585,7 @@ function step(dt,now){
       -.58+(making?.06:0));
     snowHand.rotation.x=making?Math.sin(now*.02)*.25:0;
     mySnowball.visible=snowCount>0||making;
-    var ss=making?.35+.65*makeProg:1;
+    var ss=snowBig?1.9:(making?.35+.65*makeProg:1);
     mySnowball.scale.setScalar(ss);
   }
   if(gameMode==="bike"){
@@ -5989,6 +6594,16 @@ function step(dt,now){
     handlebar.position.set(0,-.42+pedalExt*.03+idleBob,-.55);
     handlebar.rotation.z=-steerInput*.35+(now<fallUntil?Math.sin(now*.02)*.4:0);
     camera.rotation.z+=(now<fallUntil?.35:0)-steerInput*.06;
+  }
+  if(gameMode==="sumo"&&modeProps.sumo){
+    var dk=sumoRadius(now)/6.3;
+    modeProps.sumo.scale.set(dk,1,dk);
+  }
+  if(gameMode==="soccer"){
+    palmL.position.set(-.42,-.48+idleBob*1.6,-.46);
+    palmR.position.set(.42,-.48-idleBob*1.6,-.46);
+    palmL.rotation.set(.5,0,.35);palmR.rotation.set(.5,0,-.35);
+    if(soccerCharging)camera.position.y-=.05*soccerCharge;
   }
   if(gameMode==="tug"){
     var lean=punchExt((now-pullAnimAt)/1000);
@@ -6050,6 +6665,7 @@ function step(dt,now){
     });
   }
   if(solo)updateBot(dt,now);
+  updateSoccer(dt,now);
   updateSnowballs(dt);
   if(state==="playing"||state==="countdown")updateModeHud();
   /* crosshair turns gold when a thrust would connect right now */
