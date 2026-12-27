@@ -150,9 +150,6 @@ body.inmatch #bombBtn{display:block}
 .modeCard.sel .mt{color:#d63d7c}
 .modeCard:disabled{cursor:default;opacity:.72}
 .modeCard.sel:disabled{opacity:1}
-.modeCard.soon{grid-column:1/-1;border-style:dashed;opacity:.55;padding:8px}
-.modeCard.soon .mi{font-size:20px;display:inline}
-.modeCard.soon .mt{font-size:14px;display:inline;margin-left:6px}
 #modeNote{font-weight:800;color:#b04a7d;min-height:18px}
 .hearts.many{font-size:13px;letter-spacing:1px;line-height:1.35;max-width:158px}
 .stamMini{display:none;height:8px;border-radius:99px;background:rgba(74,53,80,.18);margin-top:4px;overflow:hidden}
@@ -389,6 +386,46 @@ body.touchui.mode-box #stamWrap,body.touchui.mode-sumo #stamWrap{width:min(240px
   #modeHud{top:calc(env(safe-area-inset-top,0px) + 92px)}
   #melonRule,#tugRule{top:calc(env(safe-area-inset-top,0px) + 132px);font-size:12px;padding:6px 10px}
 }
+/* ===== first-time clarity: numbered steps, selected mode, win line =====
+   The sticky start bar stays pinned while scrolling the 12 cards and
+   always shows which mode is selected and how to start it. */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 2px}
+.steps>div{background:#fff7e8;border:2px solid #ffd9a8;border-radius:14px;
+  padding:7px 6px;font-size:12px;line-height:1.45;color:#5a3d1a}
+.steps b{display:block;font-size:13px;color:#b04a7d;margin-bottom:1px}
+.lobbyActions{flex-direction:column;gap:6px}
+.lobbyBtns{display:flex;gap:8px}
+.lobbyBtns .solobtn,.lobbyBtns .bigbtn{flex:1;margin:0;min-height:54px;
+  font-size:15px;line-height:1.3;padding:8px 6px;white-space:pre-line}
+#selectedBar{background:#ffe0ee;border:2px solid #f24e8a;border-radius:999px;
+  color:#a81e5c;font-weight:900;font-size:14px;padding:5px 12px;line-height:1.4}
+#startHow{font-size:12px;font-weight:800;color:#7a5f88;line-height:1.45}
+.stepHead{margin:14px 0 2px;font-size:18px;color:#d63d7c}
+#step1Note{margin:2px 0 0}
+.modeCard{position:relative;scroll-margin-top:176px}
+.modeCard .mw{margin-top:6px;background:#fff0f6;border-radius:10px;padding:4px 6px;
+  font-size:11.5px;font-weight:800;color:#b04a7d;line-height:1.45}
+.modeCard.sel .mw{background:#ffd3e4}
+.selBadge{position:absolute;top:6px;right:6px;z-index:1;background:#f24e8a;color:#fff;
+  font-size:11px;font-weight:900;padding:2px 9px;border-radius:999px;
+  box-shadow:0 3px 8px rgba(242,78,138,.45)}
+#modeMenuResult .mw{display:none}
+#modeNoteResult{font-weight:800;color:#b04a7d}
+#waitMsg{font-weight:800;color:#0d7a66;background:#eafff8;border:2px solid #7fe3cf;
+  border-radius:14px;padding:8px 10px;line-height:1.55}
+#waitMsg:empty{display:none}
+.tbtn{white-space:nowrap;padding:0}
+/* blindfold darkens the world, not the controls you must tap */
+body.blindfolded .touch{z-index:13}
+@media (max-width:560px){
+  /* toilet tools in ONE row, so the pad never covers the timing gauge */
+  #toolPad{flex-wrap:nowrap}
+  #toolPad button{font-size:13px;padding:11px 8px;white-space:nowrap}
+  .steps>div{font-size:11px;padding:6px 4px}
+  .steps b{font-size:12px}
+  #selectedBar{font-size:13px}
+  .lobbyBtns .solobtn,.lobbyBtns .bigbtn{font-size:14px;min-height:52px}
+}
 </style>
 </head>
 <body>
@@ -439,19 +476,31 @@ body.touchui.mode-box #stamWrap,body.touchui.mode-sumo #stamWrap{width:min(240px
 <div id="toolPad"></div>
 <div class="panel" id="lobby">
   <h1>🎮 リンク対戦ゲームセット 🐰🐱</h1>
-  <p>① 下でゲームを選ぶ（ホストが選ぶよ）<br>② <b>1人練習</b>か、招待リンクを送って<b>2人で1たい1</b>対戦だよ。</p>
-  <div class="lobbyActions">
-    <button class="solobtn" id="soloBtn" type="button">🤖 1人練習をはじめる</button>
-    <button class="bigbtn" id="copyBtnTop" type="button">🔗 招待リンクをコピー</button>
+  <div class="steps">
+    <div><b id="step1T">① ゲームを選ぶ</b><span id="step1D">下の12モードから1つタップ</span></div>
+    <div><b id="step2T">② 始める</b><span id="step2D">1人練習か、招待リンクを送る</span></div>
+    <div><b id="step3T">③ 2人の場合</b><span id="step3D">相手がリンクを開くと自動で開始</span></div>
   </div>
-  <p class="note">1人練習はBOT相手に全12モード遊べるよ。ゲームを変えたいときは下で選んでね。</p>
+  <div class="lobbyActions">
+    <div id="selectedBar">選択中：🔫 シューティング</div>
+    <div class="lobbyBtns">
+      <button class="solobtn" id="soloBtn" type="button">② 🤖 1人練習で開始</button>
+      <button class="bigbtn" id="copyBtnTop" type="button">② 🔗 リンクをコピー
+（2人対戦）</button>
+    </div>
+    <div id="startHow">1人なら左のボタンですぐ開始。2人なら右でリンクをコピーして相手に送ってね。</div>
+  </div>
+  <h2 class="stepHead" id="step1Head">① ゲームを選ぶ（全12モード）</h2>
+  <p class="note" id="step1Note">カードをタップすると選択中になるよ。1人練習はBOT相手に全12モード遊べるよ。</p>
   <div class="modeMenu" id="modeMenuLobby"></div>
   <div class="diffMenu" id="diffMenuLobby"></div>
   <p class="note" id="modeNote"></p>
+  <h2 class="stepHead" id="controlsHead">選んだゲームの遊び方</h2>
   <p class="note" id="controlsNote"></p>
   <div id="lobbyMain">
+    <h2 class="stepHead" id="step3Head">③ 2人で遊ぶ場合</h2>
     <p id="lobbyMsg"><b>部屋を作っています…</b><br>招待リンクをコピーして相手に送ってね。相手が開くと自動で入室するよ。</p>
-    <button class="bigbtn" id="copyBtn" type="button">🔗 招待リンクをコピー</button>
+    <button class="bigbtn" id="copyBtn" type="button">🔗 招待リンクをコピーして相手に送る</button>
     <button class="subbtn" id="newRoomBtn" type="button">新しい招待リンクを作る</button>
     <p id="waitMsg"></p>
     <p class="note" id="stageNote"></p>
@@ -467,9 +516,9 @@ body.touchui.mode-box #stamWrap,body.touchui.mode-sumo #stamWrap{width:min(240px
   <h1 id="resultTitle">かち！</h1>
   <p id="resultScore"></p>
   <p id="resultSub"></p>
+  <p class="note" id="modeNoteResult"></p>
   <div class="modeMenu" id="modeMenuResult"></div>
   <div class="diffMenu" id="diffMenuResult"></div>
-  <p class="note" id="modeNoteResult"></p>
   <button class="bigbtn" id="rematchBtn" type="button">もう一回たたかう</button>
   <button class="subbtn" id="leaveBtn" type="button">ロビーに戻る（ゲーム選択・招待）</button>
   <button class="dangerbtn endOpenBtn" type="button">⏹ 終了する</button>
@@ -1161,6 +1210,22 @@ var MODES={
     controls:"土の山が8つ。探知機のゲージ（％と色）が大きいほど本物に近いよ（音が出なくても画面表示だけで分かるよ）。山に近づいて「掘る」ボタンを長押しすると掘り始める（その間は無防備）。スマホは移動が左スティック、掘るボタンは下にあるよ。<br>偽物はガラクタ、罠はびっくりして止まる。本物を先に掘り当てた方の勝ち！"}
 };
 var MODE_ORDER=["shoot","box","sumo","snow","tug","daruma","bike","boss","melon","eat","toilet","treasure"];
+/* one-line win condition shown on every lobby card, so a first-time
+   player can tell how each game is won before picking it */
+var MODE_WIN={
+  shoot:"🏆 勝ち方：相手のライフ5を0にする",
+  box:"🏆 勝ち方：相手のライフ10を0にする",
+  sumo:"🏆 勝ち方：土俵の外へ出す／バランス0",
+  snow:"🏆 勝ち方：相手のライフ5を0にする",
+  tug:"🏆 勝ち方：🚩旗を自分の側の端まで引く",
+  daruma:"🏆 勝ち方：鬼にタッチ（鬼は3回動かす）",
+  bike:"🏆 勝ち方：バンク2周を先にゴール",
+  boss:"🏆 勝ち方：協力してボスのHPを0にする",
+  melon:"🏆 勝ち方：交代で割って、速い方",
+  eat:"🏆 勝ち方：5皿を先に完食する",
+  toilet:"🏆 勝ち方：トイレ3つを先にピカピカ",
+  treasure:"🏆 勝ち方：本物の宝を先に掘り当てる"
+};
 var gameMode="shoot";
 var solo=false; /* 1人練習: BOTがゲスト役を務める */
 var selectedMode="shoot";
@@ -1528,11 +1593,16 @@ var eatFoodMeshes=[];
     var cup=new THREE.Mesh(new THREE.CylinderGeometry(.16,.13,.34,14),
       new THREE.MeshStandardMaterial({color:0x9fd0ff,transparent:true,opacity:.75,roughness:.25}));
     cup.position.set(px,.99,pi===0?.78:-.78);eatG.add(cup);
-    var banner=new THREE.Mesh(new THREE.BoxGeometry(.08,1.5,.08),mat(0xc98a5a,.7));
-    banner.position.set(px*1.55,1.6,0);eatG.add(banner);
   });
-  var sign=new THREE.Mesh(new THREE.BoxGeometry(3.4,.62,.08),mat(0xf24e8a,.6));
-  sign.position.set(0,2.45,0);eatG.add(sign);
+  /* sign stands behind the table (north side): poles on the players'
+     sightline at x=+-2.4,z=0 sat 0.2m in front of each spawn camera
+     and filled the whole screen */
+  [-1.8,1.8].forEach(function(px){
+    var banner=new THREE.Mesh(new THREE.BoxGeometry(.08,2.4,.08),mat(0xc98a5a,.7));
+    banner.position.set(px,1.2,-1.6);eatG.add(banner);
+  });
+  var sign=new THREE.Mesh(new THREE.BoxGeometry(3.8,.62,.08),mat(0xf24e8a,.6));
+  sign.position.set(0,2.55,-1.6);eatG.add(sign);
   scene.add(eatG);modeProps.eat=eatG;
   Object.keys(modeProps).forEach(function(k){modeProps[k].visible=false;});
 })();
@@ -1644,7 +1714,7 @@ function renderDiffMenu(el){
   var name=document.createElement("p");name.id="diffName";
   var bd=BOSSES[selectedDiff-1];
   name.textContent="難易度"+selectedDiff+"："+bd.icon+" "+bd.name
-    +(role==="host"?"（タップで変更）":"");
+    +(role==="host"?"（タップで変更）":"（ホストが選ぶよ）");
   el.appendChild(name);
 }
 function renderModeMenu(el){
@@ -1655,35 +1725,74 @@ function renderModeMenu(el){
     b.type="button";b.className="modeCard"+(selectedMode===id?" sel":"");
     b.disabled=(role!=="host");
     b.setAttribute("aria-pressed",selectedMode===id?"true":"false");
+    b.setAttribute("aria-label",d.name+"。"+(MODE_WIN[id]||"")+(role==="host"?"。タップで選択":"。ホストが選ぶよ"));
     var pv=MODE_PREVIEW[id]||{bg:"#fff0f6",scene:d.icon};
-    b.innerHTML='<div class="mp" style="background:'+pv.bg+'">'+pv.scene+'</div>'
-      +'<div class="mt">'+d.icon+' '+d.name+'</div><div class="md">'+d.desc+'</div>';
+    b.innerHTML=(selectedMode===id?'<div class="selBadge">✓ 選択中</div>':"")
+      +'<div class="mp" style="background:'+pv.bg+'">'+pv.scene+'</div>'
+      +'<div class="mt">'+d.icon+' '+d.name+'</div><div class="md">'+d.desc+'</div>'
+      +'<div class="mw">'+(MODE_WIN[id]||"")+'</div>';
     b.addEventListener("click",function(){selectMode(id);});
     el.appendChild(b);
   });
-  var soon=document.createElement("button");
-  soon.type="button";soon.className="modeCard soon";soon.disabled=true;
-  soon.innerHTML='<span class="mi">✨</span><span class="mt">つぎのゲーム準備中…</span>';
-  el.appendChild(soon);
+  /* no "coming soon" card: every card shown is playable right now */
 }
+function setText(id,t){var e=$(id);if(e&&e.textContent!==t)e.textContent=t;}
 function updateModeUI(){
   renderModeMenu($("modeMenuLobby"));
   renderModeMenu($("modeMenuResult"));
   renderDiffMenu($("diffMenuLobby"));
   renderDiffMenu($("diffMenuResult"));
+  var guest=(role==="guest");
+  var selLabel=modeLabel(selectedMode)
+    +(selectedMode==="boss"?"（難易度"+selectedDiff+"）":"");
+  /* numbered steps, worded for the side you are actually on */
+  if(guest){
+    setText("step1T","① ホストが選ぶ");
+    setText("step1D","ゲームはホストが決めるよ");
+    setText("step2T","② このまま待つ");
+    setText("step2D","開始ボタンは押さなくてOK");
+    setText("step3T","③ 自動で開始");
+    setText("step3D","ホストとつながると始まるよ");
+    setText("step1Head","① ホストが選んでいるゲーム（全12モード）");
+    setText("step1Note","あなたはカードを変更できないよ（ホストが選ぶよ）。勝ち方はカードで確認してね。");
+    setText("step3Head","②③ 待ち方");
+    setText("selectedBar","ホストが選択中："+selLabel);
+    setText("startHow","この画面のまま待ってね。ホストとつながると自動で始まるよ（開始ボタンなし）。");
+  }else{
+    setText("step1T","① ゲームを選ぶ");
+    setText("step1D","下の12モードから1つタップ");
+    setText("step2T","② 始める");
+    setText("step2D","1人練習か、招待リンクを送る");
+    setText("step3T","③ 2人の場合");
+    setText("step3D","相手がリンクを開くと自動で開始");
+    setText("step1Head","① ゲームを選ぶ（全12モード）");
+    setText("step1Note","カードをタップすると選択中になるよ。1人練習はBOT相手に全12モード遊べるよ。");
+    setText("step3Head","③ 2人で遊ぶ場合");
+    setText("selectedBar","選択中："+selLabel);
+    setText("startHow","② 1人なら左のボタンですぐ開始。2人なら右でリンクをコピーして相手に送ってね（相手が開くと自動で開始）。");
+  }
+  setText("controlsHead","「"+MODES[gameMode].name+"」の遊び方・勝ち方");
   var note=role==="host"
-    ?"いま選んでいるのは "+modeLabel(selectedMode)+" だよ。タップで変えられるよ。"
-    :(role==="guest"
-      ?"ホストが "+modeLabel(selectedMode)+" を選んでいるよ。"
+    ?"✓ 選択中は "+selLabel+"。② 上の固定バーから開始できるよ（スクロールしても消えないよ）。"
+    :(guest
+      ?"ホストが "+selLabel+" を選んでいるよ。このまま待つと自動で始まるよ。"
       :"ホストがゲームを選ぶよ。");
-  var n1=$("modeNote");if(n1)n1.textContent=note;
-  var n2=$("modeNoteResult");if(n2)n2.textContent=role==="host"
-    ?"次の対戦は "+modeLabel(selectedMode)+"（タップで変更できるよ）"
-    :"次の対戦は "+modeLabel(selectedMode)+" だよ（ホストが選ぶよ）";
+  setText("modeNote",note);
+  setText("modeNoteResult",role==="host"
+    ?"次の対戦は "+selLabel+"。カードで変更して、下の「もう一回たたかう」で開始だよ。"
+    :"次の対戦は "+selLabel+"（ホストが選ぶよ）。「もう一回たたかう」を押すとホストに伝わって始まるよ。");
   var sb=$("soloBtn");
-  if(sb)sb.textContent="🤖 1人練習（"+MODES[selectedMode].name+"）";
+  if(sb)sb.textContent=guest
+    ?"🤖 待たずに1人練習\n（"+MODES[selectedMode].name+"・BOT相手）"
+    :"② 🤖 1人練習で開始\n（"+MODES[selectedMode].name+"）";
   var ct=$("copyBtnTop");
-  if(ct)ct.style.display=(role==="guest")?"none":"block";
+  if(ct){ct.style.display=guest?"none":"block";
+    if(!guest&&ct.textContent.indexOf("コピーできた")===-1)
+      ct.textContent="② 🔗 リンクをコピー\n（2人対戦）";}
+  var rb=$("rematchBtn");
+  if(rb&&!rb.disabled)rb.textContent="▶ もう一回たたかう（"+MODES[selectedMode].name+"）";
+  var es=$("endedSoloBtn");
+  if(es)es.textContent="🤖 1人練習する（"+MODES[selectedMode].name+"）";
 }
 applyWeapon("gun");
 var gunTemplate=null,gunWaiters=[];
@@ -1824,6 +1933,12 @@ var BOMB_RADIUS=4.2,BOMB_DAMAGE=3,BOMB_FUSE=1.35;
 var bombEndTimer=null,bombEndPending=false,lastBombBoomAt=0;
 var confirmOpen=false,quitToken=0;
 function spawnFor(isHostSide){
+  if(gameMode==="treasure"){
+    /* corner spawns, but face along the wall: facing the center puts a
+       layout block 1m in front of the camera and fills the screen */
+    var tc=(isHostSide!==swapSides)?{x:-15,z:15,yaw:-Math.PI/2}:{x:15,z:-15,yaw:Math.PI/2};
+    return tc;
+  }
   if(gameMode!=="shoot"&&gameMode!=="snow"&&gameMode!=="treasure"&&gameMode!=="toilet"){
     if(gameMode==="daruma"){
       var isOni=(isHostSide===(oniRole==="host"));
@@ -1843,7 +1958,7 @@ function spawnFor(isHostSide){
     if(gameMode==="eat"){
       var ex=isHostSide?-2.6:2.6;
       if(swapSides)ex=-ex;
-      return {x:ex,z:0,yaw:Math.atan2(ex,0)};
+      return {x:ex,z:0,yaw:Math.atan2(ex,0),pitch:-0.16};
     }
     var dist={box:5,sumo:2.3,tug:3.6,boss:6,melon:0}[gameMode]||5;
     var bx=isHostSide?-dist:dist;
@@ -1858,7 +1973,7 @@ function spawnFor(isHostSide){
 }
 function resetPositions(){
   var s=spawnFor(role==="host");
-  me.pos.set(s.x,0,s.z);me.yaw=s.yaw;me.pitch=0;me.life=MAXLIFE;collideCircle(me.pos);
+  me.pos.set(s.x,0,s.z);me.yaw=s.yaw;me.pitch=s.pitch||0;me.life=MAXLIFE;collideCircle(me.pos);
   var f=spawnFor(role!=="host");
   foe.pos.set(f.x,0,f.z);foe.yaw=f.yaw;foe.life=MAXLIFE;foe.buf=[];
   bullets.forEach(function(b){scene.remove(b.mesh);scene.remove(b.trail);});bullets=[];
@@ -2120,7 +2235,9 @@ function showFailure(msg){
   document.body.classList.remove("inmatch");
   $("lobby").style.display="block";$("result").style.display="none";$("ended").style.display="none";
   $("lobbyMsg").innerHTML="<b>つながりませんでした</b><br>"+msg;
-  $("copyBtn").style.display="block";
+  /* a guest's old invite link points at the gone host room: copying it
+     would only confuse, so only offer making a fresh room */
+  $("copyBtn").style.display=(role==="guest")?"none":"block";
   $("newRoomBtn").style.display="block";
   $("waitMsg").textContent="";
   $("retryBtn").style.display="block";
@@ -2130,18 +2247,21 @@ function showFailure(msg){
 function showHostWait(){
   document.body.classList.remove("inmatch");
   $("lobby").style.display="block";$("result").style.display="none";$("ended").style.display="none";
-  $("lobbyMsg").innerHTML="<b>招待リンクを相手に送ってね</b><br>相手がリンクを開くと自動で入室して、対戦が始まるよ。";
+  $("lobbyMsg").innerHTML="<b>③ 招待リンクを相手に送ってね</b><br>相手がリンクを開くと自動で入室して、対戦が始まるよ。開始ボタンは押さなくてOK。";
   $("copyBtn").style.display="block";
-  $("waitMsg").textContent="あいてを待っています…";
+  $("newRoomBtn").style.display="block";
+  $("waitMsg").textContent="⏳ あいてを待っています…相手がリンクを開くと自動で始まるよ。";
   $("retryBtn").style.display="none";
   lobbyError("");
 }
 function showGuestWait(){
   document.body.classList.remove("inmatch");
   $("lobby").style.display="block";$("result").style.display="none";$("ended").style.display="none";
-  $("lobbyMsg").innerHTML="<b>部屋に入ったよ！</b><br>ホストとつないでいます。まもなく始まるよ…";
-  $("copyBtn").style.display="block";
-  $("waitMsg").textContent="";
+  $("lobbyMsg").innerHTML="<b>部屋に入ったよ！</b><br>あなたはゲストだよ。ゲームはホストが選ぶから、カードは変更できないよ。";
+  /* the guest has no invite to copy and no room to remake here */
+  $("copyBtn").style.display="none";
+  $("newRoomBtn").style.display="none";
+  $("waitMsg").textContent="⏳ ホストとつないでいます…この画面のまま待ってね。開始ボタンは押さなくてOK、つながると自動で始まるよ。";
   $("retryBtn").style.display="none";
   lobbyError("");
 }
@@ -2175,7 +2295,9 @@ function onBrokerUp(){
   sendPresence();
   if(role==="guest"&&!foeId)send({t:"join",startedRound:guestStartedRound});
   if(role==="host"&&state==="waiting"&&!foeId)
-    $("waitMsg").textContent=isTouch?"あいてを待っています…":"あいてを待っています…（待っている間もWASDで動けるよ）";
+    $("waitMsg").textContent=isTouch
+      ?"⏳ あいてを待っています…相手がリンクを開くと自動で始まるよ。"
+      :"⏳ あいてを待っています…相手がリンクを開くと自動で始まるよ（待っている間もWASDで動けるよ）。";
 }
 function onMqttMessage(payload){
   var d;try{d=JSON.parse(payload.toString());}catch(e){return;}
@@ -2308,8 +2430,8 @@ function onDisconnect(){
     resetPositions();recolorFoe(false);updateModeUI();
     state="waiting";showHostWait();
     $("waitMsg").textContent=wasPlaying
-      ?"あいてが切断しました。同じ招待リンクで戻ってくるのを待っています…"
-      :"あいてを待っています…";
+      ?"⏳ あいてが切断しました。同じ招待リンクで戻ってくると自動で始まるよ。"
+      :"⏳ あいてを待っています…相手がリンクを開くと自動で始まるよ。";
     document.body.classList.add("playing");$("cross").style.display="block";
     setStatus("あいてが切断しました");
     bigMsg("切断","あいてとの接続が切れました",2200);
@@ -2421,7 +2543,8 @@ function endRound(iWon,reason,isDraw){
       ?"　あなたのライフ "+me.life+" ／ あいて "+foe.life
       :(gameMode==="sumo"?"　バランス あなた "+me.life+" ／ あいて "+foe.life:"");
     $("resultSub").textContent=weaponLabel()+"／"+STAGES[currentStage].icon+" "+STAGES[currentStage].name+"　"+(reason||"")+lifePart;
-    $("rematchBtn").disabled=false;$("rematchBtn").textContent="もう一回たたかう";
+    $("rematchBtn").disabled=false;
+    updateModeUI(); /* refresh selected mode + rematch label for the next round */
     $("result").style.display="block";
   },1500);
 }
@@ -2474,9 +2597,10 @@ function onData(d){
       if(typeof d.diff==="number")selectedDiff=clamp(d.diff,1,10);
       if(d.mode)setSelectedMode(d.mode);
       if(guestStartedRound===0)adoptScore(d);
-      if(state==="waiting")$("lobbyMsg").innerHTML=(d.state==="over")
+      if(state==="waiting"){$("lobbyMsg").innerHTML=(d.state==="over")
         ?"<b>つながった！</b><br>相手が「もう一回たたかう」を押すと始まるよ。"
         :"<b>つながった！</b><br>まもなく始まるよ…";
+        $("waitMsg").textContent="⏳ このまま待ってね。自動で始まるよ（開始ボタンなし）。";}
       $("retryBtn").style.display="none";
       setStatus("つながった！");
     }else if(foeId&&d.from===foeId)lastFoeMsgAt=Date.now();
@@ -2488,6 +2612,7 @@ function onData(d){
          Keep sending join (netTick) so we get in once a slot frees. */
       $("lobby").style.display="block";
       $("lobbyMsg").innerHTML="<b>いま満員だよ</b><br>空きが出たら自動で入るから、このまま待っててね。";
+      $("waitMsg").textContent="⏳ 空き待ち中…何も押さなくてOK、空くと自動で入って始まるよ。";
       setStatus("満員（空き待ち）");
     }
     return;
@@ -4960,10 +5085,10 @@ function copyInvite(btn,label){
   }else done(false);
 }
 $("copyBtn").addEventListener("click",function(){
-  copyInvite($("copyBtn"),"🔗 招待リンクをコピー");
+  copyInvite($("copyBtn"),"🔗 招待リンクをコピーして相手に送る");
 });
 $("copyBtnTop").addEventListener("click",function(){
-  copyInvite($("copyBtnTop"),"🔗 招待リンクをコピー");
+  copyInvite($("copyBtnTop"),"② 🔗 リンクをコピー\n（2人対戦）");
 });
 $("rematchBtn").addEventListener("click",function(){
   audio();
@@ -4971,7 +5096,7 @@ $("rematchBtn").addEventListener("click",function(){
   if(role==="host"){hostStartRound();}
   else{
     wantRematch=true;send({t:"rematch"});
-    $("rematchBtn").disabled=true;$("rematchBtn").textContent="あいてを待っています…";
+    $("rematchBtn").disabled=true;$("rematchBtn").textContent="⏳ ホストに伝えたよ。自動で始まるのを待ってね…";
   }
 });
 $("leaveBtn").addEventListener("click",function(){
