@@ -94,6 +94,45 @@ body.lowlife #dmg.flash{opacity:1}
 #fireBtn{background:radial-gradient(circle at 35% 30%,rgba(255,168,200,.95),rgba(242,78,138,.92))}
 #dashBtn{background:radial-gradient(circle at 35% 30%,rgba(160,245,225,.95),rgba(32,191,165,.92))}
 @media (prefers-reduced-motion:reduce){#bigmsg.pop,#result,.lifebox.low .hearts,body.lowlife #dmg{animation:none}}
+/* ===== end button / bomb / confirm / ended ===== */
+#endBtn{position:fixed;z-index:20;right:10px;top:calc(env(safe-area-inset-top,0px) + 86px);display:none;
+  border:3px solid #ffb7d1;border-radius:999px;background:rgba(255,255,255,.92);color:#c23368;
+  font:inherit;font-size:14px;font-weight:900;padding:9px 16px;cursor:pointer;
+  box-shadow:0 4px 14px rgba(120,70,140,.3)}
+#endBtn:active{transform:translateY(2px)}
+.dangerbtn{display:block;width:100%;min-height:48px;border:3px solid #ffb7d1;border-radius:16px;
+  background:#fff0f6;color:#c23368;font:inherit;font-size:16px;font-weight:900;cursor:pointer;margin:8px 0;padding:10px}
+.dangerbtn:active{transform:translateY(3px)}
+#bombBtn{position:fixed;z-index:6;right:24px;bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:76px;height:76px;border-radius:50%;border:3px solid rgba(255,255,255,.9);display:none;
+  background:radial-gradient(circle at 35% 30%,#8a7ad0,#4a3550);color:#fff;font:inherit;font-weight:900;
+  font-size:14px;line-height:1.25;box-shadow:0 6px 18px rgba(80,40,100,.4);cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+body.inmatch #bombBtn{display:block}
+#bombBtn:active{transform:scale(.94)}
+#bombBtn:disabled{opacity:.42;filter:grayscale(.85);cursor:default}
+#bombBtn .cnt{font-size:17px}
+#confirmWrap{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
+  background:rgba(74,53,80,.5);padding:16px}
+#confirmWrap.open{display:flex}
+.confirmBox{width:min(380px,100%);background:linear-gradient(180deg,#fff,#fff0f7);border:4px solid #ffd3e4;
+  border-radius:26px;box-shadow:0 18px 50px rgba(60,30,80,.45);padding:22px 20px;text-align:center;
+  animation:panelIn2 .35s cubic-bezier(.2,1.5,.4,1)}
+@keyframes panelIn2{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+.confirmBox h2{margin:0 0 6px;font-size:23px;color:#d63d7c}
+.confirmBox p{margin:6px 0;font-size:14px;line-height:1.55}
+#ended{display:none}
+/* keep panels clear of the phone bottom bar */
+.panel{top:calc(50% - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))/2);
+  max-height:calc(100dvh - 24px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#confirmWrap{padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#ended h1{font-size:34px}
+#endedScore{font-weight:900;font-size:17px;color:#b04a7d}
+@media (max-width:560px){
+  #endBtn{top:calc(env(safe-area-inset-top,0px) + 108px);right:8px;font-size:13px;padding:8px 13px}
+  #bombBtn{right:122px;bottom:calc(102px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:66px;height:66px;font-size:12px}
+  #bombBtn .cnt{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -108,15 +147,17 @@ body.lowlife #dmg.flash{opacity:1}
 <div class="hud" id="cross"><div class="dot"></div></div>
 <div class="hud" id="hitmark">✕</div>
 <div class="hud" id="bigmsg"></div><div class="hud" id="submsg"></div>
-<div class="hud" id="hint">クリックでマウス視点 ／ WASD移動 ／ Shiftダッシュ ／ クリック発射</div>
+<div class="hud" id="hint">クリックでマウス視点 ／ WASD移動 ／ Shiftダッシュ ／ クリック攻撃 ／ Gキー爆弾 ／ Esc→終了ボタン</div>
+<button id="endBtn" class="endOpenBtn" type="button">⏹ 終了する</button>
 
 <div class="touch" id="stick"><div id="knob"></div></div>
 <button class="touch tbtn" id="dashBtn" type="button">ダッシュ</button>
 <button class="touch tbtn" id="fireBtn" type="button">うつ！</button>
+<button id="bombBtn" type="button">💣 爆弾<br><span class="cnt">×1</span></button>
 
 <div class="panel" id="lobby">
   <h1>🐰 1たい1 FPS対戦 🐱</h1>
-  <p>招待リンクを送って<b>1たい1</b>で対戦だよ。<br>おたがいライフ<b>5</b>。5回当たったら負けだよ。</p>
+  <p>招待リンクを送って<b>1たい1</b>で対戦だよ。<br>おたがいライフ<b>5</b>。ライフが0になったら負けだよ。</p>
   <div id="lobbyMain">
     <p id="lobbyMsg"><b>部屋を作っています…</b><br>招待リンクをコピーして相手に送ってね。相手が開くと自動で入室するよ。</p>
     <button class="bigbtn" id="copyBtn" type="button">🔗 招待リンクをコピー</button>
@@ -125,9 +166,10 @@ body.lowlife #dmg.flash{opacity:1}
     <p class="note" id="stageNote"></p>
     <p class="note" id="netDiag"></p>
     <button class="bigbtn" id="retryBtn" type="button" style="display:none">もう一度つなぐ</button>
+    <button class="dangerbtn endOpenBtn" type="button">⏹ 終了する</button>
   </div>
   <p class="note" id="lobbyErr"></p>
-  <p class="note">PC：WASD＋マウス／スマホ：左スティック＋右ドラッグ＋「うつ！」<br>素材：Kenney Blaster Kit（CC0）</p>
+  <p class="note">PC：WASD＋マウス＋Gキー爆弾／スマホ：左スティック＋右ドラッグ＋攻撃・💣ボタン<br>武器は対戦ごとに銃か槍（2人とも同じ）。爆弾は1人1回だけ、近くで爆発するとハート3つ！<br>素材：Kenney Blaster Kit（CC0）</p>
 </div>
 
 <div class="panel" id="result">
@@ -136,6 +178,24 @@ body.lowlife #dmg.flash{opacity:1}
   <p id="resultSub"></p>
   <button class="bigbtn" id="rematchBtn" type="button">もう一回たたかう</button>
   <button class="subbtn" id="leaveBtn" type="button">待ち画面に戻る</button>
+  <button class="dangerbtn endOpenBtn" type="button">⏹ 終了する</button>
+</div>
+
+<div class="panel" id="ended">
+  <h1 id="endedTitle">終了しました</h1>
+  <p id="endedScore"></p>
+  <p id="endedSub"></p>
+  <button class="bigbtn" id="endedNewBtn" type="button">新しい部屋を作る</button>
+  <p class="note">新しい招待リンクを相手に送って、また遊んでね。</p>
+</div>
+
+<div id="confirmWrap" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="confirmBox">
+    <h2 id="confirmTitle">ゲームを終了しますか？</h2>
+    <p id="confirmText">相手にも終了が伝わります。</p>
+    <button class="bigbtn" id="confirmEndBtn" type="button">⏹ 終了する</button>
+    <button class="subbtn" id="confirmCancelBtn" type="button">キャンセル</button>
+  </div>
 </div>
 <div id="errbar"></div>
 
@@ -159,6 +219,19 @@ function sHurt(){tone(300,120,.22,"sawtooth",.14);}
 function sBeep(go){tone(go?1046:660,go?1046:660,go?.35:.14,"sine",.16);}
 function sWin(){[523,659,784,1046].forEach(function(f,i){tone(f,f,.28,"triangle",.16,i*.13);});}
 function sLose(){[494,440,349,262].forEach(function(f,i){tone(f,f,.3,"triangle",.14,i*.16);});}
+function sThrow(){tone(520,1180,.16,"sine",.09);}
+function sBoom(vol){
+  var ac=audio();if(!ac)return;vol=vol==null?1:vol;
+  tone(150,38,.55,"sine",.32*vol);tone(90,30,.7,"triangle",.22*vol,.02);
+  try{
+    var len=Math.floor(ac.sampleRate*.45),buf=ac.createBuffer(1,len,ac.sampleRate),ch=buf.getChannelData(0);
+    for(var i=0;i<len;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.6);
+    var src=ac.createBufferSource();src.buffer=buf;
+    var f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=900;
+    var g=ac.createGain();g.gain.value=.5*vol;
+    src.connect(f);f.connect(g);g.connect(ac.destination);src.start();
+  }catch(e){}
+}
 
 /* ============ three setup ============ */
 var renderer=new THREE.WebGLRenderer({antialias:true});
@@ -603,7 +676,7 @@ function applyStage(idx){
   ambMat.color.set(st.ambient);ambMat.size=st.ambientSize;
   buildDecor(st,idx);
   var note=$("stageNote");
-  if(note)note.textContent="ステージは対戦ごとにランダム！障害物の配置もステージごとに違うよ（草原・雪・夕焼け・海・夜空）いまのステージ："+st.icon+" "+st.name;
+  if(note)note.textContent="ステージ・武器（銃／槍）は対戦ごとにランダム！障害物の配置もステージごとに違うよ。爆弾は1人1回だけ。いまのステージ："+st.icon+" "+st.name;
 }
 function pickStage(){
   var n;
@@ -661,6 +734,26 @@ function makeChar(bodyCol,accentCol,earCol){
   g.userData={body:body,head:head,footL:footL,footR:footR,armL:armL,armR:armR};
   return g;
 }
+/* cute spear, tip toward +Z (projectile lookAt / foe front) */
+function makeSpearMesh(){
+  var g=new THREE.Group();
+  var shaft=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,1.05,10),mat(0xc98a5a,.7));
+  shaft.rotation.x=Math.PI/2;shaft.castShadow=true;g.add(shaft);
+  var tip=new THREE.Mesh(new THREE.ConeGeometry(.11,.34,14),
+    new THREE.MeshStandardMaterial({color:0xffd23f,emissive:0xcc8800,emissiveIntensity:.35,roughness:.3,metalness:.35}));
+  tip.rotation.x=Math.PI/2;tip.position.z=.68;tip.castShadow=true;g.add(tip);
+  var collar=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.1,12),mat(0xf24e8a,.5));
+  collar.rotation.x=Math.PI/2;collar.position.z=.48;g.add(collar);
+  [-1,1].forEach(function(s){
+    var rib=new THREE.Mesh(new THREE.ConeGeometry(.07,.3,8),mat(0xff8fb8,.7));
+    rib.position.set(.09*s,-.05,.42);rib.rotation.z=s*2.2;rib.rotation.x=.4;g.add(rib);
+  });
+  var pom=new THREE.Mesh(new THREE.SphereGeometry(.07,12,10),mat(0x20bfa5,.5));
+  pom.position.z=-.56;g.add(pom);
+  return g;
+}
+var weapon="gun"; // gun|spear, same for both players, host picks per round
+var foeGunHolder=null,foeSpearHolder=null,spearHideUntil=0,foeSpearHideUntil=0;
 var foeChar=makeChar(0x8fe8d2,0x20bfa5,0x5fd6ba); // mint (recolored by role)
 foeChar.visible=false;scene.add(foeChar);
 var foeGunAnchor=new THREE.Object3D();foeGunAnchor.position.set(.12,.92,.55);foeChar.add(foeGunAnchor);
@@ -671,7 +764,12 @@ function recolorFoe(isHostFoe){
   foeChar=isHostFoe?makeChar(0xffb7d1,0xf24e8a,0xff8fb8):makeChar(0x8fe8d2,0x20bfa5,0x5fd6ba);
   foeGunAnchor=new THREE.Object3D();foeGunAnchor.position.set(.12,.92,.55);foeChar.add(foeGunAnchor);
   foeMuzzle=new THREE.Object3D();foeMuzzle.position.set(.12,.98,1.25);foeChar.add(foeMuzzle);
-  attachGun(foeGunAnchor,.85,true);
+  foeGunHolder=new THREE.Group();foeGunAnchor.add(foeGunHolder);
+  attachGun(foeGunHolder,.85,true);
+  foeSpearHolder=new THREE.Group();foeSpearHolder.position.set(0,.06,.25);foeSpearHolder.rotation.x=-.06;
+  var fs=makeSpearMesh();fs.scale.setScalar(.92);foeSpearHolder.add(fs);
+  foeGunAnchor.add(foeSpearHolder);
+  applyWeapon(weapon);
   foeChar.visible=!!foeId;
   scene.add(foeChar);
 }
@@ -680,6 +778,20 @@ var gunGroup=new THREE.Group();
 gunGroup.position.set(.30,-.30,-.62);gunGroup.rotation.y=-.04;
 camera.add(gunGroup);
 var muzzleLocal=new THREE.Object3D();muzzleLocal.position.set(0,.06,-.55);gunGroup.add(muzzleLocal);
+var spearGroup=new THREE.Group();
+spearGroup.position.set(.34,-.30,-.78);spearGroup.rotation.set(.04,Math.PI-.10,.10);
+var mySpear=makeSpearMesh();mySpear.scale.setScalar(.88);spearGroup.add(mySpear);
+camera.add(spearGroup);
+function weaponLabel(){return weapon==="spear"?"🔱 やり":"🔫 じゅう";}
+function applyWeapon(w){
+  weapon=(w==="spear")?"spear":"gun";
+  gunGroup.visible=(weapon==="gun");
+  spearGroup.visible=(weapon==="spear");
+  if(foeGunHolder)foeGunHolder.visible=(weapon==="gun");
+  if(foeSpearHolder)foeSpearHolder.visible=(weapon==="spear");
+  $("fireBtn").textContent=(weapon==="spear")?"なげる！":"うつ！";
+}
+applyWeapon("gun");
 var gunTemplate=null,gunWaiters=[];
 function buildFallbackGun(parent,s,flip){
   var g=new THREE.Group();
@@ -799,6 +911,10 @@ var keys={},firing=false,lastShot=0,shotSeq=0;
 var recoil=0,shake=0,bobT=0,foeBobT=0,foeHitT=0,foeFlashT=0,myHitT=0,winAnimT=0;
 var bullets=[];
 var seenShots={},lastFoeShotAt=0;
+var bombs=[],seenBombs={},bombSeq=0,myBombLeft=1,foeBombLeft=1;
+var BOMB_RADIUS=4.2,BOMB_DAMAGE=3,BOMB_FUSE=1.35;
+var bombEndTimer=null,bombEndPending=false,lastBombBoomAt=0;
+var confirmOpen=false,quitToken=0;
 function spawnFor(isHostSide){
   // host side = NW corner, guest side = SE corner (swapped on rematch)
   var hostCorner=swapSides?{x:15,z:-15}:{x:-15,z:15};
@@ -812,6 +928,11 @@ function resetPositions(){
   var f=spawnFor(role!=="host");
   foe.pos.set(f.x,0,f.z);foe.yaw=f.yaw;foe.life=MAXLIFE;foe.buf=[];
   bullets.forEach(function(b){scene.remove(b.mesh);scene.remove(b.trail);});bullets=[];
+  bombs.forEach(function(b){scene.remove(b.mesh);if(b.trail)scene.remove(b.trail);});bombs=[];
+  myBombLeft=1;foeBombLeft=1;seenBombs={};
+  if(bombEndTimer){clearTimeout(bombEndTimer);bombEndTimer=null;}
+  bombEndPending=false;
+  updateBombBtn();
   updateHearts();
 }
 function heartsHTML(n){var s="";for(var i=0;i<MAXLIFE;i++)s+='<span class="'+(i<n?"":"off")+'">❤️</span>';return s;}
@@ -825,7 +946,9 @@ function updateHearts(){
 function setStatus(t){$("status").textContent=t;}
 function updateScore(){
   $("score").innerHTML='<span class="me">あなた '+myWins+'勝</span> - <span class="foe">'+foeWins+'勝 あいて</span>';
-  $("resultScore").textContent="通算 あなた "+myWins+"勝"+foeWins+"敗 ／ あいて "+foeWins+"勝"+myWins+"敗";
+  var sc="通算 あなた "+myWins+"勝"+foeWins+"敗 ／ あいて "+foeWins+"勝"+myWins+"敗";
+  $("resultScore").textContent=sc;
+  var es=$("endedScore");if(es)es.textContent=sc;
 }
 function bigMsg(t,sub,ms){
   var b=$("bigmsg"),s=$("submsg");
@@ -1015,7 +1138,7 @@ function sendState(moving){
 function lobbyError(t){$("lobbyErr").innerHTML=t?'<span class="err">'+t+"</span>":"";}
 function showFailure(msg){
   document.body.classList.remove("inmatch");
-  $("lobby").style.display="block";$("result").style.display="none";
+  $("lobby").style.display="block";$("result").style.display="none";$("ended").style.display="none";
   $("lobbyMsg").innerHTML="<b>つながりませんでした</b><br>"+msg;
   $("copyBtn").style.display="block";
   $("newRoomBtn").style.display="block";
@@ -1026,7 +1149,7 @@ function showFailure(msg){
 }
 function showHostWait(){
   document.body.classList.remove("inmatch");
-  $("lobby").style.display="block";$("result").style.display="none";
+  $("lobby").style.display="block";$("result").style.display="none";$("ended").style.display="none";
   $("lobbyMsg").innerHTML="<b>招待リンクを相手に送ってね</b><br>相手がリンクを開くと自動で入室して、対戦が始まるよ。";
   $("copyBtn").style.display="block";
   $("waitMsg").textContent="あいてを待っています…";
@@ -1035,7 +1158,7 @@ function showHostWait(){
 }
 function showGuestWait(){
   document.body.classList.remove("inmatch");
-  $("lobby").style.display="block";$("result").style.display="none";
+  $("lobby").style.display="block";$("result").style.display="none";$("ended").style.display="none";
   $("lobbyMsg").innerHTML="<b>部屋に入ったよ！</b><br>ホストとつないでいます。まもなく始まるよ…";
   $("copyBtn").style.display="block";
   $("waitMsg").textContent="";
@@ -1119,7 +1242,7 @@ function netTick(){
   if(role==="host"&&foeId&&round>0&&foeStateRound!==round&&
      (state==="countdown"||state==="playing")&&now-lastStartSentAt>1200){
     lastStartSentAt=now;
-    send({t:"start",round:round,swap:swapSides,stage:currentStage,to:foeId,hl:me.life,gl:foe.life,hw:myWins,gw:foeWins});
+    send({t:"start",round:round,swap:swapSides,stage:currentStage,weapon:weapon,to:foeId,hl:me.life,gl:foe.life,hw:myWins,gw:foeWins});
   }
   /* guest re-sends rematch request until the next round starts */
   if(role==="guest"&&wantRematch&&state==="over")send({t:"rematch"});
@@ -1155,7 +1278,9 @@ document.addEventListener("visibilitychange",function(){
    mode "new"  -> fresh room + fresh invite link (host)
    mode "retry"-> reconnect to the same room in the same role */
 function enterRoom(mode){
-  audio();lobbyError("");destroyNet(true);
+  audio();lobbyError("");quitToken++;closeConfirm();$("ended").style.display="none";
+  applyWeapon("gun");
+  destroyNet(true);
   swapSides=false;round=0;claimAt=Date.now();peers={};
   scoreCountedRound=0; // round numbering restarts, so the counted-round guard must too
   if(mode!=="retry"){myWins=0;foeWins=0;updateScore();}
@@ -1171,7 +1296,7 @@ function enterRoom(mode){
   }
   resetPositions();recolorFoe(role==="guest");
   document.body.classList.remove("inmatch");
-  $("lobby").style.display="block";$("result").style.display="none";
+  $("lobby").style.display="block";$("result").style.display="none";$("ended").style.display="none";
   $("copyBtn").style.display="block";
   $("newRoomBtn").style.display="block";
   $("retryBtn").style.display="none";
@@ -1188,6 +1313,8 @@ function enterRoom(mode){
   startNet();
 }
 function onDisconnect(){
+  if(state==="ended")return;
+  closeConfirm();
   var wasPlaying=(state==="playing"||state==="countdown");
   foeId=null;guestStartedRound=0;foeStateRound=0;wantRematch=false;foeChar.visible=false;foeStateSeq=-1;
   if(document.pointerLockElement)document.exitPointerLock();
@@ -1216,37 +1343,45 @@ function onDisconnect(){
 function hostStartRound(){
   round++;swapSides=(round%2===0);
   pickStage();
+  applyWeapon(Math.random()<.5?"gun":"spear");
   lastStartSentAt=Date.now();
-  send({t:"start",round:round,swap:swapSides,stage:currentStage,to:foeId,hl:MAXLIFE,gl:MAXLIFE,hw:myWins,gw:foeWins});
+  send({t:"start",round:round,swap:swapSides,stage:currentStage,weapon:weapon,to:foeId,hl:MAXLIFE,gl:MAXLIFE,hw:myWins,gw:foeWins});
   beginCountdown();
 }
 function beginCountdown(){
-  resetPositions();
-  $("lobby").style.display="none";$("result").style.display="none";
+  resetPositions();closeConfirm();
+  $("lobby").style.display="none";$("result").style.display="none";$("ended").style.display="none";
   document.body.classList.add("playing");document.body.classList.add("inmatch");$("cross").style.display="block";
   state="countdown";
   setStatus("まもなく開始！");
   var n=3;
-  bigMsg(String(n),STAGES[currentStage].icon+" "+STAGES[currentStage].name+" ・ ライフ5・5回当たったら負け！");sBeep(false);
+  bigMsg(String(n),weaponLabel()+"／"+STAGES[currentStage].icon+" "+STAGES[currentStage].name+"・ライフ5");sBeep(false);
   var iv=setInterval(function(){
     n--;
     if(state!=="countdown"){clearInterval(iv);return;}
     if(n>0){bigMsg(String(n),"");sBeep(false);}
-    else{clearInterval(iv);bigMsg("GO!","",700);sBeep(true);state="playing";setStatus("たたかえ！");}
+    else{clearInterval(iv);bigMsg("GO!","",700);sBeep(true);state="playing";setStatus(weaponLabel()+"でたたかえ！");updateBombBtn();}
   },800);
 }
-function endRound(iWon,reason){
-  if(state==="over")return;
-  state="over";winAnimT=0;
+function endRound(iWon,reason,isDraw){
+  if(state==="over"||state==="ended")return;
+  state="over";winAnimT=0;closeConfirm();
+  if(bombEndTimer){clearTimeout(bombEndTimer);bombEndTimer=null;}
+  bombEndPending=false;
   if(scoreCountedRound!==round){
     scoreCountedRound=round;
-    if(iWon)myWins++;else foeWins++;
+    if(!isDraw){if(iWon)myWins++;else foeWins++;}
     updateScore();
   }document.body.classList.remove("inmatch");
   if(document.pointerLockElement)document.exitPointerLock();
-  bigMsg(iWon?"かち！🎉":"まけ…",reason||"",2600);
+  bigMsg(isDraw?"ひきわけ！🤝":(iWon?"かち！🎉":"まけ…"),reason||"",2600);
   var fwd=new THREE.Vector3(-Math.sin(me.yaw),0,-Math.cos(me.yaw));
-  if(iWon){
+  if(isDraw){
+    sBeep(true);setTimeout(function(){sBeep(true);},220);
+    var dpos=me.pos.clone().addScaledVector(fwd,2.6).setY(1.9);
+    burst(dpos,0xffd23f,40,3.6,1.1,.28);burst(dpos,0x7fe3cf,36,3,1.1,.26);
+    spawnRing(dpos,0xffd23f,3.4,.7);
+  }else if(iWon){
     sWin();
     var cpos=me.pos.clone().addScaledVector(fwd,2.6).setY(1.9);
     burst(cpos,0xffd23f,55,4.5,1.15,.3);burst(cpos,0xff9ec2,50,3.6,1.25,.28);
@@ -1261,11 +1396,11 @@ function endRound(iWon,reason){
     $("dmg").classList.add("flash");
     setTimeout(function(){$("dmg").classList.remove("flash");},500);
   }
-  setStatus(iWon?"勝ち！":"負け…");
+  setStatus(isDraw?"ひきわけ！":(iWon?"勝ち！":"負け…"));
   setTimeout(function(){
     if(state!=="over")return;
-    $("resultTitle").textContent=iWon?"🎉 かち！":"まけ…";
-    $("resultSub").textContent=STAGES[currentStage].icon+" "+STAGES[currentStage].name+"　"+(reason||"")+"　あなたのライフ "+me.life+" ／ あいて "+foe.life;
+    $("resultTitle").textContent=isDraw?"🤝 ひきわけ！":(iWon?"🎉 かち！":"まけ…");
+    $("resultSub").textContent=weaponLabel()+"／"+STAGES[currentStage].icon+" "+STAGES[currentStage].name+"　"+(reason||"")+"　あなたのライフ "+me.life+" ／ あいて "+foe.life;
     $("rematchBtn").disabled=false;$("rematchBtn").textContent="もう一回たたかう";
     $("result").style.display="block";
   },1500);
@@ -1283,7 +1418,7 @@ function onData(d){
     if(!foeId||foeId===d.from||foeStale){
       var isNew=(foeId!==d.from);
       foeId=d.from;lastFoeMsgAt=Date.now();foeChar.visible=true;foeStateSeq=-1;
-      send({t:"welcome",to:d.from,state:state,round:round,hw:myWins,gw:foeWins});
+      send({t:"welcome",to:d.from,state:state,round:round,weapon:weapon,hw:myWins,gw:foeWins});
       if(isNew){
         $("lobby").style.display="none";
         setStatus("あいてが来た！");
@@ -1291,7 +1426,7 @@ function onData(d){
         setTimeout(function(){if(foeId===guestId&&role==="host")hostStartRound();},600);
       }else if(d.startedRound!==round&&round>0&&(state==="countdown"||state==="playing")){
         lastStartSentAt=Date.now();
-        send({t:"start",round:round,swap:swapSides,stage:currentStage,to:d.from,hl:me.life,gl:foe.life,hw:myWins,gw:foeWins});
+        send({t:"start",round:round,swap:swapSides,stage:currentStage,weapon:weapon,to:d.from,hl:me.life,gl:foe.life,hw:myWins,gw:foeWins});
       }else if(state==="over"){
         setStatus("あいてが戻ってきた！「もう一回」で再戦できるよ");
       }
@@ -1326,7 +1461,15 @@ function onData(d){
   }
   if(d.t==="bye"){
     delete peers[d.from];
-    if(foeId&&d.from===foeId)onDisconnect();
+    if(state!=="ended"&&foeId&&d.from===foeId)onDisconnect();
+    return;
+  }
+  if(d.t==="quit"){
+    delete peers[d.from];
+    if(state==="ended")return;
+    /* paired foe quit, or (guest still pairing) the host quit */
+    if((foeId&&d.from===foeId)||(role==="guest"&&!foeId&&state==="waiting"))
+      showEnded("foe");
     return;
   }
   if(d.t==="start"){
@@ -1335,6 +1478,7 @@ function onData(d){
     if(foeId&&d.from!==foeId)return;
     foeId=d.from;lastFoeMsgAt=Date.now();foeChar.visible=true;
     if(typeof d.stage==="number"&&(d.stage!==currentStage||layoutStage!==d.stage))applyStage(d.stage);
+    if(d.weapon)applyWeapon(d.weapon);
     /* adopt the host's authoritative score once per new round (a re-sent
        start for the round already in progress must not undo the local
        count if this side already saw the round end) */
@@ -1346,7 +1490,7 @@ function onData(d){
     beginCountdown();
     if(typeof d.gl==="number"&&typeof d.hl==="number"){
       me.life=clamp(d.gl,0,MAXLIFE);foe.life=clamp(d.hl,0,MAXLIFE);updateHearts();
-      if(me.life<=0)endRound(false,"5回当たってしまった…");
+      if(me.life<=0)endRound(false,"ライフが0になってしまった…");
       else if(foe.life<=0)endRound(true,"あいてのライフを0にした！");
     }
     return;
@@ -1358,11 +1502,12 @@ function onData(d){
   if(d.t==="pong"){var rtt=Date.now()-d.ts;if(rtt>=0&&rtt<3000)rttMs=rttMs*.6+rtt*.4;return;}
   if(d.t==="state"){
     if(typeof d.seq==="number"){if(d.seq<=foeStateSeq)return;foeStateSeq=d.seq;}
-    if($("status").textContent==="あいての接続が不安定です…"&&state==="playing")setStatus("たたかえ！");
+    if($("status").textContent==="あいての接続が不安定です…"&&state==="playing")setStatus(weaponLabel()+"でたたかえ！");
     foeStateRound=d.round||foeStateRound;
     if(d.round===round&&typeof d.life==="number"&&(state==="playing"||state==="countdown")&&d.life!==foe.life){
       foe.life=clamp(d.life,0,MAXLIFE);updateHearts();
-      if(foe.life<=0&&state==="playing")endRound(true,"あいてのライフを0にした！");
+      if(foe.life<=0&&state==="playing"&&!maybeBombDelayEnd())
+        endRound(true,"あいてのライフを0にした！");
     }
     foe.buf.push({x:d.x,z:d.z,yaw:d.yaw,pitch:d.pitch,moving:!!d.moving,at:performance.now()});
     if(foe.buf.length>12)foe.buf.shift();
@@ -1371,6 +1516,21 @@ function onData(d){
   if(d.t==="shot"){
     handleFoeShot(d);return;
   }
+  if(d.t==="bomb"){
+    handleFoeBomb(d);return;
+  }
+  if(d.t==="bombhit"){
+    if(d.round!==round||state!=="playing")return;
+    foe.life=clamp(d.life,0,MAXLIFE);updateHearts();
+    if(d.dmg>0){
+      sHit();showHitmark();
+      burst(foe.pos.clone().setY(1.25),0xffd23f,34,3.4,.65,.28);
+      spawnRing(foe.pos.clone().setY(1.25),0xff9e5f,2.6,.5);
+      popClass($("foeLifeBox"),"hitpop");foeHitT=.4;
+    }
+    if(foe.life<=0)scheduleBombEndCheck();
+    return;
+  }
   if(d.t==="hitme"){ // foe confirms my shot hit them
     foe.life=d.life;updateHearts();sHit();showHitmark();
     burst(foe.pos.clone().setY(1.25),0xffd23f,30,3.2,.6,.26);
@@ -1378,7 +1538,8 @@ function onData(d){
     spawnRing(foe.pos.clone().setY(1.25),0xffd23f,2.2,.45);
     popClass($("foeLifeBox"),"hitpop");
     foeHitT=.35;foeFlashT=.2;
-    if(foe.life<=0)endRound(true,"あいてのライフを0にした！");
+    removeMyBullet(d.id);
+    if(foe.life<=0&&!maybeBombDelayEnd())endRound(true,"あいてのライフを0にした！");
     return;
   }
   if(d.t==="rematch"){
@@ -1391,30 +1552,74 @@ function showHitmark(){
   requestAnimationFrame(function(){h.style.transition="opacity .35s,transform .35s";h.style.opacity="0";h.style.transform="translate(-50%,-50%) rotate(45deg) scale(.9)";});
 }
 
-/* ============ shooting ============ */
+/* ============ shooting / spear / bomb ============
+   Gun: fast bullet, 1 damage, victim-authoritative instant hit test
+   (rewound), as before. Spear: slower thrown projectile (32 u/s, slight
+   gravity), 2 damage, hit tested on the victim as the spear actually
+   arrives, so it can be dodged. Bomb: 1 per player per round, thrown in
+   an arc, bounces, explodes after a short fuse; anyone (thrower too)
+   within the blast radius with clear line of sight takes 3 damage.
+   Each player is authoritative for their own life and reports it back
+   (hitme / bombhit + the regular state sync), so lives cannot diverge. */
 var _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_v3=new THREE.Vector3();
-function spawnBullet(origin,dir,color,mine,shotId){
-  var mesh=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),
-    new THREE.MeshBasicMaterial({color:0xffffff}));
+function spawnBullet(origin,dir,color,mine,shotId,opts){
+  opts=opts||{};
+  var kind=opts.kind||"gun",mesh;
+  if(kind==="spear"){
+    mesh=makeSpearMesh();mesh.scale.setScalar(.85);
+  }else{
+    mesh=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),
+      new THREE.MeshBasicMaterial({color:0xffffff}));
+    var glow=new THREE.Mesh(new THREE.SphereGeometry(.115,12,10),
+      new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:.5,depthWrite:false,
+        blending:THREE.AdditiveBlending}));
+    glow.scale.set(1,1,3.4);mesh.add(glow);
+    var halo=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:color,transparent:true,
+      opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));
+    halo.scale.setScalar(.4);mesh.add(halo);
+  }
   mesh.position.copy(origin);scene.add(mesh);
-  var glow=new THREE.Mesh(new THREE.SphereGeometry(.115,12,10),
-    new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:.5,depthWrite:false,
-      blending:THREE.AdditiveBlending}));
-  glow.scale.set(1,1,3.4);mesh.add(glow);
-  var halo=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:color,transparent:true,
-    opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));
-  halo.scale.setScalar(.4);mesh.add(halo);
   mesh.lookAt(origin.clone().add(dir));
   var trailGeo=new THREE.BufferGeometry().setFromPoints([origin.clone(),origin.clone()]);
   var trail=new THREE.Line(trailGeo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,
     opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));
   scene.add(trail);
-  bullets.push({pos:origin.clone(),dir:dir.clone(),speed:58,mesh:mesh,trail:trail,life:1.6,mine:mine,
+  var speed=opts.speed||58;
+  bullets.push({pos:origin.clone(),vel:dir.clone().multiplyScalar(speed),
+    gravity:opts.gravity||0,kind:kind,mesh:mesh,trail:trail,life:2.2,mine:mine,
     id:shotId,trailPts:[origin.clone()],colorObj:new THREE.Color(color)});
 }
+function removeBulletAt(i){
+  var b=bullets[i];if(!b)return;
+  scene.remove(b.mesh);scene.remove(b.trail);
+  b.mesh.traverse(function(o){if(o.material)o.material.dispose();if(o.geometry)o.geometry.dispose();});
+  b.trail.geometry.dispose();b.trail.material.dispose();
+  bullets.splice(i,1);
+}
+function removeMyBullet(id){
+  for(var i=bullets.length-1;i>=0;i--)
+    if(bullets[i].mine&&bullets[i].id===id){removeBulletAt(i);return;}
+}
+function hurtMeEffects(big){
+  myHitT=.4;shake=Math.min(shake+(big?1.1:.8),1.5);
+  $("dmg").classList.add("flash");
+  setTimeout(function(){$("dmg").classList.remove("flash");},big?380:220);
+  popClass($("myLifeBox"),"hurt");
+  sHurt();
+  burst(me.pos.clone().setY(1.3),0xff5f9e,big?40:26,2.8,.6,.24);
+  var toFoe=foe.pos.clone().sub(me.pos).setY(0);
+  if(toFoe.lengthSq()>.01)toFoe.normalize();
+  spawnRing(me.pos.clone().addScaledVector(toFoe,1.3).setY(1.3),0xff5f9e,big?2.4:1.7,.45);
+}
+function damageMe(amount,reason){
+  me.life=Math.max(0,me.life-amount);updateHearts();
+  hurtMeEffects(amount>=2);
+  if(me.life<=0&&!maybeBombDelayEnd())endRound(false,reason);
+}
 function tryShoot(now){
-  if(state!=="playing")return;
-  if(now-lastShot<190)return;
+  if(state!=="playing"||confirmOpen||me.life<=0||foe.life<=0)return;
+  var isSpear=(weapon==="spear");
+  if(now-lastShot<(isSpear?650:190))return;
   lastShot=now;
   audio();
   // 1) crosshair ray from camera center
@@ -1424,19 +1629,34 @@ function tryShoot(now){
   var aimDist=wallDist;
   if(foeId){var ct=rayCapsule(camPos,camDir,foe.pos);if(ct>0&&ct<aimDist)aimDist=ct;}
   var aimPoint=camPos.clone().addScaledVector(camDir,Math.max(aimDist,.6));
-  // 2) bullet leaves the muzzle and converges exactly onto the crosshair aim point
-  var muzzle=new THREE.Vector3();muzzleLocal.getWorldPosition(muzzle);
-  var dir=aimPoint.clone().sub(muzzle).normalize();
+  // 2) projectile leaves the hand/muzzle and converges on the aim point
+  var origin;
+  if(isSpear){
+    var right=new THREE.Vector3().crossVectors(camDir,new THREE.Vector3(0,1,0)).normalize();
+    origin=camPos.clone().addScaledVector(camDir,1.0).addScaledVector(right,.22);
+    origin.y-=.12;
+  }else{
+    origin=new THREE.Vector3();muzzleLocal.getWorldPosition(origin);
+  }
+  var dir=aimPoint.clone().sub(origin).normalize();
   shotSeq++;
-  spawnBullet(muzzle,dir,0xff5f9e,true,shotSeq);
-  send({t:"shot",id:shotSeq,o:[muzzle.x,muzzle.y,muzzle.z],d:[dir.x,dir.y,dir.z]});
-  recoil=1;shake=Math.min(shake+.35,1);
-  flash.material.opacity=.95;flash.scale.setScalar(1.4+Math.random()*.7);
-  flashSprite.material.opacity=.95;flashSprite.material.rotation=Math.random()*Math.PI;
-  flashSprite.scale.setScalar(.55+Math.random()*.3);
-  muzzleLight.position.copy(muzzle);muzzleLight.color.set(0xffc46b);muzzleLight.intensity=16;
-  burst(muzzle,0xffd23f,5,1.1,.22,.13);
-  sShoot(1);
+  spawnBullet(origin,dir,0xff5f9e,true,shotSeq,
+    isSpear?{kind:"spear",speed:32,gravity:3.5}:{kind:"gun",speed:58});
+  send({t:"shot",id:shotSeq,w:weapon,
+    o:[Math.round(origin.x*1000)/1000,Math.round(origin.y*1000)/1000,Math.round(origin.z*1000)/1000],
+    d:[Math.round(dir.x*1000)/1000,Math.round(dir.y*1000)/1000,Math.round(dir.z*1000)/1000]});
+  recoil=1;shake=Math.min(shake+(isSpear?.22:.35),1);
+  if(isSpear){
+    spearHideUntil=now+430;sThrow();
+    burst(origin,0xffd23f,6,1,.25,.13);
+  }else{
+    flash.material.opacity=.95;flash.scale.setScalar(1.4+Math.random()*.7);
+    flashSprite.material.opacity=.95;flashSprite.material.rotation=Math.random()*Math.PI;
+    flashSprite.scale.setScalar(.55+Math.random()*.3);
+    muzzleLight.position.copy(origin);muzzleLight.color.set(0xffc46b);muzzleLight.intensity=16;
+    burst(origin,0xffd23f,5,1.1,.22,.13);
+    sShoot(1);
+  }
 }
 function rewindPos(){
   var back=clamp(150+rttMs/2,150,450),target=performance.now()-back;
@@ -1455,54 +1675,70 @@ function rewindPos(){
 }
 function handleFoeShot(d){
   if(state!=="playing"&&state!=="countdown")return;
+  if(!d.o||!d.d)return;
   var now=performance.now();
   var shotKey=d.from+":"+d.id;
   if(seenShots[shotKey])return;            // de-dupe
   seenShots[shotKey]=now;
-  if(now-lastFoeShotAt<90)return;           // rate-limit abuse
+  var isSpear=(d.w==="spear")||(!d.w&&weapon==="spear");
+  if(now-lastFoeShotAt<(isSpear?350:90))return; // rate-limit abuse
   lastFoeShotAt=now;
   var o=new THREE.Vector3(d.o[0],d.o[1],d.o[2]);
   var dir=new THREE.Vector3(d.d[0],d.d[1],d.d[2]).normalize();
   // sanity: origin near the foe's newest reported position
   var ref=foe.buf.length?foe.buf[foe.buf.length-1]:foe.pos;
   if(o.distanceTo(_v1.set(ref.x,1.2,ref.z))>5.5)return;
-  spawnBullet(o,dir,0x2fd6b5,false,d.id);
-  foeFlashSprite.position.copy(o);foeFlashSprite.material.opacity=.9;
-  foeFlashSprite.material.rotation=Math.random()*Math.PI;
-  muzzleLight.position.copy(o);muzzleLight.color.set(0x7fe3cf);muzzleLight.intensity=10;
-  burst(o,0x7fe3cf,5,1.1,.22,.13);
+  spawnBullet(o,dir,0x2fd6b5,false,d.id,
+    isSpear?{kind:"spear",speed:32,gravity:3.5}:{kind:"gun",speed:58});
   var dist=o.distanceTo(me.pos);
-  sShoot(clamp(1.1-dist/38,.12,1));
-  // victim-authoritative hit test, rewound by interp delay + one-way latency
-  // so shots land where the shooter actually saw the target
+  if(isSpear){
+    foeSpearHideUntil=now+430;
+    sThrow();
+  }else{
+    foeFlashSprite.position.copy(o);foeFlashSprite.material.opacity=.9;
+    foeFlashSprite.material.rotation=Math.random()*Math.PI;
+    muzzleLight.position.copy(o);muzzleLight.color.set(0x7fe3cf);muzzleLight.intensity=10;
+    burst(o,0x7fe3cf,5,1.1,.22,.13);
+    sShoot(clamp(1.1-dist/38,.12,1));
+  }
   if(state!=="playing")return;
+  if(isSpear)return; // spear damage is tested as it arrives (updateBullets)
+  // gun: victim-authoritative hit test, rewound by interp delay + one-way
+  // latency so shots land where the shooter actually saw the target
   var hitT=rayCapsule(o,dir,rewindPos());
   if(hitT>0){
     var wallT=rayWalls(o,dir,90);
     if(hitT<=wallT+.05){
-      me.life=Math.max(0,me.life-1);updateHearts();
-      myHitT=.4;shake=Math.min(shake+.8,1.4);
-      $("dmg").classList.add("flash");
-      setTimeout(function(){$("dmg").classList.remove("flash");},220);
-      popClass($("myLifeBox"),"hurt");
-      sHurt();
-      burst(me.pos.clone().setY(1.3),0xff5f9e,26,2.8,.6,.24);
-      var toFoe=foe.pos.clone().sub(me.pos).setY(0);
-      if(toFoe.lengthSq()>.01)toFoe.normalize();
-      spawnRing(me.pos.clone().addScaledVector(toFoe,1.3).setY(1.3),0xff5f9e,1.7,.45);
-      send({t:"hitme",id:d.id,life:me.life});
-      if(me.life<=0)endRound(false,"5回当たってしまった…");
+      send({t:"hitme",id:d.id,life:Math.max(0,me.life-1)});
+      damageMe(1,"ライフが0になってしまった…");
     }
   }
 }
 function updateBullets(dt){
   for(var i=bullets.length-1;i>=0;i--){
     var b=bullets[i];
-    var step=b.speed*dt;
-    var next=b.pos.clone().addScaledVector(b.dir,step);
+    b.vel.y-=b.gravity*dt;
+    var next=b.pos.clone().addScaledVector(b.vel,dt);
+    var segLen=b.pos.distanceTo(next);
+    var segDir=segLen>1e-6?next.clone().sub(b.pos).divideScalar(segLen):b.vel.clone().normalize();
     var hitWallT=segBox(b.pos,next);
     var endPos=next,dead=false;
-    if(hitWallT>=0){endPos=b.pos.clone().addScaledVector(b.dir,hitWallT);dead=true;
+    /* foe spear: victim-authoritative arrival hit test (2 damage).
+       Rewound position compensates the shooter's view, as with the gun. */
+    if(!b.mine&&b.kind==="spear"&&state==="playing"){
+      var capT=rayCapsule(b.pos,segDir,rewindPos());
+      if(capT>=0&&capT<=segLen&&(hitWallT<0||capT<=hitWallT+.05)){
+        endPos=b.pos.clone().addScaledVector(segDir,capT);dead=true;
+        burst(endPos.clone(),0xffd23f,22,2.4,.5,.22);
+        spawnRing(endPos.clone(),0xffd23f,1.8,.4);
+        send({t:"hitme",id:b.id,life:Math.max(0,me.life-2)});
+        b.pos.copy(endPos);b.mesh.position.copy(endPos);
+        removeBulletAt(i);
+        damageMe(2,"槍が当たってしまった…");
+        continue;
+      }
+    }
+    if(hitWallT>=0){endPos=b.pos.clone().addScaledVector(segDir,hitWallT);dead=true;
       burst(endPos,STAGES[currentStage].decor[0],14,2,.45,.17);
       burst(endPos,0xffffff,6,1.2,.3,.13);
       spawnRing(endPos.clone(),0xffffff,1.1,.35);}
@@ -1511,6 +1747,7 @@ function updateBullets(dt){
       burst(next.clone(),0xffd23f,12,1.8,.4,.2);
     }
     b.pos.copy(endPos);b.mesh.position.copy(endPos);
+    if(b.vel.lengthSq()>1e-6)b.mesh.lookAt(endPos.clone().add(b.vel));
     b.trailPts.push(endPos.clone());
     if(b.trailPts.length>10)b.trailPts.shift();
     b.trail.geometry.setFromPoints(b.trailPts);
@@ -1521,17 +1758,246 @@ function updateBullets(dt){
     }
     b.trail.geometry.setAttribute("color",new THREE.BufferAttribute(cols,3));
     b.life-=dt;
-    if(dead||b.life<=0||endPos.y<0){
+    if(dead||b.life<=0||endPos.y<0)removeBulletAt(i);
+  }
+}
+
+/* ============ bomb (1 per player per round) ============ */
+function updateBombBtn(){
+  var btn=$("bombBtn");if(!btn)return;
+  btn.innerHTML="💣 爆弾<br><span class=\"cnt\">×"+myBombLeft+"</span>";
+  btn.disabled=!(state==="playing"&&myBombLeft>0);
+}
+function makeBombMesh(){
+  var g=new THREE.Group();
+  var body=new THREE.Mesh(new THREE.SphereGeometry(.23,20,16),
+    new THREE.MeshStandardMaterial({color:0x4a3550,roughness:.45,emissive:0xff3355,emissiveIntensity:0}));
+  body.castShadow=true;g.add(body);g.userData.body=body;
+  var cap=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.12,12),mat(0xffd23f,.4));
+  cap.position.y=.24;g.add(cap);
+  var fuse=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.22,8),mat(0xc98a5a,.8));
+  fuse.position.set(.05,.38,0);fuse.rotation.z=-.5;g.add(fuse);
+  var spark=new THREE.Sprite(new THREE.SpriteMaterial({map:sparkTex,color:0xffc46b,
+    transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending}));
+  spark.position.set(.11,.48,0);spark.scale.setScalar(.34);g.add(spark);
+  g.userData.spark=spark;
+  var band=new THREE.Mesh(new THREE.TorusGeometry(.23,.035,10,24),mat(0xf24e8a,.5));
+  band.rotation.x=Math.PI/2.4;g.add(band);
+  return g;
+}
+function spawnBomb(origin,vel,mine,id){
+  var mesh=makeBombMesh();
+  mesh.position.copy(origin);scene.add(mesh);
+  var trailGeo=new THREE.BufferGeometry().setFromPoints([origin.clone(),origin.clone()]);
+  var trail=new THREE.Line(trailGeo,new THREE.LineBasicMaterial({color:0xff9e5f,
+    transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false}));
+  scene.add(trail);
+  bombs.push({pos:origin.clone(),vel:vel.clone(),mesh:mesh,trail:trail,
+    trailPts:[origin.clone()],fuse:BOMB_FUSE,mine:mine,id:id,
+    nextBeep:performance.now()+250,spin:Math.random()*6});
+}
+function throwBomb(){
+  if(state!=="playing"||confirmOpen||myBombLeft<=0||me.life<=0||foe.life<=0)return;
+  audio();
+  myBombLeft--;updateBombBtn();
+  var camDir=new THREE.Vector3();camera.getWorldDirection(camDir);
+  var right=new THREE.Vector3().crossVectors(camDir,new THREE.Vector3(0,1,0)).normalize();
+  var origin=camera.position.clone().addScaledVector(camDir,.85).addScaledVector(right,.25);
+  origin.y-=.1;
+  var vel=camDir.clone().multiplyScalar(16);
+  vel.y+=4.2; // lob it: the fuse gives both players a moment to get clear
+  bombSeq++;
+  var id=round+":"+bombSeq;
+  spawnBomb(origin,vel,true,id);
+  send({t:"bomb",id:id,round:round,
+    o:[Math.round(origin.x*1000)/1000,Math.round(origin.y*1000)/1000,Math.round(origin.z*1000)/1000],
+    v:[Math.round(vel.x*1000)/1000,Math.round(vel.y*1000)/1000,Math.round(vel.z*1000)/1000]});
+  recoil=Math.max(recoil,.65);sThrow();
+  setStatus("💣 爆弾を投げた！");
+  setTimeout(function(){
+    if(state==="playing"&&$("status").textContent==="💣 爆弾を投げた！")
+      setStatus(weaponLabel()+"でたたかえ！");
+  },1400);
+}
+function handleFoeBomb(d){
+  if(state!=="playing"||d.round!==round||!d.o||!d.v)return;
+  if(seenBombs[d.id])return;
+  if(foeBombLeft<=0)return; // one per round, enforced on both sides
+  var o=new THREE.Vector3(d.o[0],d.o[1],d.o[2]);
+  var v=new THREE.Vector3(d.v[0],d.v[1],d.v[2]);
+  if(v.length()>26)return;
+  var ref=foe.buf.length?foe.buf[foe.buf.length-1]:foe.pos;
+  if(o.distanceTo(_v1.set(ref.x,1.2,ref.z))>6)return;
+  seenBombs[d.id]=Date.now();
+  foeBombLeft--;
+  spawnBomb(o,v,false,d.id);
+  sThrow();
+  setStatus("💣 あいての爆弾！にげて！");
+  setTimeout(function(){
+    if(state==="playing"&&$("status").textContent==="💣 あいての爆弾！にげて！")
+      setStatus(weaponLabel()+"でたたかえ！");
+  },1600);
+}
+function explodeBomb(b){
+  lastBombBoomAt=performance.now();
+  var pos=b.pos.clone();pos.y=Math.max(pos.y,.25);
+  burst(pos,0xff9e5f,55,5.5,.8,.32);
+  burst(pos,0xffd23f,45,4,.7,.28);
+  burst(pos,0xff5f9e,30,3,.9,.26);
+  burst(pos.clone().add(new THREE.Vector3(0,.4,0)),0xffffff,20,2.2,.6,.24);
+  spawnRing(pos,0xff9e5f,5.2,.65);
+  spawnRing(pos,0xffd23f,3.6,.5);
+  muzzleLight.position.copy(pos);muzzleLight.color.set(0xff9e5f);muzzleLight.intensity=42;
+  var distMe=pos.distanceTo(me.pos.clone().setY(.9));
+  sBoom(clamp(1.15-distMe/30,.15,1));
+  if(distMe<12)shake=Math.min(shake+clamp(1-distMe/12,0,1)*1.2,1.6);
+  if(state!=="playing")return;
+  /* victim-authoritative: I judge only my own damage (thrower included),
+     then report my life; the foe does the same on their side. */
+  var dmg=0;
+  if(me.life>0&&distMe<=BOMB_RADIUS){
+    var center=me.pos.clone().setY(.9);
+    var wallT=segBox(pos,center);
+    if(!(wallT>=0&&wallT<distMe-.35))dmg=BOMB_DAMAGE; // cover/walls block the blast
+  }
+  if(dmg>0){
+    me.life=Math.max(0,me.life-dmg);updateHearts();
+    hurtMeEffects(true);
+  }
+  send({t:"bombhit",id:b.id,round:round,life:me.life,dmg:dmg});
+  sendState(false);
+  if(me.life<=0)scheduleBombEndCheck();
+}
+/* A bomb can down both players: wait briefly for the other side's result
+   before deciding win/lose/draw, instead of each side declaring itself
+   the winner. Also used when a gun/spear kill lands while a bomb is live. */
+function maybeBombDelayEnd(){
+  if(bombs.length>0||performance.now()-lastBombBoomAt<750){
+    scheduleBombEndCheck();return true;
+  }
+  return false;
+}
+function scheduleBombEndCheck(){
+  if(bombEndPending||state!=="playing")return;
+  bombEndPending=true;
+  bombEndTimer=setTimeout(function(){
+    bombEndTimer=null;bombEndPending=false;
+    if(state!=="playing")return;
+    if(bombs.length>0){scheduleBombEndCheck();return;}
+    if(me.life<=0&&foe.life<=0)endRound(false,"爆弾で両者ダウン！",true);
+    else if(foe.life<=0)endRound(true,"爆弾で相手を倒した！");
+    else if(me.life<=0)endRound(false,"爆弾でやられてしまった…");
+  },550);
+}
+function updateBombs(dt,now){
+  for(var i=bombs.length-1;i>=0;i--){
+    var b=bombs[i],prev=b.pos.clone();
+    b.vel.y-=9.8*dt;
+    b.pos.addScaledVector(b.vel,dt);
+    /* bounce off cover blocks / walls / ground */
+    for(var ci=0;ci<colliders.length;ci++){
+      var c=colliders[ci],r=.2;
+      if(b.pos.x>c.x1-r&&b.pos.x<c.x2+r&&b.pos.z>c.z1-r&&b.pos.z<c.z2+r&&b.pos.y<c.h+r&&b.pos.y>0){
+        if(prev.y>=c.h+r-.02&&b.vel.y<0){
+          b.pos.y=c.h+r;b.vel.y=-b.vel.y*.42;b.vel.x*=.75;b.vel.z*=.75;
+        }else if(prev.x<=c.x1-r){b.pos.x=c.x1-r;b.vel.x=-Math.abs(b.vel.x)*.45;}
+        else if(prev.x>=c.x2+r){b.pos.x=c.x2+r;b.vel.x=Math.abs(b.vel.x)*.45;}
+        else if(prev.z<=c.z1-r){b.pos.z=c.z1-r;b.vel.z=-Math.abs(b.vel.z)*.45;}
+        else if(prev.z>=c.z2+r){b.pos.z=c.z2+r;b.vel.z=Math.abs(b.vel.z)*.45;}
+        else{b.pos.y=c.h+r;if(b.vel.y<0)b.vel.y=-b.vel.y*.42;}
+      }
+    }
+    if(b.pos.y<.2){
+      b.pos.y=.2;
+      if(b.vel.y<-1.2){b.vel.y=-b.vel.y*.42;b.vel.x*=.72;b.vel.z*=.72;}
+      else{b.vel.y=0;var fr=Math.max(0,1-2.4*dt);b.vel.x*=fr;b.vel.z*=fr;}
+    }
+    b.pos.x=clamp(b.pos.x,-ARENA+.2,ARENA-.2);
+    b.pos.z=clamp(b.pos.z,-ARENA+.2,ARENA-.2);
+    b.mesh.position.copy(b.pos);
+    b.mesh.rotation.x+=dt*b.spin;b.mesh.rotation.z+=dt*b.spin*.7;
+    b.fuse-=dt;
+    var urgent=clamp(1-b.fuse/BOMB_FUSE,0,1);
+    var pulse=.5+.5*Math.sin(now*(.012+urgent*.03));
+    b.mesh.userData.body.material.emissiveIntensity=urgent*(.35+.65*pulse);
+    b.mesh.userData.spark.scale.setScalar(.3+.22*pulse+urgent*.15);
+    b.mesh.scale.setScalar(1+urgent*pulse*.12);
+    if(now>=b.nextBeep&&b.fuse>0){
+      var bd=b.pos.distanceTo(me.pos);
+      tone(990,990,.06,"sine",clamp(.16-bd*.008,.02,.16));
+      b.nextBeep=now+(b.fuse>.8?320:(b.fuse>.4?190:110));
+    }
+    b.trailPts.push(b.pos.clone());
+    if(b.trailPts.length>14)b.trailPts.shift();
+    b.trail.geometry.setFromPoints(b.trailPts);
+    if(b.fuse<=0){
       scene.remove(b.mesh);scene.remove(b.trail);
-      b.mesh.traverse(function(o){if(o.material)o.material.dispose();if(o.geometry)o.geometry.dispose();});
       b.trail.geometry.dispose();b.trail.material.dispose();
-      bullets.splice(i,1);
+      bombs.splice(i,1);
+      explodeBomb(b);
     }
   }
 }
 
+/* ============ end / quit ============ */
+function openConfirm(){
+  if(state==="ended"||confirmOpen)return;
+  audio();
+  confirmOpen=true;firing=false;keys={};
+  stickVec.x=0;stickVec.y=0;
+  if(document.pointerLockElement)document.exitPointerLock();
+  $("confirmText").textContent=foeId
+    ?"相手にも「相手が終了しました」と伝わります。通算 あなた "+myWins+"勝"+foeWins+"敗です。"
+    :"部屋を閉じて終了します。";
+  $("confirmWrap").classList.add("open");
+}
+function closeConfirm(){
+  confirmOpen=false;
+  var w=$("confirmWrap");if(w)w.classList.remove("open");
+}
+function showEnded(who){
+  closeConfirm();
+  state="ended";firing=false;keys={};
+  document.body.classList.remove("inmatch");document.body.classList.remove("playing");
+  $("cross").style.display="none";
+  $("lobby").style.display="none";$("result").style.display="none";
+  if(document.pointerLockElement)document.exitPointerLock();
+  bigMsg("","");
+  updateScore();
+  if(who==="me"){
+    $("endedTitle").textContent="👋 あなたが終了しました";
+    $("endedSub").textContent="相手にも終了を伝えました。また遊ぶときは新しい部屋を作って招待リンクを送ってね。";
+    setStatus("あなたが終了しました");
+  }else{
+    $("endedTitle").textContent="👋 相手が終了しました";
+    $("endedSub").textContent="相手がゲームを終了しました。また遊ぶときは新しい部屋を作って招待リンクを送ってね。";
+    setStatus("相手が終了しました");
+  }
+  $("ended").style.display="block";
+  foeChar.visible=false;
+}
+function quitGame(){
+  if(state==="ended")return;
+  audio();
+  var token=++quitToken;
+  /* notify the foe (repeated, QoS1) before disconnecting, so the other
+     side reliably shows 「相手が終了しました」 instead of a plain disconnect */
+  send({t:"quit"});
+  setTimeout(function(){if(token===quitToken)send({t:"quit"});},200);
+  setTimeout(function(){if(token===quitToken)send({t:"quit"});},450);
+  showEnded("me");
+  setTimeout(function(){
+    if(token!==quitToken)return;
+    destroyNet(false);
+  },850);
+}
+
 /* ============ input ============ */
-addEventListener("keydown",function(e){keys[e.code]=true;if(e.code==="Space")e.preventDefault();});
+addEventListener("keydown",function(e){
+  keys[e.code]=true;
+  if(e.code==="Space")e.preventDefault();
+  if(e.code==="KeyG"&&!e.repeat)throwBomb();
+});
 addEventListener("keyup",function(e){keys[e.code]=false;});
 renderer.domElement.addEventListener("click",function(){
   audio();
@@ -1633,6 +2099,15 @@ $("rematchBtn").addEventListener("click",function(){
 $("leaveBtn").addEventListener("click",function(){
   enterRoom("new");
 });
+$("bombBtn").addEventListener("pointerdown",function(e){
+  e.preventDefault();throwBomb();
+});
+document.querySelectorAll(".endOpenBtn").forEach(function(btn){
+  btn.addEventListener("click",function(){openConfirm();});
+});
+$("confirmCancelBtn").addEventListener("click",function(){audio();closeConfirm();});
+$("confirmEndBtn").addEventListener("click",function(){quitGame();});
+$("endedNewBtn").addEventListener("click",function(){audio();enterRoom("new");});
 
 /* ============ main loop ============ */
 var lastT=performance.now(),lastStateSentAt=0,menuOrbit=0;
@@ -1648,7 +2123,7 @@ function step(dt,now){
   var inGame=(state==="playing"||state==="waiting"||state==="countdown"||state==="over");
   /* movement */
   var moving=false;
-  if(state==="playing"||state==="waiting"){
+  if(!confirmOpen&&me.life>0&&(state==="playing"||state==="waiting")){
     var f=0,s=0;
     if(keys.KeyW||keys.ArrowUp)f+=1;
     if(keys.KeyS||keys.ArrowDown)f-=1;
@@ -1701,6 +2176,11 @@ function step(dt,now){
     foeChar.visible=false;
   }
   recoil=Math.max(0,recoil-dt*7);
+  spearGroup.visible=(weapon==="spear"&&now>=spearHideUntil);
+  if(foeSpearHolder)foeSpearHolder.visible=(weapon==="spear"&&now>=foeSpearHideUntil);
+  spearGroup.position.z=-.78+recoil*.16;
+  spearGroup.position.y=-.30+(moving?Math.sin(bobT*2)*.012:Math.sin(now*.0018)*.006)+recoil*.05;
+  spearGroup.rotation.x=.04+recoil*.45;
   gunGroup.position.z=-.62+recoil*.09;
   gunGroup.position.y=-.30+(moving?Math.sin(bobT*2)*.012:Math.sin(now*.0018)*.006)+recoil*.03;
   gunGroup.rotation.x=recoil*.22;
@@ -1754,7 +2234,14 @@ function step(dt,now){
   }
   lastMoving=moving;
   if(myHitT>0)myHitT-=dt;
+  var showEnd=(state==="countdown"||state==="playing");
+  var endBtnEl=$("endBtn");
+  if((endBtnEl.style.display==="block")!==showEnd)
+    endBtnEl.style.display=showEnd?"block":"none";
+  var canBomb=(state==="playing"&&myBombLeft>0);
+  if($("bombBtn").disabled===canBomb)updateBombBtn();
   updateBullets(dt);
+  updateBombs(dt,now);
   updateParticles(dt);
   updateRings(dt);
   updateAmbient(dt,now);
