@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
-<title>リンク対戦シューティングゲーム</title>
+<title>リンク対戦ゲームセット</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#bfe9ff;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:#4a3550;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -20,7 +20,7 @@ canvas{display:block}
 .hearts .off{opacity:.22;filter:grayscale(1)}
 #score{top:calc(env(safe-area-inset-top,0px) + 50px);left:50%;transform:translateX(-50%);background:rgba(255,255,255,.88);color:#4a3550;font-weight:900;font-size:14px;padding:5px 16px;border-radius:999px;border:2px solid #ffd3e4;box-shadow:0 4px 14px rgba(120,70,140,.25);white-space:nowrap}
 #score .me{color:#e7548c}#score .foe{color:#1d9e86}
-#resultScore{font-weight:900;font-size:17px;color:#b04a7d}
+#resultScore{font-weight:900;font-size:16px;color:#b04a7d;white-space:pre-line;line-height:1.6}
 #status{top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);background:rgba(74,53,80,.72);color:#fff;font-weight:800;font-size:13px;padding:7px 14px;border-radius:999px;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 #cross{left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%);display:none}
 #cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 0 2px rgba(231,84,140,.9),0 1px 4px rgba(0,0,0,.4);border-radius:2px}
@@ -126,27 +126,157 @@ body.inmatch #bombBtn{display:block}
   max-height:calc(100dvh - 24px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #confirmWrap{padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #ended h1{font-size:34px}
-#endedScore{font-weight:900;font-size:17px;color:#b04a7d}
+#endedScore{font-weight:900;font-size:16px;color:#b04a7d;white-space:pre-line;line-height:1.6}
 @media (max-width:560px){
   #endBtn{top:calc(env(safe-area-inset-top,0px) + 108px);right:8px;font-size:13px;padding:8px 13px}
   #bombBtn{right:122px;bottom:calc(102px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     width:66px;height:66px;font-size:12px}
   #bombBtn .cnt{font-size:15px}
 }
+
+/* ===== game-set menu / boxing ===== */
+.modeMenu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+.modeCard{border:3px solid #ffd3e4;border-radius:20px;background:linear-gradient(180deg,#fff,#fff6fa);
+  padding:12px 10px 10px;text-align:center;font:inherit;color:#4a3550;cursor:pointer;
+  box-shadow:0 4px 12px rgba(120,70,140,.16);transition:transform .08s,filter .15s}
+.modeCard:active{transform:translateY(2px)}
+.modeCard .mi{font-size:34px;line-height:1.1}
+.modeCard .mt{font-size:17px;font-weight:900;margin:2px 0}
+.modeCard .md{font-size:12px;line-height:1.5;color:#7a5f88}
+.modeCard.sel{border-color:#f24e8a;background:linear-gradient(180deg,#fff0f6,#ffe0ee);
+  box-shadow:0 0 0 3px rgba(242,78,138,.25),0 8px 18px rgba(242,78,138,.3)}
+.modeCard.sel .mt{color:#d63d7c}
+.modeCard:disabled{cursor:default;opacity:.72}
+.modeCard.sel:disabled{opacity:1}
+.modeCard.soon{grid-column:1/-1;border-style:dashed;opacity:.55;padding:8px}
+.modeCard.soon .mi{font-size:20px;display:inline}
+.modeCard.soon .mt{font-size:14px;display:inline;margin-left:6px}
+#modeNote{font-weight:800;color:#b04a7d;min-height:18px}
+.hearts.many{font-size:13px;letter-spacing:1px;line-height:1.35;max-width:158px}
+.stamMini{display:none;height:8px;border-radius:99px;background:rgba(74,53,80,.18);margin-top:4px;overflow:hidden}
+body.boxing .stamMini{display:block}
+.stamMini i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#2fd6b5,#ffd23f);transition:width .15s}
+.stamMini.low i{background:linear-gradient(90deg,#ff5f6b,#ffb35f)}
+#stamWrap{bottom:calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:50%;transform:translateX(-50%);
+  width:min(340px,46vw);display:none;text-align:center}
+body.boxing.inmatch #stamWrap{display:block}
+#stamWrap .lab{font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.6);letter-spacing:.1em}
+#stamBar{height:14px;border:3px solid rgba(255,255,255,.9);border-radius:99px;background:rgba(74,53,80,.45);overflow:hidden;box-shadow:0 4px 12px rgba(60,30,80,.35)}
+#stamFill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#2fd6b5,#7fe3cf 55%,#ffd23f);transition:width .12s}
+#stamBar.low #stamFill{background:linear-gradient(90deg,#ff5f6b,#ffb35f)}
+#guardVig{inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(47,214,181,.5) 100%);opacity:0;transition:opacity .15s}
+#punchRBtn{right:24px;bottom:calc(132px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:84px;height:84px;
+  background:radial-gradient(circle at 35% 30%,rgba(255,210,120,.95),rgba(245,140,40,.92));font-size:15px}
+#guardBtn{right:134px;bottom:calc(100px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:72px;height:72px;
+  background:radial-gradient(circle at 35% 30%,rgba(160,245,225,.95),rgba(20,160,140,.92));font-size:13px}
+body:not(.mode-box):not(.mode-sumo) #punchRBtn{display:none!important}
+body:not(.mode-box):not(.mode-sumo):not(.mode-snow):not(.mode-bike) #guardBtn{display:none!important}
+body.mode-tug #dashBtn{display:none!important}
+body.nohearts .hearts{display:none}
+body.stam .stamMini{display:block}
+body.stam.inmatch #stamWrap{display:block}
+#modeHud{z-index:9;top:calc(env(safe-area-inset-top,0px) + 92px);left:50%;transform:translateX(-50%);
+  background:rgba(255,255,255,.9);color:#b04a7d;font-weight:900;font-size:15px;
+  padding:6px 18px;border-radius:999px;border:2px solid #ffd3e4;box-shadow:0 4px 14px rgba(120,70,140,.25);
+  white-space:nowrap;display:none;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+body.inmatch #modeHud{display:block}
+body.mode-shoot #modeHud{display:none}
+#gaugeWrap{bottom:calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:50%;transform:translateX(-50%);
+  width:min(380px,58vw);display:none;text-align:center}
+body.inmatch.gauge #gaugeWrap{display:block}
+#gaugeWrap .lab{font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.6);letter-spacing:.08em}
+#gaugeBar{position:relative;height:18px;border:3px solid rgba(255,255,255,.92);border-radius:99px;
+  background:rgba(74,53,80,.5);overflow:hidden;box-shadow:0 4px 12px rgba(60,30,80,.35)}
+#gaugeFill{height:100%;width:0%;background:linear-gradient(90deg,#7fe3cf,#ffd23f);border-radius:99px}
+#gaugeSweet{position:absolute;top:0;bottom:0;left:62%;width:20%;background:rgba(255,210,63,.55);display:none}
+#gaugeNeedle{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:#fff;
+  box-shadow:0 0 0 2px #f24e8a;border-radius:3px;display:none}
+body.mode-tug #gaugeSweet,body.mode-tug #gaugeNeedle,body.mode-eat #gaugeSweet,body.mode-eat #gaugeNeedle,body.mode-toilet #gaugeSweet,body.mode-toilet #gaugeNeedle{display:block}
+@media (max-width:560px){#modeHud{top:calc(env(safe-area-inset-top,0px) + 132px);font-size:13px}
+  #gaugeWrap{width:min(320px,64vw);bottom:calc(52px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
+body.boxing #bombBtn{display:none!important}
+body.boxing #cross{width:26px;height:26px;opacity:.85}
+@media (max-width:560px){
+  .modeCard .mi{font-size:28px}.modeCard .mt{font-size:15px}.modeCard .md{font-size:11px}
+  .hearts.many{font-size:11px;max-width:112px}
+  #punchRBtn{right:118px;bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:72px;height:72px;font-size:13px}
+  #guardBtn{right:26px;bottom:calc(132px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:66px;height:66px;font-size:12px}
+  #stamWrap{width:min(300px,52vw);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+
+/* difficulty selector / watermelon */
+.diffMenu{display:none;margin:8px 0}
+.diffMenu.open{display:block}
+.diffGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.diffBtn{border:3px solid #ffd3e4;border-radius:14px;background:#fff;font:inherit;
+  font-weight:900;font-size:16px;padding:8px 0;cursor:pointer;color:#7a5f88}
+.diffBtn.sel{border-color:#f24e8a;background:#ffe0ee;color:#d63d7c;
+  box-shadow:0 0 0 3px rgba(242,78,138,.25)}
+.diffBtn:disabled{cursor:default;opacity:.75}
+.diffBtn.sel:disabled{opacity:1}
+#diffName{font-weight:900;color:#b04a7d;margin:6px 0 0;font-size:15px}
+.modeCard .mp{border-radius:14px;padding:10px 4px 6px;margin:-2px -2px 6px;font-size:26px;
+  letter-spacing:2px;text-shadow:0 2px 6px rgba(0,0,0,.25)}
+#blindfold{inset:0;z-index:8;display:none;pointer-events:none;
+  background:radial-gradient(ellipse 62% 16% at 50% 52%,transparent 55%,rgba(20,10,30,.94) 78%)}
+body.blindfolded.inmatch #blindfold{display:block}
+#guidePad{position:fixed;z-index:12;left:50%;transform:translateX(-50%);
+  bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  display:none;gap:8px;flex-wrap:wrap;justify-content:center;width:min(560px,96vw)}
+body.guiding.inmatch #guidePad{display:flex}
+#guidePad button{border:3px solid #fff;border-radius:16px;background:rgba(255,255,255,.94);
+  font:inherit;font-weight:900;font-size:16px;padding:12px 16px;cursor:pointer;color:#b04a7d;
+  box-shadow:0 6px 16px rgba(80,40,100,.35)}
+#guidePad button:active{transform:translateY(2px);background:#ffe0ee}
+#guideMsg{position:fixed;z-index:9;top:24%;left:50%;transform:translateX(-50%);font-size:min(11vw,54px);font-weight:900;
+  color:#fff;text-shadow:0 3px 0 #2a9d8f,0 8px 22px rgba(0,0,0,.5);display:none;white-space:nowrap}
+
+body.guiding #fireBtn{display:none!important}
+#modeMenuResult{grid-template-columns:repeat(3,1fr);gap:7px}
+#modeMenuResult .md{display:none}
+#modeMenuResult .mp{font-size:17px;padding:6px 2px 3px}
+#modeMenuResult .mt{font-size:12px}
+#modeMenuResult .modeCard{padding:8px 5px}
+
+#eatPad{position:fixed;z-index:12;left:50%;transform:translateX(-50%);
+  bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  display:none;gap:8px;flex-wrap:wrap;justify-content:center;width:min(620px,97vw)}
+body.mode-eat.inmatch #eatPad{display:flex}
+#eatPad button{border:3px solid #fff;border-radius:16px;background:rgba(255,255,255,.95);
+  font:inherit;font-weight:900;font-size:16px;padding:13px 15px;cursor:pointer;color:#b04a7d;
+  box-shadow:0 6px 16px rgba(80,40,100,.35)}
+#eatPad button:active{transform:translateY(2px);background:#ffe0ee}
+#eatPad button:disabled{opacity:.45}
+body.mode-eat #fireBtn,body.mode-eat #dashBtn,body.mode-eat #stick{display:none!important}
+
+#toolPad{position:fixed;z-index:12;left:50%;transform:translateX(-50%);
+  bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  display:none;gap:8px;flex-wrap:wrap;justify-content:center;width:min(620px,97vw)}
+body.mode-toilet.inmatch #toolPad,body.mode-treasure.inmatch #toolPad{display:flex}
+#toolPad button{border:3px solid #fff;border-radius:16px;background:rgba(255,255,255,.95);
+  font:inherit;font-weight:900;font-size:15px;padding:12px 14px;cursor:pointer;color:#0d7a66;
+  box-shadow:0 6px 16px rgba(80,40,100,.35)}
+#toolPad button.sel{background:#c9f2e4;border-color:#2fd6b5;color:#0d7a66}
+#toolPad button:active{transform:translateY(2px)}
 </style>
 </head>
 <body>
 <div id="game"></div>
-<div class="hud" id="dmg"></div><div class="hud" id="healflash"></div>
+<div class="hud" id="dmg"></div><div class="hud" id="healflash"></div><div class="hud" id="guardVig"></div>
 <div class="hud" id="topbar">
-  <div class="lifebox me" id="myLifeBox"><div class="who">あなた</div><div class="hearts" id="myHearts"></div></div>
-  <div class="lifebox foe" id="foeLifeBox"><div class="who">あいて</div><div class="hearts" id="foeHearts"></div></div>
+  <div class="lifebox me" id="myLifeBox"><div class="who">あなた</div><div class="hearts" id="myHearts"></div><div class="stamMini" id="myStamMini"><i></i></div></div>
+  <div class="lifebox foe" id="foeLifeBox"><div class="who">あいて</div><div class="hearts" id="foeHearts"></div><div class="stamMini" id="foeStamMini"><i></i></div></div>
 </div>
 <div class="hud" id="status">よみこみ中…</div>
 <div class="hud" id="score"></div>
 <div class="hud" id="cross"><div class="dot"></div></div>
 <div class="hud" id="hitmark">✕</div>
 <div class="hud" id="bigmsg"></div><div class="hud" id="submsg"></div>
+<div class="hud" id="blindfold"></div>
+<div class="hud" id="guideMsg"></div>
+<div class="hud" id="modeHud"></div>
+<div class="hud" id="gaugeWrap"><div class="lab" id="gaugeLab"></div><div id="gaugeBar"><div id="gaugeFill"></div><div id="gaugeSweet"></div><div id="gaugeNeedle"></div></div></div>
+<div class="hud" id="stamWrap"><div class="lab">スタミナ</div><div id="stamBar"><div id="stamFill"></div></div></div>
 <div class="hud" id="hint">クリックでマウス視点 ／ WASD移動 ／ Shiftダッシュ ／ クリック攻撃 ／ Gキー爆弾 ／ Esc→終了ボタン</div>
 <button id="endBtn" class="endOpenBtn" type="button">⏹ 終了する</button>
 
@@ -154,10 +284,30 @@ body.inmatch #bombBtn{display:block}
 <button class="touch tbtn" id="dashBtn" type="button">ダッシュ</button>
 <button class="touch tbtn" id="fireBtn" type="button">うつ！</button>
 <button id="bombBtn" type="button">💣 爆弾<br><span class="cnt">×1</span></button>
+<button class="touch tbtn" id="punchRBtn" type="button">🥊 右</button>
+<button class="touch tbtn" id="guardBtn" type="button">🛡️ ガード</button>
 
+<div id="guidePad">
+  <button type="button" data-guide="まっすぐ！">⬆️ まっすぐ</button>
+  <button type="button" data-guide="右！右！">➡️ 右</button>
+  <button type="button" data-guide="左！左！">⬅️ 左</button>
+  <button type="button" data-guide="止まれ！">✋ 止まれ</button>
+  <button type="button" data-guide="そこ！叩け！">🍉 叩け！</button>
+</div>
+<div id="eatPad">
+  <button type="button" id="eatBiteBtn">🍴 食べる</button>
+  <button type="button" id="eatChewBtn">😋 噛む</button>
+  <button type="button" id="eatSwallowBtn">⬇️ 飲み込む</button>
+  <button type="button" id="eatWaterBtn">💧 水</button>
+  <button type="button" id="eatSabotageBtn">🌶️ 妨害</button>
+</div>
+<div id="toolPad"></div>
 <div class="panel" id="lobby">
-  <h1>🐰 1たい1 FPS対戦 🐱</h1>
-  <p>招待リンクを送って<b>1たい1</b>で対戦だよ。<br>おたがいライフ<b>5</b>。ライフが0になったら負けだよ。</p>
+  <h1>🎮 リンク対戦ゲームセット 🐰🐱</h1>
+  <p>招待リンクを送って<b>1たい1</b>で対戦だよ。<br>遊ぶゲームを選んでね（ホストが選ぶよ）。</p>
+  <div class="modeMenu" id="modeMenuLobby"></div>
+  <div class="diffMenu" id="diffMenuLobby"></div>
+  <p class="note" id="modeNote"></p>
   <div id="lobbyMain">
     <p id="lobbyMsg"><b>部屋を作っています…</b><br>招待リンクをコピーして相手に送ってね。相手が開くと自動で入室するよ。</p>
     <button class="bigbtn" id="copyBtn" type="button">🔗 招待リンクをコピー</button>
@@ -169,13 +319,17 @@ body.inmatch #bombBtn{display:block}
     <button class="dangerbtn endOpenBtn" type="button">⏹ 終了する</button>
   </div>
   <p class="note" id="lobbyErr"></p>
-  <p class="note">PC：WASD＋マウス＋Gキー爆弾／スマホ：左スティック＋右ドラッグ＋攻撃・💣ボタン<br>武器は対戦ごとに銃か槍（2人とも同じ）。槍は飛ばないよ、近づいて突く近距離武器（当たるとハート2つ、空振りは隙が大きい）。爆弾は1人1回だけ、近くで爆発するとハート3つ！<br>素材：Kenney Blaster Kit（CC0）</p>
+  <p class="note" id="controlsNote"></p>
+  <p class="note">素材：Kenney Blaster Kit（CC0）</p>
 </div>
 
 <div class="panel" id="result">
   <h1 id="resultTitle">かち！</h1>
   <p id="resultScore"></p>
   <p id="resultSub"></p>
+  <div class="modeMenu" id="modeMenuResult"></div>
+  <div class="diffMenu" id="diffMenuResult"></div>
+  <p class="note" id="modeNoteResult"></p>
   <button class="bigbtn" id="rematchBtn" type="button">もう一回たたかう</button>
   <button class="subbtn" id="leaveBtn" type="button">待ち画面に戻る</button>
   <button class="dangerbtn endOpenBtn" type="button">⏹ 終了する</button>
@@ -219,6 +373,11 @@ function sHurt(){tone(300,120,.22,"sawtooth",.14);}
 function sBeep(go){tone(go?1046:660,go?1046:660,go?.35:.14,"sine",.16);}
 function sWin(){[523,659,784,1046].forEach(function(f,i){tone(f,f,.28,"triangle",.16,i*.13);});}
 function sLose(){[494,440,349,262].forEach(function(f,i){tone(f,f,.3,"triangle",.14,i*.16);});}
+function sPunch(vol,heavy){vol=vol==null?1:vol;tone(heavy?520:700,140,.13,"triangle",.07*vol);}
+function sPunchHit(heavy){tone(heavy?150:190,55,.2,"sine",.3);tone(900,300,.08,"square",.08);}
+function sBlock(){tone(420,420,.1,"square",.1);tone(840,840,.12,"sine",.1,.02);}
+function sDodge(){tone(380,900,.16,"sine",.07);}
+function sBreak(){[880,660,440].forEach(function(f,i){tone(f,f*.8,.16,"square",.12,i*.09);});}
 function sThrow(){tone(520,1180,.16,"sine",.09);}
 function sThrust(vol){vol=vol==null?1:vol;tone(880,220,.16,"triangle",.09*vol);tone(1400,500,.1,"sine",.04*vol);}
 function sBoom(vol){
@@ -590,6 +749,16 @@ var LAYOUTS=[
   [-14,0,1.4,5,1.9],[14,0,1.4,5,1.9],
   [-14.5,-14.5,2,2,1.3],[14.5,14.5,2,2,1.3]]
 ];
+var SNOW_LAYOUT=[
+ [0,0,4.6,1.5,1.55],
+ [-7,-7,4.6,1.5,1.55],[7,7,4.6,1.5,1.55],
+ [7,-7,1.5,4.6,1.55],[-7,7,1.5,4.6,1.55],
+ [-12.5,0,1.6,5.4,1.8],[12.5,0,1.6,5.4,1.8],
+ [0,-12.5,5.4,1.6,1.8],[0,12.5,5.4,1.6,1.8],
+ [-4.5,5,2.2,2.2,1.2],[4.5,-5,2.2,2.2,1.2],
+ [4.5,5,2.2,2.2,1.2],[-4.5,-5,2.2,2.2,1.2],
+ [-13,-13,2.4,2.4,1.35],[13,13,2.4,2.4,1.35],
+ [13,-13,2.4,2.4,1.35],[-13,13,2.4,2.4,1.35]];
 var crateTemplate=null;
 function rebuildLayout(idx,st){
   if(layoutGroup){
@@ -605,9 +774,12 @@ function rebuildLayout(idx,st){
   coverMeshes=[];trimMeshes=[];
   var cols=wallColliders.slice();
   var edgeMat=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.3});
-  LAYOUTS[idx].forEach(function(b,i){
+  var blocks=(typeof gameMode!=="undefined"&&gameMode==="snow")?SNOW_LAYOUT
+    :(typeof gameMode!=="undefined"&&gameMode!=="shoot"&&gameMode!=="treasure")?[]:LAYOUTS[idx];
+  var snowCols=[0xffffff,0xeaf6ff,0xd6ecff,0xffffff,0xc9e4ff];
+  blocks.forEach(function(b,i){
     var m=new THREE.Mesh(new THREE.BoxGeometry(b[2],b[4],b[3]),
-      mat(st.covers[i%st.covers.length]));
+      mat(blocks===SNOW_LAYOUT?snowCols[i%snowCols.length]:st.covers[i%st.covers.length]));
     m.position.set(b[0],b[4]/2,b[1]);m.castShadow=true;m.receiveShadow=true;
     layoutGroup.add(m);coverMeshes.push(m);
     var trim=new THREE.Mesh(new THREE.BoxGeometry(b[2]*.9,.1,b[3]*.9),mat(0xffffff,.7));
@@ -661,7 +833,7 @@ function applyStage(idx){
   });
   wt.repeat.set(6,1);
   wallMeshes.forEach(function(m){if(m.material.map&&m.material.map!==wt)m.material.map.dispose();m.material.map=wt;m.material.needsUpdate=true;});
-  coverMeshes.forEach(function(m,i){m.material.color.set(st.covers[i%st.covers.length]);});
+  if(gameMode!=="snow")coverMeshes.forEach(function(m,i){m.material.color.set(st.covers[i%st.covers.length]);});
   trimMeshes.forEach(function(m,i){
     m.material.color.set(st.covers[i%st.covers.length]).lerp(new THREE.Color(0xffffff),.55);
   });
@@ -677,9 +849,10 @@ function applyStage(idx){
   ambMat.color.set(st.ambient);ambMat.size=st.ambientSize;
   buildDecor(st,idx);
   var note=$("stageNote");
-  if(note)note.textContent="ステージ・武器（銃／槍）は対戦ごとにランダム！障害物の配置もステージごとに違うよ。爆弾は1人1回だけ。いまのステージ："+st.icon+" "+st.name;
+  if(note)note.textContent="ステージは対戦ごとにランダム！障害物の配置もステージごとに違うよ。いまのステージ："+st.icon+" "+st.name;
 }
 function pickStage(){
+  if(gameMode==="snow"){applyStage(1);return;}
   var n;
   do{n=Math.floor(Math.random()*STAGES.length);}while(STAGES.length>1&&n===currentStage);
   applyStage(n);
@@ -753,12 +926,112 @@ function makeSpearMesh(){
   pom.position.z=-.56;g.add(pom);
   return g;
 }
+/* ============ game modes (the game set) ============
+   Add a future game by adding one entry here plus its own round logic;
+   the lobby/result menus, host selection, guest sync and per-mode score
+   all read from this registry. The host picks the mode in the lobby
+   (and again on the result screen before a rematch); the choice is
+   synced to the guest via presence/welcome/mode/start messages. */
+var MODES={
+  shoot:{id:"shoot",icon:"🔫",name:"シューティング",life:5,
+    desc:"銃か槍がランダム＋爆弾1回。ライフ5のFPS対戦",
+    hint:"クリックでマウス視点 ／ WASD移動 ／ Shiftダッシュ ／ クリック攻撃 ／ Gキー爆弾 ／ Esc→終了ボタン",
+    controls:"PC：WASD＋マウス＋Gキー爆弾／スマホ：左スティック＋右ドラッグ＋攻撃・💣ボタン<br>武器は対戦ごとに銃か槍（2人とも同じ）。槍は飛ばないよ、近づいて突く近距離武器（当たるとハート2つ、空振りは隙が大きい）。爆弾は1人1回だけ、近くで爆発するとハート3つ！"},
+  box:{id:"box",icon:"🥊",name:"ボクシング",life:10,
+    desc:"両手グローブで近距離パンチ。ガード・回避・スタミナ勝負。ライフ10",
+    hint:"左クリック左パンチ ／ 右クリック右パンチ ／ Space長押しガード ／ Shift回避 ／ WASD移動",
+    controls:"PC：左クリック＝左パンチ／右クリック＝右パンチ（強い）／Space長押し＝ガード／Shift＝回避ステップ<br>スマホ：左・右パンチボタン／🛡️ガード長押し／回避ボタン<br>ガード中はダメージ無効！でもスタミナを消費して移動も遅い。スタミナが尽きるとガードブレイクで無防備になるよ。回避中はパンチが当たらない。"},
+  sumo:{id:"sumo",icon:"🤼",name:"相撲",life:5,
+    desc:"土俵で押し出し・投げ・倒し。踏ん張りと土俵際の勝負",
+    hint:"左クリック突っ張り ／ 右クリック投げ ／ Space長押し踏ん張り ／ Shift突進 ／ WASD移動",
+    controls:"PC：左クリック＝突っ張り／右クリック＝投げ（近距離・強い）／Space長押し＝踏ん張り／Shift＝突進<br>スマホ：突っ張り・投げボタン／踏ん張り長押し／突進ボタン<br>土俵の外に出るか、バランス（ハート）が0で負け。踏ん張り中は押しに強いけどスタミナ消費＆移動が遅い。"},
+  snow:{id:"snow",icon:"❄️",name:"雪合戦",life:5,
+    desc:"雪玉を作って山なり投擲。雪壁に隠れてライフ5",
+    hint:"クリック雪玉を投げる ／ R・Space長押しで雪玉を作る ／ Shiftダッシュ ／ WASD移動",
+    controls:"PC：クリック＝雪玉を投げる／RかSpace長押し＝雪玉を作る（その間は遅くて無防備）<br>スマホ：投げるボタン／❄️作るボタン長押し<br>雪玉は最初3個・最大6個。投げると減るから、雪壁の影で作って補充してね。当たるとハート1つ。"},
+  tug:{id:"tug",icon:"🪢",name:"綱引き",life:5,
+    desc:"連打＋タイミングで綱を引く。真ん中の旗を引き寄せろ",
+    hint:"クリック／Space連打で引く！針が黄色ゾーンのときが強い",
+    controls:"クリックかSpace（スマホは引く！ボタン）を連打して綱を引いてね。<br>タイミングゲージの針が黄色ゾーンにあるときに引くとぐっと強い。スタミナが尽きると弱くなるよ。旗を自分の側まで引き寄せたら勝ち！"},
+  daruma:{id:"daruma",icon:"👹",name:"だるまさんがころんだ",life:3,
+    desc:"鬼が振り向いたら止まれ。タッチで勝ち、3回動くと脱落",
+    hint:"鬼が後ろ向きの間に進め！振り向いたら絶対止まれ",
+    controls:"進む側：鬼が「だるまさんがころんだ」と言って後ろを向いている間に近づいてタッチしたら勝ち。鬼が振り向いたときに動くとスタートに戻され、3回で脱落。<br>鬼側：クリックかSpaceで好きなタイミングに振り向けるよ。鬼は対戦ごとに交代。"},
+  bike:{id:"bike",icon:"🚴",name:"自転車レース",life:5,
+    desc:"バンクを2周。ペダルのリズムと車線取り、曲がりすぎると転倒",
+    hint:"クリック／Space連打でペダル ／ A・Dで車線変更 ／ 2周でゴール",
+    controls:"競輪風バンク2周。ペダルは約0.3秒リズムが最速（連打は弱い）。A・Dで車線変更、相手の後ろは風除けで楽になる。<br>Sキー長押し（スマホは脚ためボタン）で脚をためて、Shift（スパートボタン）で捲り／最終直線の差し！速いときに急に曲がったりぶつかると転倒。"},
+  boss:{id:"boss",icon:"🐲",name:"ボス協力",life:5,
+    desc:"2人で協力してボス討伐。難易度1〜10、復活なし・銃のみ",
+    hint:"クリックで撃つ ／ WASD移動 ／ Shiftダッシュ ／ 光る弱点を狙うと2倍",
+    controls:"2人協力でボスを倒そう！銃のみ・復活なし（倒れたら応援）。<br>光る弱点を狙うとダメージ2倍。ボスは飛んだり跳んだり、狙う相手をランダムに変えてくるよ。難易度1〜10でボスが変わる！"},
+  melon:{id:"melon",icon:"🍉",name:"スイカ割り",life:5,
+    desc:"目隠しでスイカ割り。相手の指示を聞いて、交代でタイム勝負",
+    hint:"目隠し側：指示を聞いて進んでクリックで叩く ／ 指示側：ボタンで誘導",
+    controls:"目隠し側はほとんど見えない！相手の「まっすぐ・右・左・止まれ・叩け！」の指示を聞いて進み、クリックで棒を振ってね。<br>割れたら交代して、早かった方の勝ち。制限時間は1人60秒。"},
+  eat:{id:"eat",icon:"🍜",name:"早食い競争",life:5,
+    desc:"噛む・飲み込む・水のリズム勝負。熱い辛い満腹と妨害あり",
+    hint:"食べる→噛む（針が黄色で強い）→飲み込む ／ 熱い辛いときは水",
+    controls:"「食べる」で口に入れて、「噛む」はタイミングゲージの針が黄色ゾーンのときに押すとよく噛める。よく噛んでから「飲み込む」！早く飲み込むとむせて止まるよ。<br>熱い・辛い料理は水で冷ましてね。満腹になると遅くなる。負けてるときは「妨害」で相手に激辛追加！5皿完食で勝ち。"},
+  toilet:{id:"toilet",icon:"🚽",name:"トイレ掃除",life:5,
+    desc:"FPSで掃除対決。洗剤→待つ→ブラシ→水流しの手順勝負",
+    hint:"道具を選んでクリック ／ 1洗剤 2ブラシ 3シャワー ／ G妨害",
+    controls:"汚れたトイレに近づいて、①洗剤スプレー ②少し待つ（浸け置き） ③ブラシ（針が黄色で強い） ④シャワーで流す、の順番でピカピカに！<br>待ってる間に別のトイレへ行くのがコツ。先に3つ綺麗にした方の勝ち。Gキー／妨害ボタンで相手に水しぶき！"},
+  treasure:{id:"treasure",icon:"🗺️",name:"宝探し",life:5,
+    desc:"探知機の反応を頼りに掘れ。本物は1つ、偽物と罠に注意",
+    hint:"探知機が強い場所で掘る ／ WASD移動 Shiftダッシュ",
+    controls:"土の山が8つ。探知機の反応（ゲージと音）が強いほど本物に近いよ。山に近づいて「掘る」ボタンを押すと掘り始める（その間は無防備）。<br>偽物はガラクタ、罠はびっくりして止まる。本物を先に掘り当てた方の勝ち！"}
+};
+var MODE_ORDER=["shoot","box","sumo","snow","tug","daruma","bike","boss","melon","eat","toilet","treasure"];
+var gameMode="shoot";
+var selectedMode="shoot";
+function isBoxing(){return gameMode==="box";}
+function modeIs(m){return gameMode===m;}
+function modeLabel(m){var d=MODES[m||gameMode];return d.icon+" "+d.name;}
+var MODE_PREVIEW={
+  shoot:{bg:"linear-gradient(135deg,#9fdcff,#ffd3e4)",scene:"🐰🔫　🐱"},
+  box:{bg:"linear-gradient(135deg,#3f6fd8,#f24e8a)",scene:"🐰🥊🥊🐱"},
+  sumo:{bg:"linear-gradient(135deg,#ecc98f,#d9a86c)",scene:"🐰🤼🐱"},
+  snow:{bg:"linear-gradient(135deg,#bfe9ff,#ffffff)",scene:"🐰❄️　☃️🐱"},
+  tug:{bg:"linear-gradient(135deg,#ffe3ef,#7fe3cf)",scene:"🐰🪢🚩🐱"},
+  daruma:{bg:"linear-gradient(135deg,#ffd29a,#ff9ec2)",scene:"👹　🏃🐰"},
+  bike:{bg:"linear-gradient(135deg,#7a9ae8,#bcd7ff)",scene:"🐰🚴💨🐱🚴"},
+  boss:{bg:"linear-gradient(135deg,#4a4a8a,#c98bd8)",scene:"🐰🔫🐲🔫🐱"},
+  melon:{bg:"linear-gradient(135deg,#ffe8b8,#a8e6b8)",scene:"🙈🍉🐱📣"},
+  eat:{bg:"linear-gradient(135deg,#ffd29a,#ff9e7a)",scene:"🐰🍜🌶️🍔🐱"},
+  toilet:{bg:"linear-gradient(135deg,#c9f2e4,#9fd0ff)",scene:"🐰🚽✨🧽🐱"},
+  treasure:{bg:"linear-gradient(135deg,#ffe8b8,#d9a86c)",scene:"🐰🗺️💎⛏️🐱"}
+};
+var PUNCH={L:{dmg:1,cd:380,cost:11,reach:2.75,slow:300,knock:3.2},
+           R:{dmg:2,cd:660,cost:21,reach:2.85,slow:520,knock:5.2}};
+var stamina=100,foeStamina=100,guarding=false,foeGuarding=false,guardPose=0,foeGuardPose=0;
+var punchAnimAt=-1e9,punchSide="L",foePunchAt=-1e9,foePunchSide="L",punchReadyAt=0,punchSlowUntil=0;
+var dodgeUntil=0,dodgeReadyAt=0,stunUntil=0,lastStamUseAt=0,lastTiredAt=0,dashHeldPrev=false;
+var knockVel=null;
+var firingR=false,guardTouch=false;
+var snowCount=3,makeProg=0,making=false,foeMaking=false,snowballs=[],snowSeq=0,seenSnow={},lastThrowAt=0;
+var ropePos=0,pullAnimAt=-1e9,foePullAt=-1e9,lastPullAt=0;
+var oniRole="host",darumaTurn=0,darumaPhase="wait",darumaPhaseAt=0,strikes=0,turnGraceUntil=0;
+var bikeTheta=0,bikeLane=0,bikeSpeed=0,bikeProg=0,foeProg=0,raceStartAt=0,fallUntil=0,lastPedalAt=0,pedalAnimAt=-1e9,contactReadyAt=0;
+var verdictSent=false;
+var steerInput=0;
+var bikeStamina=60,bikeSpurtUntil=0,bikeDraft=false;
+var toilets=[],toiletTool="spray",toiletScore={host:0,guest:0},toiletSabotageReadyAt=0,slowUntil=0;
+var digSpots=[],diggingId=-1,digProg=0,signalLevel=0,lastBeepAt=0;
+var eatMenu=[0,1,2,3,4],eatPlate=0,eatMouth=0,eatChewed=0,eatProg=0;
+var eatFull=0,eatHeat=0,eatSpice=0,eatChokeUntil=0,eatWaterReadyAt=0,eatSabotageReadyAt=0,eatAnimAt=-1e9;
+var selectedDiff=3,bossDiff=3;
+var boss=null,bossHp=0,bossMaxHp=0,bossPos=null,bossTargetPos=null,bossYaw=0;
+var bossTargetRole="host",bossNextAtkAt=0,bossNextTargetAt=0,bossPhaseT=0,bossChargeVel=null;
+var bossShots=[],bossAoes=[],bossHitFlashT=0,bossDead=false,bossLastSyncAt=0,bossAtkSeq=0,seenBossAtk={};
+var melonTurn=0,melonAttacker="host",melonPos=null,melonStartAt=0,melonTimes={},melonSplitAt=0,swingAt=-1e9,foeSwingAt=-1e9;
 var weapon="gun"; // gun|spear, same for both players, host picks per round
 /* Spear is a melee thrust, never thrown: it only reaches SPEAR_REACH
    metres, deals 2 damage, and a whiff leaves a long recovery (slower
    movement + no next thrust) so closing in is a real risk. */
 var SPEAR_REACH=2.5,SPEAR_DAMAGE=2,SPEAR_HIT_CD=620,SPEAR_WHIFF_CD=900;
-var foeGunHolder=null,foeSpearHolder=null;
+var foeGunHolder=null,foeSpearHolder=null,foeGloveL=null,foeGloveR=null;
+var foePalmL=null,foePalmR=null,foeSumoGear=null,foeSnowGear=null,foeSnowball=null,foeBike=null,foeStick=null;
 var spearAnimAt=-1e9,foeThrustAt=-1e9,spearReadyAt=0,spearSlowUntil=0,crossInRange=false;
 var foeChar=makeChar(0x8fe8d2,0x20bfa5,0x5fd6ba); // mint (recolored by role)
 foeChar.visible=false;scene.add(foeChar);
@@ -775,6 +1048,35 @@ function recolorFoe(isHostFoe){
   foeSpearHolder=new THREE.Group();foeSpearHolder.position.set(0,.06,.25);foeSpearHolder.rotation.x=-.06;
   var fs=makeSpearMesh();fs.scale.setScalar(.92);foeSpearHolder.add(fs);
   foeGunAnchor.add(foeSpearHolder);
+  var gloveCol=isHostFoe?0xf24e8a:0x20bfa5;
+  foeGloveL=makeGlove(gloveCol,-1);foeGloveL.position.set(-.36,.92,.34);foeChar.add(foeGloveL);
+  foeGloveR=makeGlove(gloveCol,1);foeGloveR.position.set(.36,.92,.34);foeChar.add(foeGloveR);
+  foePalmL=makePalm(-1);foePalmL.position.set(-.34,.88,.36);foeChar.add(foePalmL);
+  foePalmR=makePalm(1);foePalmR.position.set(.34,.88,.36);foeChar.add(foePalmR);
+  /* sumo mawashi + topknot */
+  foeSumoGear=new THREE.Group();
+  var mawashi=new THREE.Mesh(new THREE.TorusGeometry(.40,.15,12,26),mat(gloveCol,.6));
+  mawashi.rotation.x=Math.PI/2;mawashi.scale.set(1,1,.72);mawashi.position.y=.60;
+  mawashi.castShadow=true;foeSumoGear.add(mawashi);
+  var knot=new THREE.Mesh(new THREE.SphereGeometry(.13,14,10),mat(0x3a2b40,.5));
+  knot.scale.set(1.25,.55,1);knot.position.y=1.72;foeSumoGear.add(knot);
+  var stick=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.3,8),mat(0xffd23f,.4));
+  stick.rotation.z=Math.PI/2;stick.position.y=1.74;foeSumoGear.add(stick);
+  foeChar.add(foeSumoGear);
+  /* snow scarf + snowball */
+  foeSnowGear=new THREE.Group();
+  var scarf=new THREE.Mesh(new THREE.TorusGeometry(.30,.11,12,24),mat(gloveCol,.8));
+  scarf.rotation.x=Math.PI/2;scarf.position.y=1.02;scarf.castShadow=true;foeSnowGear.add(scarf);
+  var tail=new THREE.Mesh(new THREE.BoxGeometry(.16,.42,.06),mat(gloveCol,.8));
+  tail.position.set(.22,.78,.34);tail.rotation.x=.15;foeSnowGear.add(tail);
+  foeSnowball=new THREE.Mesh(new THREE.SphereGeometry(.15,16,12),mat(0xffffff,.9));
+  foeSnowball.position.set(.34,.98,.52);foeSnowball.castShadow=true;foeSnowGear.add(foeSnowball);
+  foeChar.add(foeSnowGear);
+  foeBike=makeBike(gloveCol);foeChar.add(foeBike);
+  foeStick=new THREE.Group();foeStick.position.set(.34,.92,.36);
+  var fs2=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,1.25,10),mat(0xc98a5a,.7));
+  fs2.rotation.x=Math.PI/2.6;fs2.position.set(0,.18,.3);foeStick.add(fs2);
+  foeChar.add(foeStick);
   applyWeapon(weapon);
   foeChar.visible=!!foeId;
   scene.add(foeChar);
@@ -788,14 +1090,413 @@ var spearGroup=new THREE.Group();
 spearGroup.position.set(.34,-.30,-.78);spearGroup.rotation.set(.04,Math.PI-.10,.10);
 var mySpear=makeSpearMesh();mySpear.scale.setScalar(.88);spearGroup.add(mySpear);
 camera.add(spearGroup);
-function weaponLabel(){return weapon==="spear"?"🔱 やり":"🔫 じゅう";}
+/* cute boxing glove, fist toward +Z (foe) / flipped for the viewmodel */
+function makeGlove(color,side){
+  var g=new THREE.Group();
+  var gm=new THREE.MeshStandardMaterial({color:color,roughness:.42,metalness:0});
+  var fist=new THREE.Mesh(new THREE.SphereGeometry(.17,22,18),gm);
+  fist.scale.set(1,1.08,1.28);fist.castShadow=true;g.add(fist);
+  var knuckle=new THREE.Mesh(new THREE.SphereGeometry(.145,20,14),gm);
+  knuckle.position.set(0,.05,.13);knuckle.scale.set(1.05,.82,1);knuckle.castShadow=true;g.add(knuckle);
+  var thumb=new THREE.Mesh(new THREE.SphereGeometry(.085,16,12),gm);
+  thumb.position.set(-.14*side,-.04,.10);thumb.scale.set(.8,1.15,1.2);thumb.castShadow=true;g.add(thumb);
+  var cuff=new THREE.Mesh(new THREE.CylinderGeometry(.125,.145,.17,16),mat(0xffffff,.55));
+  cuff.rotation.x=Math.PI/2;cuff.position.z=-.20;cuff.castShadow=true;g.add(cuff);
+  var band=new THREE.Mesh(new THREE.TorusGeometry(.135,.028,10,22),mat(0xffd23f,.4));
+  band.position.z=-.13;g.add(band);
+  var lace=new THREE.Mesh(new THREE.TorusGeometry(.10,.016,8,20),mat(0xffffff,.6));
+  lace.position.set(0,-.10,.05);lace.rotation.x=.5;g.add(lace);
+  return g;
+}
+knockVel=new THREE.Vector3();
+var gloveL=new THREE.Group(),gloveR=new THREE.Group();
+gloveL.position.set(-.35,-.33,-.60);gloveR.position.set(.35,-.33,-.60);
+var myGloveL=makeGlove(0xf24e8a,-1);myGloveL.rotation.y=Math.PI;myGloveL.scale.setScalar(1.05);gloveL.add(myGloveL);
+var myGloveR=makeGlove(0xf24e8a,1);myGloveR.rotation.y=Math.PI;myGloveR.scale.setScalar(1.05);gloveR.add(myGloveR);
+camera.add(gloveL);camera.add(gloveR);
+var foeGuardRing=new THREE.Mesh(new THREE.TorusGeometry(.62,.045,12,36),
+  new THREE.MeshBasicMaterial({color:0x2fd6b5,transparent:true,opacity:0,depthWrite:false,
+    blending:THREE.AdditiveBlending}));
+foeGuardRing.visible=false;scene.add(foeGuardRing);
+function makePalm(side){
+  var g=new THREE.Group(),skin=mat(0xffd9b8,.65);
+  var palm=new THREE.Mesh(new THREE.SphereGeometry(.145,18,14),skin);
+  palm.scale.set(1,1.12,.55);palm.castShadow=true;g.add(palm);
+  for(var i=0;i<4;i++){
+    var f=new THREE.Mesh(new THREE.CapsuleGeometry(.032,.09,4,8),skin);
+    f.position.set(-.085+i*.057,.17,.01);f.castShadow=true;g.add(f);
+  }
+  var th=new THREE.Mesh(new THREE.CapsuleGeometry(.036,.08,4,8),skin);
+  th.position.set(-.15*side,-.02,.03);th.rotation.z=.7*side;g.add(th);
+  return g;
+}
+function makeBike(color){
+  var g=new THREE.Group(),cm=mat(color,.4),dark=mat(0x3a2b40,.5);
+  [-.48,.48].forEach(function(z){
+    var w=new THREE.Mesh(new THREE.TorusGeometry(.34,.045,10,26),dark);
+    w.rotation.y=Math.PI/2;w.position.set(0,.34,z);w.castShadow=true;g.add(w);
+    var hub=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),mat(0xffd23f,.4));
+    hub.position.set(0,.34,z);g.add(hub);
+  });
+  function tube(x1,y1,z1,x2,y2,z2){
+    var a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2);
+    var len=a.distanceTo(b);
+    var t=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,len,8),cm);
+    t.position.copy(a).add(b).multiplyScalar(.5);
+    t.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.sub(a).normalize());
+    t.castShadow=true;g.add(t);
+  }
+  tube(0,.34,-.48,0,.78,-.05);tube(0,.78,-.05,0,.34,.48);
+  tube(0,.34,-.48,0,.42,.05);tube(0,.42,.05,0,.34,.48);
+  tube(0,.42,.05,0,.82,.38);
+  var seat=new THREE.Mesh(new THREE.BoxGeometry(.2,.07,.3),dark);
+  seat.position.set(0,.84,-.08);g.add(seat);
+  var bar=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.52,8),dark);
+  bar.rotation.z=Math.PI/2;bar.position.set(0,.92,.42);g.add(bar);
+  return g;
+}
+var palmL=new THREE.Group(),palmR=new THREE.Group();
+palmL.position.set(-.34,-.32,-.58);palmR.position.set(.34,-.32,-.58);
+var myPalmL=makePalm(-1);myPalmL.rotation.y=Math.PI;palmL.add(myPalmL);
+var myPalmR=makePalm(1);myPalmR.rotation.y=Math.PI;palmR.add(myPalmR);
+camera.add(palmL);camera.add(palmR);
+var snowHand=new THREE.Group();snowHand.position.set(.32,-.30,-.58);
+var snowPalm=makePalm(1);snowPalm.rotation.y=Math.PI;snowPalm.rotation.x=-.5;snowHand.add(snowPalm);
+var mySnowball=new THREE.Mesh(new THREE.SphereGeometry(.14,18,14),mat(0xffffff,.9));
+mySnowball.position.set(0,.10,-.05);snowHand.add(mySnowball);
+camera.add(snowHand);
+var handlebar=new THREE.Group();handlebar.position.set(0,-.42,-.55);
+var hbBar=new THREE.Mesh(new THREE.TorusGeometry(.36,.032,10,28,Math.PI),mat(0x3a2b40,.45));
+hbBar.rotation.z=0;hbBar.rotation.x=.35;handlebar.add(hbBar);
+[-1,1].forEach(function(sd){
+  var grip=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.12,4,10),mat(0xf24e8a,.55));
+  grip.rotation.z=Math.PI/2;grip.position.set(.36*sd,0,.02);handlebar.add(grip);
+  var hand=makePalm(sd);hand.scale.setScalar(.85);hand.position.set(.36*sd,.03,.05);
+  hand.rotation.y=Math.PI;handlebar.add(hand);
+});
+var hbStem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.5,8),mat(0x8a7396,.4));
+hbStem.position.set(0,-.22,.08);hbStem.rotation.x=.4;handlebar.add(hbStem);
+var hbBell=new THREE.Mesh(new THREE.SphereGeometry(.05,12,10),
+  new THREE.MeshStandardMaterial({color:0xffd23f,emissive:0xcc8800,emissiveIntensity:.4,roughness:.3}));
+hbBell.position.set(.14,.06,-.03);handlebar.add(hbBell);
+camera.add(handlebar);
+var stickGroup=new THREE.Group();stickGroup.position.set(.34,-.34,-.55);
+var stickMesh=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,1.25,10),mat(0xc98a5a,.7));
+stickMesh.rotation.x=Math.PI/2.6;stickMesh.position.set(0,.18,-.3);stickGroup.add(stickMesh);
+var stickPalm=makePalm(1);stickPalm.rotation.y=Math.PI;stickGroup.add(stickPalm);
+camera.add(stickGroup);
+/* ===== mode props (ring / dohyo / rope / lines / bank) ===== */
+function flatCircle(r,color,y,opacity){
+  var m=new THREE.Mesh(new THREE.CircleGeometry(r,44),
+    new THREE.MeshStandardMaterial({color:color,roughness:.9,transparent:opacity<1,opacity:opacity}));
+  m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;return m;
+}
+var modeProps={};
+var tugFlag=null;
+var melonWhole=null,melonHalfL=null,melonHalfR=null;
+var eatFoodMeshes=[];
+(function buildProps(){
+  /* boxing ring */
+  var ring=new THREE.Group();
+  var apron=new THREE.Mesh(new THREE.BoxGeometry(13.6,.22,13.6),mat(0x3f6fd8,.8));
+  apron.position.y=.11;apron.receiveShadow=true;ring.add(apron);
+  var canvas=new THREE.Mesh(new THREE.BoxGeometry(12.4,.24,12.4),mat(0xf4f7ff,.95));
+  canvas.position.y=.12;canvas.receiveShadow=true;ring.add(canvas);
+  var emblem=flatCircle(2.2,0xffd3e4,.25,1);ring.add(emblem);
+  [[-6.4,-6.4],[6.4,-6.4],[-6.4,6.4],[6.4,6.4]].forEach(function(cn,i){
+    var post=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,1.7,10),
+      mat(i%2?0x2fd6b5:0xf24e8a,.5));
+    post.position.set(cn[0],.95,cn[1]);post.castShadow=true;ring.add(post);
+    var cap=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),mat(0xffd23f,.4));
+    cap.position.set(cn[0],1.85,cn[1]);ring.add(cap);
+  });
+  [0.75,1.15,1.55].forEach(function(h,ri){
+    var rc=[0xf24e8a,0xffffff,0x2fd6b5][ri];
+    [[0,-6.4,12.8,0],[0,6.4,12.8,0]].forEach(function(rp){
+      var rope=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,rp[2],8),mat(rc,.6));
+      rope.rotation.z=Math.PI/2;rope.position.set(rp[0],h,rp[1]);ring.add(rope);
+    });
+    [[-6.4,0],[6.4,0]].forEach(function(rp){
+      var rope=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,12.8,8),mat(rc,.6));
+      rope.rotation.x=Math.PI/2;rope.position.set(rp[0],h,rp[1]);ring.add(rope);
+    });
+  });
+  scene.add(ring);modeProps.box=ring;
+  /* sumo dohyo */
+  var dohyo=new THREE.Group();
+  var base=new THREE.Mesh(new THREE.CylinderGeometry(7.4,7.8,.34,44),mat(0xd9a86c,.95));
+  base.position.y=.17;base.receiveShadow=true;base.castShadow=true;dohyo.add(base);
+  var top=flatCircle(6.9,0xecc98f,.35,1);dohyo.add(top);
+  var straw=new THREE.Mesh(new THREE.TorusGeometry(6,.17,10,56),mat(0xb08954,.95));
+  straw.rotation.x=Math.PI/2;straw.position.y=.36;straw.castShadow=true;dohyo.add(straw);
+  for(var ti=0;ti<16;ti++){
+    var ta=ti/16*Math.PI*2;
+    var tawara=new THREE.Mesh(new THREE.CylinderGeometry(.30,.30,.22,10),mat(0xc9a05e,.95));
+    tawara.position.set(Math.cos(ta)*6,.42,Math.sin(ta)*6);tawara.castShadow=true;dohyo.add(tawara);
+  }
+  [-1.1,1.1].forEach(function(lx){
+    var line=new THREE.Mesh(new THREE.BoxGeometry(.16,.03,1.5),mat(0xffffff,.9));
+    line.position.set(lx,.36,0);dohyo.add(line);
+  });
+  [[-8.6,-8.6],[8.6,-8.6],[-8.6,8.6],[8.6,8.6]].forEach(function(cn){
+    var pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,3.6,8),mat(0x8a5a4f,.7));
+    pole.position.set(cn[0],1.8,cn[1]);pole.castShadow=true;dohyo.add(pole);
+    var tassel=new THREE.Mesh(new THREE.ConeGeometry(.34,.9,12),mat(0xf24e8a,.7));
+    tassel.position.set(cn[0],3.9,cn[1]);dohyo.add(tassel);
+  });
+  scene.add(dohyo);modeProps.sumo=dohyo;
+  /* tug rope */
+  var tug=new THREE.Group();
+  var ropeMesh=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,9.6,10),mat(0xc98a5a,.85));
+  ropeMesh.rotation.z=Math.PI/2;ropeMesh.position.y=1.02;ropeMesh.castShadow=true;tug.add(ropeMesh);
+  tugFlag=new THREE.Group();
+  var flagPole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.55,8),mat(0xffffff,.6));
+  flagPole.position.y=-.2;tugFlag.add(flagPole);
+  var flag=new THREE.Mesh(new THREE.ConeGeometry(.24,.62,4),mat(0xf24e8a,.6));
+  flag.rotation.z=-Math.PI/2;flag.position.set(.3,-.42,0);tugFlag.add(flag);
+  var flagBall=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),mat(0xffd23f,.4));
+  tugFlag.add(flagBall);
+  tugFlag.position.set(0,1.02,0);tug.add(tugFlag);
+  [-3.6,0,3.6].forEach(function(lx,i){
+    var line=new THREE.Mesh(new THREE.BoxGeometry(.18,.03,4.6),
+      mat(i===1?0xf24e8a:0xffffff,.9));
+    line.position.set(lx,.04,0);tug.add(line);
+  });
+  var tugGround=flatCircle(6.4,0xffe3ef,.02,.55);tug.add(tugGround);
+  scene.add(tug);modeProps.tug=tug;
+  /* daruma lines */
+  var dar=new THREE.Group();
+  var startLine=new THREE.Mesh(new THREE.BoxGeometry(.3,.04,7),mat(0xffffff,.9));
+  startLine.position.set(-14,.04,0);dar.add(startLine);
+  var goalLine=new THREE.Mesh(new THREE.BoxGeometry(.3,.04,7),mat(0xf24e8a,.9));
+  goalLine.position.set(9.2,.04,0);dar.add(goalLine);
+  var oniSpot=flatCircle(1.5,0xffd3e4,.03,.8);oniSpot.position.x=11;dar.add(oniSpot);
+  for(var fi=0;fi<9;fi++){
+    var print=flatCircle(.22,0xffffff,.03,.5);
+    print.position.x=-12+fi*2.6;print.position.z=(fi%2?.5:-.5);dar.add(print);
+  }
+  scene.add(dar);modeProps.daruma=dar;
+  /* bike bank (oval) */
+  var bike=new THREE.Group();
+  var track=new THREE.Mesh(new THREE.RingGeometry(11.4,14.6,72),
+    new THREE.MeshStandardMaterial({color:0x7a9ae8,roughness:.85,side:THREE.DoubleSide}));
+  track.rotation.x=-Math.PI/2;track.scale.set(1,.70,1);track.position.y=.03;
+  track.receiveShadow=true;bike.add(track);
+  [11.4,14.6].forEach(function(rr){
+    var edge=new THREE.Mesh(new THREE.RingGeometry(rr-.14,rr+.14,72),
+      new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));
+    edge.rotation.x=-Math.PI/2;edge.scale.set(1,.70,1);edge.position.y=.045;bike.add(edge);
+  });
+  var centerLine=new THREE.Mesh(new THREE.RingGeometry(12.92,13.08,72),
+    new THREE.MeshBasicMaterial({color:0xffd23f,side:THREE.DoubleSide}));
+  centerLine.rotation.x=-Math.PI/2;centerLine.scale.set(1,.70,1);centerLine.position.y=.045;bike.add(centerLine);
+  var startBar=new THREE.Mesh(new THREE.BoxGeometry(3.4,.05,.5),mat(0xffffff,.9));
+  startBar.position.set(13,.05,0);bike.add(startBar);
+  for(var ci2=0;ci2<12;ci2++){
+    var ca=ci2/12*Math.PI*2;
+    var cone=new THREE.Mesh(new THREE.ConeGeometry(.24,.55,12),mat(0xff9e5f,.7));
+    cone.position.set(Math.cos(ca)*10.6,.28,Math.sin(ca)*7.4);cone.castShadow=true;bike.add(cone);
+  }
+  var infield=flatCircle(5.2,0xffd3e4,.025,.5);infield.scale.set(1.7,1.15,1);bike.add(infield);
+  scene.add(bike);modeProps.bike=bike;
+  /* watermelon on a stand */
+  var melonG=new THREE.Group();
+  var melonTex=canvasTex(function(g,w,h){
+    g.fillStyle="#2fbf71";g.fillRect(0,0,w,h);
+    g.fillStyle="#177a46";
+    for(var i=0;i<7;i++){g.beginPath();
+      g.ellipse(i*w/7+w/14,h/2,9,h/2,0,0,7);g.fill();}
+  });
+  melonWhole=new THREE.Mesh(new THREE.SphereGeometry(.62,26,20),
+    new THREE.MeshStandardMaterial({map:melonTex,roughness:.55}));
+  melonWhole.scale.set(1,.92,1);melonWhole.position.y=.72;
+  melonWhole.castShadow=true;melonG.add(melonWhole);
+  var melonStem=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,.3,8),mat(0x177a46,.7));
+  melonStem.position.y=1.38;melonStem.rotation.z=.3;melonG.add(melonStem);
+  melonHalfL=new THREE.Group();melonHalfR=new THREE.Group();
+  [-1,1].forEach(function(sd){
+    var half=new THREE.Mesh(new THREE.SphereGeometry(.6,22,14,0,Math.PI),
+      new THREE.MeshStandardMaterial({map:melonTex,roughness:.55,side:THREE.DoubleSide}));
+    half.rotation.z=Math.PI/2;half.castShadow=true;
+    var flesh=new THREE.Mesh(new THREE.CircleGeometry(.58,26),mat(0xff4f6b,.65));
+    flesh.rotation.y=sd>0?Math.PI/2:-Math.PI/2;
+    var grp=sd<0?melonHalfL:melonHalfR;
+    grp.add(half);grp.add(flesh);
+    grp.position.set(.45*sd,.45,0);grp.rotation.z=sd*.7;grp.visible=false;
+    melonG.add(grp);
+  });
+  var stand=new THREE.Mesh(new THREE.CylinderGeometry(.5,.65,.22,18),mat(0xd9a86c,.9));
+  stand.position.y=.11;stand.receiveShadow=true;melonG.add(stand);
+  var beach=flatCircle(4.6,0xffe8b8,.025,.75);melonG.add(beach);
+  scene.add(melonG);modeProps.melon=melonG;
+  /* eating contest table */
+  var eatG=new THREE.Group();
+  var table=new THREE.Mesh(new THREE.BoxGeometry(4.6,.18,2.2),mat(0xffffff,.7));
+  table.position.y=.78;table.castShadow=true;table.receiveShadow=true;eatG.add(table);
+  var cloth=new THREE.Mesh(new THREE.BoxGeometry(4.8,.08,2.4),mat(0xffd3e4,.85));
+  cloth.position.y=.9;eatG.add(cloth);
+  [-2,-.7,.7,2].forEach(function(lx){
+    var leg=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.78,8),mat(0xc98a5a,.7));
+    leg.position.set(lx,.39,lx<0?-.9:.9);eatG.add(leg);
+  });
+  eatFoodMeshes=[];
+  [-1.55,1.55].forEach(function(px,pi){
+    var plate=new THREE.Mesh(new THREE.CylinderGeometry(.62,.45,.1,24),mat(0xffffff,.5));
+    plate.position.set(px,.98,0);eatG.add(plate);
+    var food=new THREE.Mesh(new THREE.SphereGeometry(.48,20,14),mat(0xffb35f,.7));
+    food.scale.set(1,.62,1);food.position.set(px,1.12,0);food.castShadow=true;
+    eatG.add(food);eatFoodMeshes.push(food);
+    var cup=new THREE.Mesh(new THREE.CylinderGeometry(.16,.13,.34,14),
+      new THREE.MeshStandardMaterial({color:0x9fd0ff,transparent:true,opacity:.75,roughness:.25}));
+    cup.position.set(px,.99,pi===0?.78:-.78);eatG.add(cup);
+    var banner=new THREE.Mesh(new THREE.BoxGeometry(.08,1.5,.08),mat(0xc98a5a,.7));
+    banner.position.set(px*1.55,1.6,0);eatG.add(banner);
+  });
+  var sign=new THREE.Mesh(new THREE.BoxGeometry(3.4,.62,.08),mat(0xf24e8a,.6));
+  sign.position.set(0,2.45,0);eatG.add(sign);
+  scene.add(eatG);modeProps.eat=eatG;
+  Object.keys(modeProps).forEach(function(k){modeProps[k].visible=false;});
+})();
+function weaponLabel(){
+  if(gameMode!=="shoot")return modeLabel();
+  return weapon==="spear"?"🔱 やり":"🔫 じゅう";
+}
+function refreshViewmodels(){
+  gunGroup.visible=((gameMode==="shoot"||gameMode==="boss")&&weapon==="gun");
+  spearGroup.visible=(gameMode==="shoot"&&weapon==="spear");
+  gloveL.visible=gloveR.visible=isBoxing();
+  palmL.visible=palmR.visible=(gameMode==="sumo"||gameMode==="tug"||gameMode==="daruma"||gameMode==="melon");
+  snowHand.visible=(gameMode==="snow");
+  handlebar.visible=(gameMode==="bike");
+  stickGroup.visible=(gameMode==="melon");
+  if(foeGunHolder)foeGunHolder.visible=((gameMode==="shoot"||gameMode==="boss")&&weapon==="gun");
+  if(foeSpearHolder)foeSpearHolder.visible=(gameMode==="shoot"&&weapon==="spear");
+  if(foeGloveL)foeGloveL.visible=isBoxing();
+  if(foeGloveR)foeGloveR.visible=isBoxing();
+  if(foePalmL)foePalmL.visible=(gameMode==="sumo"||gameMode==="tug");
+  if(foePalmR)foePalmR.visible=(gameMode==="sumo"||gameMode==="tug");
+  if(foeSumoGear)foeSumoGear.visible=(gameMode==="sumo");
+  if(foeSnowGear)foeSnowGear.visible=(gameMode==="snow");
+  if(foeBike)foeBike.visible=(gameMode==="bike");
+  if(foeStick)foeStick.visible=(gameMode==="melon");
+  var fire={shoot:(weapon==="spear"?"つく！":"うつ！"),box:"🥊 左",sumo:"突っ張り",
+    snow:"❄️ 投げる",tug:"引く！",daruma:"振り向く",bike:"ペダル！",
+    boss:"うつ！",melon:"叩く！",eat:"食べる",toilet:"掃除！",treasure:"掘る"};
+  $("fireBtn").textContent=fire[gameMode];
+  $("punchRBtn").textContent=gameMode==="sumo"?"投げ":"🥊 右";
+  $("guardBtn").textContent=gameMode==="sumo"?"踏ん張り":(gameMode==="snow"?"❄️ 作る":"🛡️ ガード");
+  $("dashBtn").textContent=gameMode==="box"?"回避":(gameMode==="sumo"?"突進":
+    (gameMode==="bike"?"スパート":"ダッシュ"));
+  if(gameMode==="bike")$("guardBtn").textContent="脚ため";
+}
 function applyWeapon(w){
   weapon=(w==="spear")?"spear":"gun";
-  gunGroup.visible=(weapon==="gun");
-  spearGroup.visible=(weapon==="spear");
-  if(foeGunHolder)foeGunHolder.visible=(weapon==="gun");
-  if(foeSpearHolder)foeSpearHolder.visible=(weapon==="spear");
-  $("fireBtn").textContent=(weapon==="spear")?"つく！":"うつ！";
+  refreshViewmodels();
+}
+function applyMode(m){
+  if(!MODES[m])m="shoot";
+  gameMode=m;selectedMode=m;
+  MAXLIFE=MODES[m].life;
+  MODE_ORDER.forEach(function(id){
+    document.body.classList.toggle("mode-"+id,id===m);});
+  document.body.classList.toggle("boxing",isBoxing());
+  document.body.classList.toggle("stam",m==="box"||m==="sumo"||m==="tug");
+  document.body.classList.toggle("gauge",m==="snow"||m==="tug"||m==="bike"||m==="boss"||m==="eat"||m==="toilet"||m==="treasure");
+  document.body.classList.toggle("nohearts",m==="tug"||m==="bike"||m==="eat"||m==="toilet"||m==="treasure");
+  Object.keys(modeProps).forEach(function(k){modeProps[k].visible=(k===m);});
+  if(typeof currentStage!=="undefined"&&typeof rebuildLayout==="function"&&
+     typeof layoutStage!=="undefined"&&layoutStage>=0)
+    rebuildLayout(currentStage,STAGES[currentStage]);
+  refreshViewmodels();
+  $("hint").textContent=MODES[m].hint;
+  var cn=$("controlsNote");if(cn)cn.innerHTML=MODES[m].controls;
+  if(typeof me!=="undefined"&&me&&(state==="waiting"||state==="lobby")){
+    me.life=MAXLIFE;foe.life=MAXLIFE;updateHearts();}
+  document.querySelector("#myLifeBox .who").textContent="あなた";
+  document.querySelector("#foeLifeBox .who").textContent=
+    m==="boss"?"なかま":(m==="melon"?"あいて":"あいて");
+  if(m==="boss"&&typeof resetBoss==="function")resetBoss();
+  else if(boss)boss.visible=false;
+  if(m==="toilet"&&typeof setupToilets==="function")setupToilets();
+  else toilets.forEach(function(t){t.mesh.visible=false;});
+  if(m==="treasure"&&typeof renderToolPad==="function")renderToolPad();
+  digSpots.forEach(function(sp){sp.mesh.visible=(m==="treasure");});
+  updateModeUI();
+  if(typeof updateBombBtn==="function")updateBombBtn();
+}
+function setSelectedMode(m){
+  if(!MODES[m])return;
+  selectedMode=m;
+  if(state==="waiting"||state==="lobby")applyMode(m);
+  else updateModeUI();
+}
+function selectMode(m){
+  if(role!=="host"||!MODES[m])return;
+  audio();setSelectedMode(m);
+  send({t:"mode",mode:selectedMode,diff:selectedDiff});
+}
+function selectDiff(n){
+  if(role!=="host")return;
+  audio();selectedDiff=clamp(n,1,10);
+  if(selectedMode==="boss"&&(state==="waiting"||state==="lobby"))applyMode("boss");
+  else updateModeUI();
+  send({t:"mode",mode:selectedMode,diff:selectedDiff});
+}
+function renderDiffMenu(el){
+  if(!el)return;
+  el.className="diffMenu"+(selectedMode==="boss"?" open":"");
+  el.innerHTML="";
+  if(selectedMode!=="boss")return;
+  var grid=document.createElement("div");grid.className="diffGrid";
+  for(var n=1;n<=10;n++){
+    (function(n){
+      var b=document.createElement("button");
+      b.type="button";b.className="diffBtn"+(selectedDiff===n?" sel":"");
+      b.textContent=n;b.disabled=(role!=="host");
+      b.addEventListener("click",function(){selectDiff(n);});
+      grid.appendChild(b);
+    })(n);
+  }
+  el.appendChild(grid);
+  var name=document.createElement("p");name.id="diffName";
+  var bd=BOSSES[selectedDiff-1];
+  name.textContent="難易度"+selectedDiff+"："+bd.icon+" "+bd.name
+    +(role==="host"?"（タップで変更）":"");
+  el.appendChild(name);
+}
+function renderModeMenu(el){
+  if(!el)return;
+  el.innerHTML="";
+  MODE_ORDER.forEach(function(id){
+    var d=MODES[id],b=document.createElement("button");
+    b.type="button";b.className="modeCard"+(selectedMode===id?" sel":"");
+    b.disabled=(role!=="host");
+    b.setAttribute("aria-pressed",selectedMode===id?"true":"false");
+    var pv=MODE_PREVIEW[id]||{bg:"#fff0f6",scene:d.icon};
+    b.innerHTML='<div class="mp" style="background:'+pv.bg+'">'+pv.scene+'</div>'
+      +'<div class="mt">'+d.icon+' '+d.name+'</div><div class="md">'+d.desc+'</div>';
+    b.addEventListener("click",function(){selectMode(id);});
+    el.appendChild(b);
+  });
+  var soon=document.createElement("button");
+  soon.type="button";soon.className="modeCard soon";soon.disabled=true;
+  soon.innerHTML='<span class="mi">✨</span><span class="mt">つぎのゲーム準備中…</span>';
+  el.appendChild(soon);
+}
+function updateModeUI(){
+  renderModeMenu($("modeMenuLobby"));
+  renderModeMenu($("modeMenuResult"));
+  renderDiffMenu($("diffMenuLobby"));
+  renderDiffMenu($("diffMenuResult"));
+  var note=role==="host"
+    ?"いま選んでいるのは "+modeLabel(selectedMode)+" だよ。タップで変えられるよ。"
+    :(role==="guest"
+      ?"ホストが "+modeLabel(selectedMode)+" を選んでいるよ。"
+      :"ホストがゲームを選ぶよ。");
+  var n1=$("modeNote");if(n1)n1.textContent=note;
+  var n2=$("modeNoteResult");if(n2)n2.textContent=role==="host"
+    ?"次の対戦は "+modeLabel(selectedMode)+"（タップで変更できるよ）"
+    :"次の対戦は "+modeLabel(selectedMode)+" だよ（ホストが選ぶよ）";
 }
 applyWeapon("gun");
 var gunTemplate=null,gunWaiters=[];
@@ -913,6 +1614,20 @@ var state="lobby"; // lobby|waiting|countdown|playing|over
 var role=null;     // host|guest
 var round=0,swapSides=false;
 var myWins=0,foeWins=0,scoreCountedRound=0; // cumulative in this room; host is authoritative
+var winsByMode={};
+MODE_ORDER.forEach(function(id){winsByMode[id]={me:0,foe:0};});
+function scoreFields(){
+  var w={};MODE_ORDER.forEach(function(id){w[id]=[winsByMode[id].me,winsByMode[id].foe];});
+  return{hw:myWins,gw:foeWins,w:w};
+}
+function adoptScore(d){ // guest side: host fields are mirrored
+  if(typeof d.hw!=="number"||typeof d.gw!=="number")return;
+  foeWins=d.hw;myWins=d.gw;
+  if(d.w)MODE_ORDER.forEach(function(id){
+    if(d.w[id]){winsByMode[id].foe=d.w[id][0]||0;winsByMode[id].me=d.w[id][1]||0;}
+  });
+  updateScore();
+}
 var keys={},firing=false,lastShot=0,shotSeq=0;
 var recoil=0,shake=0,bobT=0,foeBobT=0,foeHitT=0,foeFlashT=0,myHitT=0,winAnimT=0;
 var bullets=[];
@@ -922,6 +1637,32 @@ var BOMB_RADIUS=4.2,BOMB_DAMAGE=3,BOMB_FUSE=1.35;
 var bombEndTimer=null,bombEndPending=false,lastBombBoomAt=0;
 var confirmOpen=false,quitToken=0;
 function spawnFor(isHostSide){
+  if(gameMode!=="shoot"&&gameMode!=="snow"&&gameMode!=="treasure"&&gameMode!=="toilet"){
+    if(gameMode==="daruma"){
+      var isOni=(isHostSide===(oniRole==="host"));
+      return isOni?{x:11,z:0,yaw:Math.PI/2}:{x:-14,z:0,yaw:-Math.PI/2};
+    }
+    if(gameMode==="bike"){
+      var lane=isHostSide?-1.1:1.1;
+      return {x:13+lane,z:0,yaw:Math.PI};
+    }
+    if(gameMode==="boss"){
+      return {x:isHostSide?-5:5,z:11,yaw:0};
+    }
+    if(gameMode==="melon"){
+      var atk=(isHostSide===(melonAttacker==="host"));
+      return atk?{x:0,z:12,yaw:0}:{x:7.5,z:8.5,yaw:Math.atan2(7.5,8.5)};
+    }
+    if(gameMode==="eat"){
+      var ex=isHostSide?-2.6:2.6;
+      if(swapSides)ex=-ex;
+      return {x:ex,z:0,yaw:Math.atan2(ex,0)};
+    }
+    var dist={box:5,sumo:2.3,tug:3.6,boss:6,melon:0}[gameMode]||5;
+    var bx=isHostSide?-dist:dist;
+    if(swapSides)bx=-bx;
+    return {x:bx,z:0,yaw:Math.atan2(bx,0)};
+  }
   // host side = NW corner, guest side = SE corner (swapped on rematch)
   var hostCorner=swapSides?{x:15,z:-15}:{x:-15,z:15};
   var guestCorner=swapSides?{x:-15,z:15}:{x:15,z:-15};
@@ -937,6 +1678,22 @@ function resetPositions(){
   bombs.forEach(function(b){scene.remove(b.mesh);if(b.trail)scene.remove(b.trail);});bombs=[];
   myBombLeft=1;foeBombLeft=1;seenBombs={};
   spearAnimAt=-1e9;foeThrustAt=-1e9;spearReadyAt=0;spearSlowUntil=0;
+  stamina=100;foeStamina=100;guarding=false;foeGuarding=false;guardPose=0;foeGuardPose=0;
+  punchAnimAt=-1e9;foePunchAt=-1e9;punchReadyAt=0;punchSlowUntil=0;
+  dodgeUntil=0;dodgeReadyAt=0;stunUntil=0;lastStamUseAt=0;firingR=false;guardTouch=false;
+  if(knockVel)knockVel.set(0,0,0);
+  snowCount=3;makeProg=0;making=false;foeMaking=false;seenSnow={};lastThrowAt=0;
+  snowballs.forEach(function(b){scene.remove(b.mesh);});snowballs=[];
+  ropePos=0;pullAnimAt=-1e9;foePullAt=-1e9;
+  strikes=0;darumaPhase="wait";darumaPhaseAt=0;
+  bikeTheta=0;bikeSpeed=0;bikeProg=0;foeProg=0;fallUntil=0;raceStartAt=0;bikeStamina=60;bikeSpurtUntil=0;bikeDraft=false;
+  bikeLane=(role==="host")?-1.1:1.1;
+  verdictSent=false;
+  if(gameMode==="melon"){melonSplitAt=0;placeMelon();}
+  if(gameMode==="eat")resetEat();
+  slowUntil=0;diggingId=-1;digProg=0;signalLevel=0;
+  if(tugFlag)tugFlag.position.x=0;
+  updateStaminaUI();updateModeHud();
   if(bombEndTimer){clearTimeout(bombEndTimer);bombEndTimer=null;}
   bombEndPending=false;
   updateBombBtn();
@@ -944,16 +1701,34 @@ function resetPositions(){
 }
 function heartsHTML(n){var s="";for(var i=0;i<MAXLIFE;i++)s+='<span class="'+(i<n?"":"off")+'">❤️</span>';return s;}
 function popClass(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);}
+function updateStaminaUI(){
+  var f=$("stamFill");if(!f)return;
+  f.style.width=clamp(stamina,0,100)+"%";
+  $("stamBar").classList.toggle("low",stamina<30);
+  var mm=$("myStamMini"),fm=$("foeStamMini");
+  if(mm){mm.firstChild.style.width=clamp(stamina,0,100)+"%";mm.classList.toggle("low",stamina<30);}
+  if(fm){fm.firstChild.style.width=clamp(foeStamina,0,100)+"%";fm.classList.toggle("low",foeStamina<30);}
+  $("guardVig").style.opacity=guarding?"1":"0";
+}
 function updateHearts(){
   $("myHearts").innerHTML=heartsHTML(me.life);$("foeHearts").innerHTML=heartsHTML(foe.life);
-  $("myLifeBox").classList.toggle("low",me.life<=2);
-  $("foeLifeBox").classList.toggle("low",foe.life<=2);
+  $("myHearts").classList.toggle("many",MAXLIFE>5);
+  $("foeHearts").classList.toggle("many",MAXLIFE>5);
+  var lowAt=Math.max(2,Math.round(MAXLIFE*.25));
+  $("myLifeBox").classList.toggle("low",me.life<=lowAt);
+  $("foeLifeBox").classList.toggle("low",foe.life<=lowAt);
   document.body.classList.toggle("lowlife",me.life===1);
 }
 function setStatus(t){$("status").textContent=t;}
 function updateScore(){
   $("score").innerHTML='<span class="me">あなた '+myWins+'勝</span> - <span class="foe">'+foeWins+'勝 あいて</span>';
   var sc="通算 あなた "+myWins+"勝"+foeWins+"敗 ／ あいて "+foeWins+"勝"+myWins+"敗";
+  var lines=[];
+  MODE_ORDER.forEach(function(id){
+    var w=winsByMode[id];
+    if(w.me+w.foe>0)lines.push(MODES[id].icon+" "+MODES[id].name+" "+w.me+"勝"+w.foe+"敗");
+  });
+  if(lines.length)sc+="\n"+lines.join("　");
   $("resultScore").textContent=sc;
   var es=$("endedScore");if(es)es.textContent=sc;
 }
@@ -1140,7 +1915,11 @@ function sendState(moving){
   send({t:"state",seq:++stateSeq,
     x:Math.round(me.pos.x*1000)/1000,z:Math.round(me.pos.z*1000)/1000,
     yaw:Math.round(me.yaw*1000)/1000,pitch:Math.round(me.pitch*1000)/1000,
-    moving:!!moving,life:me.life,round:round});
+    moving:!!moving,life:me.life,round:round,
+    g:guarding?1:0,s:Math.round(stamina),
+    mk:making?1:0,prog:Math.round((gameMode==="eat"?eatProg/100:bikeProg)*1000)/1000,
+    rope:(role==="host"&&gameMode==="tug")?Math.round(ropePos*10)/10:undefined,
+    sig:(role==="host"&&gameMode==="treasure")?Math.round(treasureSignalFor(foe.pos)*100)/100:undefined});
 }
 function lobbyError(t){$("lobbyErr").innerHTML=t?'<span class="err">'+t+"</span>":"";}
 function showFailure(msg){
@@ -1173,7 +1952,7 @@ function showGuestWait(){
   lobbyError("");
 }
 function sendPresence(){
-  send({t:"presence",claim:claimAt,role:role||"candidate",paired:!!foeId,round:round});
+  send({t:"presence",claim:claimAt,role:role||"candidate",paired:!!foeId,round:round,mode:selectedMode,diff:selectedDiff});
 }
 function connectOne(broker,i){
   var entry={url:broker.url,c:null,up:false,err:""};
@@ -1249,7 +2028,7 @@ function netTick(){
   if(role==="host"&&foeId&&round>0&&foeStateRound!==round&&
      (state==="countdown"||state==="playing")&&now-lastStartSentAt>1200){
     lastStartSentAt=now;
-    send({t:"start",round:round,swap:swapSides,stage:currentStage,weapon:weapon,to:foeId,hl:me.life,gl:foe.life,hw:myWins,gw:foeWins});
+    send(Object.assign({t:"start",round:round,swap:swapSides,stage:currentStage,weapon:weapon,mode:gameMode,diff:selectedDiff,oni:oniRole,to:foeId,hl:me.life,gl:foe.life},scoreFields()));
   }
   /* guest re-sends rematch request until the next round starts */
   if(role==="guest"&&wantRematch&&state==="over")send({t:"rematch"});
@@ -1286,11 +2065,10 @@ document.addEventListener("visibilitychange",function(){
    mode "retry"-> reconnect to the same room in the same role */
 function enterRoom(mode){
   audio();lobbyError("");quitToken++;closeConfirm();$("ended").style.display="none";
-  applyWeapon("gun");
   destroyNet(true);
   swapSides=false;round=0;claimAt=Date.now();peers={};
   scoreCountedRound=0; // round numbering restarts, so the counted-round guard must too
-  if(mode!=="retry"){myWins=0;foeWins=0;updateScore();}
+  if(mode!=="retry"){myWins=0;foeWins=0;MODE_ORDER.forEach(function(id){winsByMode[id]={me:0,foe:0};});updateScore();}
   if(mode==="retry"&&roomCode&&roomSecret&&(role==="host"||role==="guest")){
     /* keep the same room and role */
   }else if(mode==="new"){
@@ -1301,7 +2079,8 @@ function enterRoom(mode){
     if(inv){role="guest";roomCode=inv.room;roomSecret=inv.secret;}
     else{role="host";roomCode=randomToken(12);roomSecret=randomToken(16);}
   }
-  resetPositions();recolorFoe(role==="guest");
+  applyMode(selectedMode);
+  resetPositions();recolorFoe(role==="guest");updateModeUI();
   document.body.classList.remove("inmatch");
   $("lobby").style.display="block";$("result").style.display="none";$("ended").style.display="none";
   $("copyBtn").style.display="block";
@@ -1329,7 +2108,8 @@ function onDisconnect(){
     /* Stay host of this room: the guest can come back with the same
        invite link. */
     round=0;swapSides=false;scoreCountedRound=0;
-    resetPositions();recolorFoe(false);
+    applyMode(selectedMode);
+    resetPositions();recolorFoe(false);updateModeUI();
     state="waiting";showHostWait();
     $("waitMsg").textContent=wasPlaying
       ?"あいてが切断しました。同じ招待リンクで戻ってくるのを待っています…"
@@ -1349,10 +2129,20 @@ function onDisconnect(){
 }
 function hostStartRound(){
   round++;swapSides=(round%2===0);
+  applyMode(selectedMode);
+  if(gameMode==="daruma"){darumaTurn++;oniRole=(darumaTurn%2===1)?"host":"guest";}
+  if(gameMode==="melon")setupMelonRound();
+  if(gameMode==="eat"){
+    eatMenu=[0,1,2,3,4,5].sort(function(){return Math.random()-.5;}).slice(0,5);
+  }
+  var treasurePos=null;
+  if(gameMode==="treasure")treasurePos=hostSetupTreasure();
+  if(gameMode==="toilet")setupToilets();
   pickStage();
-  applyWeapon(Math.random()<.5?"gun":"spear");
+  if(!isBoxing())applyWeapon(Math.random()<.5?"gun":"spear");
   lastStartSentAt=Date.now();
-  send({t:"start",round:round,swap:swapSides,stage:currentStage,weapon:weapon,to:foeId,hl:MAXLIFE,gl:MAXLIFE,hw:myWins,gw:foeWins});
+  send(Object.assign({t:"start",round:round,swap:swapSides,stage:currentStage,weapon:weapon,mode:gameMode,diff:selectedDiff,oni:oniRole,
+    melon:gameMode==="melon"?melonState():undefined,eatMenu:gameMode==="eat"?eatMenu:undefined,treasure:treasurePos,to:foeId,hl:MAXLIFE,gl:MAXLIFE},scoreFields()));
   beginCountdown();
 }
 function beginCountdown(){
@@ -1362,22 +2152,38 @@ function beginCountdown(){
   state="countdown";
   setStatus("まもなく開始！");
   var n=3;
-  bigMsg(String(n),weaponLabel()+"／"+STAGES[currentStage].icon+" "+STAGES[currentStage].name+"・ライフ5");sBeep(false);
+  var sub=modeLabel()+(gameMode==="shoot"?"（"+weaponLabel()+"）":"")
+    +"／"+STAGES[currentStage].icon+" "+STAGES[currentStage].name;
+  if(gameMode==="sumo")sub="🤼 はっけよい…　"+sub;
+  else if(gameMode==="daruma")sub=(role===oniRole?"👹 あなたが鬼！クリックで振り向く":"🏃 鬼にタッチしたら勝ち！")+"　"+sub;
+  else if(gameMode==="tug")sub="🪢 旗を引き寄せろ！　"+sub;
+  else if(gameMode==="bike")sub="🚴 バンク2周！　"+sub;
+  else sub+="・ライフ"+MAXLIFE;
+  bigMsg(String(n),sub);sBeep(false);
   var iv=setInterval(function(){
     n--;
     if(state!=="countdown"){clearInterval(iv);return;}
     if(n>0){bigMsg(String(n),"");sBeep(false);}
-    else{clearInterval(iv);bigMsg("GO!","",700);sBeep(true);state="playing";setStatus(weaponLabel()+"でたたかえ！");updateBombBtn();}
+    else{clearInterval(iv);
+      bigMsg(gameMode==="sumo"?"のこった！":(gameMode==="tug"?"引けー！":"GO!"),"",800);
+      sBeep(true);state="playing";raceStartAt=performance.now();
+      if(gameMode==="daruma"&&role==="host")hostDarumaPhase("chant");
+      if(gameMode==="melon"&&role==="host")hostMelonTurn(1);
+      setStatus(modeStatusText());updateBombBtn();updateStaminaUI();updateModeHud();}
   },800);
 }
 function endRound(iWon,reason,isDraw){
   if(state==="over"||state==="ended")return;
-  state="over";winAnimT=0;closeConfirm();
+  state="over";winAnimT=0;closeConfirm();guarding=false;updateStaminaUI();
+  document.body.classList.remove("blindfolded");document.body.classList.remove("guiding");
   if(bombEndTimer){clearTimeout(bombEndTimer);bombEndTimer=null;}
   bombEndPending=false;
   if(scoreCountedRound!==round){
     scoreCountedRound=round;
-    if(!isDraw){if(iWon)myWins++;else foeWins++;}
+    if(gameMode==="boss"){
+      if(iWon){myWins++;foeWins++;winsByMode.boss.me++;winsByMode.boss.foe++;}
+    }else if(!isDraw){if(iWon){myWins++;winsByMode[gameMode].me++;}
+      else{foeWins++;winsByMode[gameMode].foe++;}}
     updateScore();
   }document.body.classList.remove("inmatch");
   if(document.pointerLockElement)document.exitPointerLock();
@@ -1417,6 +2223,19 @@ function onData(d){
   if(d.t==="presence"){
     peers[d.from]={last:Date.now(),claim:d.claim||Date.now(),role:d.role||"",paired:!!d.paired};
     if(foeId&&d.from===foeId)lastFoeMsgAt=Date.now();
+    if(role==="guest"&&d.role==="host"&&d.mode&&
+       (state==="waiting"||state==="over"||state==="lobby")){
+      if(typeof d.diff==="number")selectedDiff=clamp(d.diff,1,10);
+      if(d.mode!==selectedMode||d.mode==="boss")setSelectedMode(d.mode);
+      else updateModeUI();
+    }
+    return;
+  }
+  if(d.t==="mode"){
+    if(role==="guest"&&d.mode){
+      if(typeof d.diff==="number")selectedDiff=clamp(d.diff,1,10);
+      setSelectedMode(d.mode);
+    }
     return;
   }
   if(d.t==="join"){
@@ -1425,7 +2244,7 @@ function onData(d){
     if(!foeId||foeId===d.from||foeStale){
       var isNew=(foeId!==d.from);
       foeId=d.from;lastFoeMsgAt=Date.now();foeChar.visible=true;foeStateSeq=-1;
-      send({t:"welcome",to:d.from,state:state,round:round,weapon:weapon,hw:myWins,gw:foeWins});
+      send(Object.assign({t:"welcome",to:d.from,state:state,round:round,weapon:weapon,mode:selectedMode,diff:selectedDiff},scoreFields()));
       if(isNew){
         $("lobby").style.display="none";
         setStatus("あいてが来た！");
@@ -1433,7 +2252,7 @@ function onData(d){
         setTimeout(function(){if(foeId===guestId&&role==="host")hostStartRound();},600);
       }else if(d.startedRound!==round&&round>0&&(state==="countdown"||state==="playing")){
         lastStartSentAt=Date.now();
-        send({t:"start",round:round,swap:swapSides,stage:currentStage,weapon:weapon,to:d.from,hl:me.life,gl:foe.life,hw:myWins,gw:foeWins});
+        send(Object.assign({t:"start",round:round,swap:swapSides,stage:currentStage,weapon:weapon,mode:gameMode,diff:selectedDiff,oni:oniRole,to:d.from,hl:me.life,gl:foe.life},scoreFields()));
       }else if(state==="over"){
         setStatus("あいてが戻ってきた！「もう一回」で再戦できるよ");
       }
@@ -1445,9 +2264,9 @@ function onData(d){
   if(d.t==="welcome"){
     if(role==="guest"&&d.to===myId&&!foeId){
       foeId=d.from;lastFoeMsgAt=Date.now();foeChar.visible=true;foeStateSeq=-1;
-      if(guestStartedRound===0&&typeof d.hw==="number"&&typeof d.gw==="number"){
-        foeWins=d.hw;myWins=d.gw;updateScore();
-      }
+      if(typeof d.diff==="number")selectedDiff=clamp(d.diff,1,10);
+      if(d.mode)setSelectedMode(d.mode);
+      if(guestStartedRound===0)adoptScore(d);
       if(state==="waiting")$("lobbyMsg").innerHTML=(d.state==="over")
         ?"<b>つながった！</b><br>相手が「もう一回たたかう」を押すと始まるよ。"
         :"<b>つながった！</b><br>まもなく始まるよ…";
@@ -1484,14 +2303,18 @@ function onData(d){
     if(d.to&&d.to!==myId)return;
     if(foeId&&d.from!==foeId)return;
     foeId=d.from;lastFoeMsgAt=Date.now();foeChar.visible=true;
+    if(d.oni)oniRole=d.oni;
+    if(typeof d.diff==="number")selectedDiff=clamp(d.diff,1,10);
+    if(d.melon)adoptMelon(d.melon);
+    if(d.eatMenu)eatMenu=d.eatMenu;
+    if(d.treasure)placeDigSpots(d.treasure,null);
+    if(d.mode)applyMode(d.mode);
     if(typeof d.stage==="number"&&(d.stage!==currentStage||layoutStage!==d.stage))applyStage(d.stage);
     if(d.weapon)applyWeapon(d.weapon);
     /* adopt the host's authoritative score once per new round (a re-sent
        start for the round already in progress must not undo the local
        count if this side already saw the round end) */
-    if(guestStartedRound!==d.round&&typeof d.hw==="number"&&typeof d.gw==="number"){
-      foeWins=d.hw;myWins=d.gw;updateScore();
-    }
+    if(guestStartedRound!==d.round)adoptScore(d);
     if(guestStartedRound===d.round&&(state==="countdown"||state==="playing"||state==="over"))return;
     round=d.round;swapSides=!!d.swap;guestStartedRound=d.round;wantRematch=false;
     beginCountdown();
@@ -1509,11 +2332,18 @@ function onData(d){
   if(d.t==="pong"){var rtt=Date.now()-d.ts;if(rtt>=0&&rtt<3000)rttMs=rttMs*.6+rtt*.4;return;}
   if(d.t==="state"){
     if(typeof d.seq==="number"){if(d.seq<=foeStateSeq)return;foeStateSeq=d.seq;}
-    if($("status").textContent==="あいての接続が不安定です…"&&state==="playing")setStatus(weaponLabel()+"でたたかえ！");
+    if($("status").textContent==="あいての接続が不安定です…"&&state==="playing")
+      setStatus(isBoxing()?"🥊 近づいてパンチ！":""+weaponLabel()+"でたたかえ！");
+    foeGuarding=!!d.g;
+    if(typeof d.s==="number")foeStamina=clamp(d.s,0,100);
+    foeMaking=!!d.mk;
+    if(typeof d.prog==="number")foeProg=d.prog;
+    if(typeof d.rope==="number"&&role==="guest")ropePos=d.rope;
+    if(typeof d.sig==="number"&&role==="guest")signalLevel=d.sig;
     foeStateRound=d.round||foeStateRound;
     if(d.round===round&&typeof d.life==="number"&&(state==="playing"||state==="countdown")&&d.life!==foe.life){
       foe.life=clamp(d.life,0,MAXLIFE);updateHearts();
-      if(foe.life<=0&&state==="playing"&&!maybeBombDelayEnd())
+      if(foe.life<=0&&state==="playing"&&gameMode!=="boss"&&!maybeBombDelayEnd())
         endRound(true,"あいてのライフを0にした！");
     }
     foe.buf.push({x:d.x,z:d.z,yaw:d.yaw,pitch:d.pitch,moving:!!d.moving,at:performance.now()});
@@ -1522,6 +2352,139 @@ function onData(d){
   }
   if(d.t==="shot"){
     handleFoeShot(d);return;
+  }
+  if(d.t==="punch"){
+    handleFoePunch(d);return;
+  }
+  if(d.t==="snow"){handleFoeSnow(d);return;}
+  if(d.t==="pull"){handlePull(d);return;}
+  if(d.t==="verdict"){handleVerdict(d);return;}
+  if(d.t==="daruma"){
+    if(role==="guest"&&d.round===round){strikes=d.strikes||0;applyDarumaPhase(d.phase);}
+    return;
+  }
+  if(d.t==="turn"){
+    if(role==="host"&&gameMode==="daruma"&&d.round===round&&
+       darumaPhase==="chant"&&performance.now()-darumaPhaseAt>=900)
+      hostDarumaPhase("turn");
+    return;
+  }
+  if(d.t==="caught"){handleCaught(d);return;}
+  if(d.t==="boss"){
+    if(role==="guest"&&gameMode==="boss"&&d.round===round){
+      if(!bossPos)resetBoss();
+      bossTargetPos=new THREE.Vector3(d.x,d.y,d.z);
+      if(!bossPos)bossPos=bossTargetPos.clone();
+      bossYaw=d.yaw;bossHp=d.hp;bossMaxHp=d.max;bossTargetRole=d.target;
+      updateModeHud();
+    }
+    return;
+  }
+  if(d.t==="bossatk"){
+    if(gameMode==="boss"&&d.round===round&&!seenBossAtk[d.id]){
+      seenBossAtk[d.id]=Date.now();
+      var bo=new THREE.Vector3(d.o[0],d.o[1],d.o[2]);
+      (d.shots||[]).forEach(function(v){
+        spawnBossShot(bo,new THREE.Vector3(v[0],v[1],v[2]),d.kind,d.target);
+      });
+      sShoot(.5);
+    }
+    return;
+  }
+  if(d.t==="bossaoe"){
+    if(gameMode==="boss"&&d.round===round)spawnBossAoe(d.x,d.z,d.r);
+    return;
+  }
+  if(d.t==="bosscharge"){
+    if(gameMode==="boss")bigMsg("突進！","よけて！",800);
+    return;
+  }
+  if(d.t==="bosshit"){
+    if(role==="host"&&gameMode==="boss"&&d.round===round)
+      applyBossHit(!!d.weak,"guest");
+    return;
+  }
+  if(d.t==="bosshitok"){
+    if(gameMode==="boss"&&d.round===round){
+      bossHp=d.hp;bossHitFlashT=.22;
+      if(d.to===role)showBossHitFeedback(!!d.weak);
+      updateModeHud();
+    }
+    return;
+  }
+  if(d.t==="melon"){
+    if(role==="guest"&&gameMode==="melon"&&d.round===round){
+      adoptMelon(d.state);applyMelonTurn();
+    }
+    return;
+  }
+  if(d.t==="guide"){
+    if(gameMode==="melon"&&role===melonAttacker)showGuideMsg(d.cmd);
+    return;
+  }
+  if(d.t==="swing"){
+    if(gameMode==="melon")foeSwingAt=performance.now();
+    return;
+  }
+  if(d.t==="split"){
+    if(role==="host"&&gameMode==="melon"&&d.round===round&&!melonSplitAt){
+      melonSplitAt=performance.now();placeMelon();updateMelonRoles();
+      var pos=melonPos.clone().setY(.8);
+      burst(pos,0xff4f6b,60,4.5,1,.3);sBoom(.7);
+      bigMsg("割れた！🍉",fmtTime(d.time||0),2200);
+      melonTurnDone(clamp(d.time||60001,0,60001));
+    }
+    return;
+  }
+  if(d.t==="melontimeout"){
+    if(gameMode==="melon"){bigMsg("時間切れ！","",1600);sLose();}
+    return;
+  }
+  if(d.t==="sabotage"){
+    if(gameMode==="eat"&&d.round===round){
+      eatSpice=Math.min(100,eatSpice+34);
+      bigMsg("🌶️ 激辛追加された！","水で流して！",1400);sBreak();
+      updateModeHud();
+    }
+    return;
+  }
+  if(d.t==="clean"){
+    if(role==="host"&&gameMode==="toilet"&&d.round===round)
+      applyToiletAction(d.id,d.tool,d.q||0,"guest");
+    return;
+  }
+  if(d.t==="toilet"){
+    if(gameMode==="toilet"&&d.round===round){
+      var tt=toilets[d.id];
+      if(tt){tt.stage=d.stage;tt.brush=d.brush;tt.owner=d.owner;syncToiletVisual(tt);
+        if(d.to===role)toiletFeedback(tt,!!d.ok);}
+      if(d.score)toiletScore=d.score;
+      updateModeHud();
+    }
+    return;
+  }
+  if(d.t==="toiletSabotage"){
+    if(gameMode==="toilet"&&d.round===round){
+      slowUntil=performance.now()+2200;
+      bigMsg("💦 水しぶき！","滑って遅くなる…",1300);sThrow();
+      burst(me.pos.clone().setY(1.2),0x9fe8ff,36,3,.6,.24);
+    }
+    return;
+  }
+  if(d.t==="dig"){
+    if(role==="host"&&gameMode==="treasure"&&d.round===round)
+      hostDigResult(d.id,"guest");
+    return;
+  }
+  if(d.t==="dug"){
+    if(role==="guest"&&gameMode==="treasure"&&d.round===round)
+      applyDigResult(d.id,d.type,d.by);
+    return;
+  }
+  if(d.t==="touch"){
+    if(role==="host"&&gameMode==="daruma"&&d.round===round&&state==="playing")
+      hostVerdict("guest","鬼にタッチされた！");
+    return;
   }
   if(d.t==="bomb"){
     handleFoeBomb(d);return;
@@ -1538,8 +2501,22 @@ function onData(d){
     if(foe.life<=0)scheduleBombEndCheck();
     return;
   }
-  if(d.t==="hitme"){ // foe confirms my shot hit them
-    foe.life=d.life;updateHearts();sHit();showHitmark();
+  if(d.t==="hitme"){ // foe confirms my attack result
+    foe.life=d.life;updateHearts();
+    if(d.evaded){
+      setStatus("あいてに回避された！");
+      burst(foe.pos.clone().setY(1.25),0xffffff,14,2,.4,.2);
+      return;
+    }
+    if(d.blocked){
+      sBlock();showHitmark();
+      setStatus(d.brk?"🛡️ ガードブレイク！今だ！":"🛡️ ガードされた！");
+      burst(foe.pos.clone().setY(1.3),0x2fd6b5,20,2.4,.45,.22);
+      spawnRing(foe.pos.clone().setY(1.3),0x2fd6b5,1.9,.4);
+      foeHitT=.25;
+      return;
+    }
+    sHit();if(isBoxing())sPunchHit(d.dmg>=2);showHitmark();
     burst(foe.pos.clone().setY(1.25),0xffd23f,30,3.2,.6,.26);
     burst(foe.pos.clone().setY(1.45),0xff9ec2,16,2.2,.5,.22);
     spawnRing(foe.pos.clone().setY(1.25),0xffd23f,2.2,.45);
@@ -1616,10 +2593,21 @@ function hurtMeEffects(big){
 function damageMe(amount,reason){
   me.life=Math.max(0,me.life-amount);updateHearts();
   hurtMeEffects(amount>=2);
+  if(me.life<=0&&gameMode==="boss"){
+    bigMsg("倒れた…","復活なし！なかまを応援してね",2400);sLose();
+    sendState(false);return;
+  }
   if(me.life<=0&&!maybeBombDelayEnd())endRound(false,reason);
 }
 /* Thrust extension 0..1 over ~0.55s: slight wind-up, fast extension,
    brief hold, then return. Negative during the wind-up. */
+function punchExt(t){
+  if(t<0||t>.45)return 0;
+  if(t<.07)return -.18*(t/.07);
+  if(t<.17){var k=(t-.07)/.10;return -.18+1.18*(1-Math.pow(1-k,3));}
+  if(t<.24)return 1;
+  var k2=(t-.24)/.21;return 1-k2*k2*(3-2*k2);
+}
 function thrustExt(t){
   if(t<0||t>.55)return 0;
   if(t<.08)return -.18*(t/.08);
@@ -1631,10 +2619,11 @@ function thrustExt(t){
    measured to the capsule's closest approach, so dead-center aim hits
    at exactly SPEAR_REACH metres center-to-center and no farther;
    cover between attacker and target blocks it. */
-function spearHitTest(o,d,center){
+function spearHitTest(o,d,center,reach){
+  reach=reach||SPEAR_REACH;
   var t=rayCapsule(o,d,center);
-  if(t<0||t>SPEAR_REACH)return false;
-  return t<=rayWalls(o,d,SPEAR_REACH+1)+.05;
+  if(t<0||t>reach)return false;
+  return t<=rayWalls(o,d,reach+1)+.05;
 }
 function tryThrust(now){
   if(now<spearReadyAt)return;
@@ -1657,7 +2646,9 @@ function tryThrust(now){
   burst(tip,predicted?0xffd23f:0xffffff,predicted?10:4,1,.28,.13);
 }
 function tryShoot(now){
-  if(state!=="playing"||confirmOpen||me.life<=0||foe.life<=0)return;
+  if(gameMode!=="shoot"&&gameMode!=="boss")return;
+  if(state!=="playing"||confirmOpen||me.life<=0)return;
+  if(gameMode==="shoot"&&foe.life<=0)return;
   if(weapon==="spear"){tryThrust(now);return;}
   if(now-lastShot<190)return;
   lastShot=now;
@@ -1667,7 +2658,25 @@ function tryShoot(now){
   var camPos=camera.position.clone();
   var wallDist=rayWalls(camPos,camDir,90);
   var aimDist=wallDist;
-  if(foeId){var ct=rayCapsule(camPos,camDir,foe.pos);if(ct>0&&ct<aimDist)aimDist=ct;}
+  if(gameMode==="boss"&&bossPos&&!bossDead){
+    var coreP=bossCorePos(new THREE.Vector3());
+    var toCore=coreP.clone().sub(camPos);
+    var coreT=toCore.dot(camDir);
+    var coreDist=coreT>0?camPos.clone().addScaledVector(camDir,coreT)
+      .distanceTo(coreP):1e9;
+    var bodyC=bossPos.clone();bodyC.y+=1.5*bossDef().scale;
+    var toBody=bodyC.clone().sub(camPos);
+    var bodyT=toBody.dot(camDir);
+    var bodyDist=bodyT>0?camPos.clone().addScaledVector(camDir,bodyT)
+      .distanceTo(bodyC):1e9;
+    var weak=coreT>0&&coreT<wallDist&&coreDist<.48*bossDef().scale;
+    var bodyHit=bodyT>0&&bodyT<wallDist&&bodyDist<1.35*bossDef().scale;
+    if(weak||bodyHit){
+      aimDist=Math.min(aimDist,weak?coreT:bodyT);
+      if(role==="host")applyBossHit(weak,"host");
+      else send({t:"bosshit",weak:weak?1:0,round:round});
+    }
+  }else if(foeId){var ct=rayCapsule(camPos,camDir,foe.pos);if(ct>0&&ct<aimDist)aimDist=ct;}
   var aimPoint=camPos.clone().addScaledVector(camDir,Math.max(aimDist,.6));
   // 2) bullet leaves the muzzle and converges on the aim point
   var origin=new THREE.Vector3();muzzleLocal.getWorldPosition(origin);
@@ -1684,6 +2693,1453 @@ function tryShoot(now){
   muzzleLight.position.copy(origin);muzzleLight.color.set(0xffc46b);muzzleLight.intensity=16;
   burst(origin,0xffd23f,5,1.1,.22,.13);
   sShoot(1);
+}
+
+/* ============ mode logic: boxing / sumo / snow / tug / daruma / bike ============
+   Melee and snowball hits are victim-authoritative (like the spear):
+   the attacker sends origin/direction, the victim judges reach, cover,
+   guard and dodge on their own side and reports the result. Ring-out,
+   rope position, daruma phases and race finish are host-authoritative
+   and broadcast as verdicts, so both sides always agree on the winner. */
+function modeStatusText(){
+  switch(gameMode){
+    case "box":return "🥊 近づいてパンチ！ガードは長押し";
+    case "sumo":return "🤼 押し出せ！土俵際は踏ん張れ";
+    case "snow":return "❄️ 雪玉を作って投げよう！";
+    case "tug":return "🪢 連打＋タイミングで引け！";
+    case "daruma":return role===oniRole?"👹 鬼！クリックで振り向く":"🏃 止まれと言われたら止まれ！";
+    case "bike":return "🚴 ペダル連打！2周でゴール";
+    case "boss":return "🐲 弱点を狙って2人で倒せ！";
+    case "melon":return "🍉 指示を聞いて割ろう！";
+    case "eat":return "🍜 噛むタイミングと水が大事！";
+    case "toilet":return "🚽 洗剤→待つ→ブラシ→シャワー！";
+    case "treasure":return "🗺️ 探知機を頼りに掘れ！";
+    default:return weaponLabel()+"でたたかえ！";
+  }
+}
+function fmtTime(ms){
+  var sec=Math.max(0,ms/1000),m=Math.floor(sec/60),ss=(sec-m*60).toFixed(1);
+  return m+":"+(ss<10?"0":"")+ss;
+}
+function updateModeHud(){
+  var el=$("modeHud");if(!el)return;
+  var t="";
+  if(gameMode==="box")t="🥊 あなた "+me.life+" - "+foe.life+" あいて";
+  else if(gameMode==="sumo"){
+    var d=Math.hypot(me.pos.x,me.pos.z);
+    t=d>4.9?"⚠️ 土俵際！踏ん張れ！":"🤼 バランス あなた "+me.life+" - "+foe.life+" あいて";
+  }
+  else if(gameMode==="snow")t="❄️ 雪玉 ×"+snowCount+(making?"　作っています…":(snowCount===0?"　長押しで作って！":""));
+  else if(gameMode==="tug"){
+    var bars=Math.round(clamp((ropePos+100)/200,0,1)*10),bar="";
+    for(var i=0;i<=10;i++)bar+=(i===bars?"🚩":"―");
+    t="🪢 "+bar;
+  }
+  else if(gameMode==="daruma"){
+    t=(role===oniRole?"👹 あなたが鬼":"🏃 あなたは進む側")
+      +"　"+(darumaPhase==="turn"?"止まれ！！":(darumaPhase==="chant"?"だるまさんがころんだ…":""))
+      +"　ミス "+strikes+"/3";
+  }
+  else if(gameMode==="toilet"){
+    var nt=nearestToilet();
+    t="🚽 ピカピカ あなた "+toiletScore[role]+" - "+toiletScore[role==="host"?"guest":"host"]
+      +" あいて"+(nt?"　"+toiletStageLabel(nt):"　トイレに近づいて");
+  }
+  else if(gameMode==="treasure"){
+    var left=digSpots.filter(function(sp){return !sp.dug;}).length;
+    t="🗺️ 探知機 "+Math.round(signalLevel*100)+"%　残りの山 "+left
+      +(diggingId>=0?"　掘ってる…":"");
+  }
+  else if(gameMode==="eat"){
+    var ef=eatFood();
+    t="🍜 "+(eatPlate+1)+"皿目 "+ef.icon+ef.name
+      +"　あなた "+Math.floor(eatProg/5)+"% - "+Math.floor(foeProg*20)+"% あいて"
+      +(eatHeat>65?"　🔥熱い！":(eatSpice>65?"　🌶️辛い！":""))
+      +(eatFull>75?"　満腹…":"");
+  }
+  else if(gameMode==="melon"){
+    var elapsed=state==="playing"&&melonTurn>0?performance.now()-melonStartAt:0;
+    t="🍉 "+melonTurn+"人目　"+(role===melonAttacker?"🙈 目隠し中":"📣 指示中")
+      +"　"+fmtTime(elapsed)+" / 1:00";
+  }
+  else if(gameMode==="boss"){
+    var bd=bossDef();
+    t=bd.icon+" "+bd.name+"（難易度"+bossDiff+"）HP "+bossHp+"/"+bossMaxHp
+      +(me.life<=0?"　倒れた…応援！":"");
+  }
+  else if(gameMode==="bike"){
+    var lap=Math.min(2,Math.floor(bikeProg)+1);
+    var rank=bikeProg>=foeProg?"1位":"2位";
+    t="🚴 "+lap+"周目　"+rank+"　"+fmtTime(state==="playing"?performance.now()-raceStartAt:0)
+      +"　脚 "+Math.round(bikeStamina)
+      +(bikeDraft?"　風除け中":"")
+      +(performance.now()<bikeSpurtUntil?"　スパート！":"")
+      +(performance.now()<fallUntil?"　💫 転倒！":"");
+  }
+  if(el.textContent!==t)el.textContent=t;
+  var fill=$("gaugeFill"),lab=$("gaugeLab"),needle=$("gaugeNeedle");
+  if(fill){
+    if(gameMode==="snow"){
+      fill.style.width=(making?makeProg*100:snowCount/6*100)+"%";
+      lab.textContent=making?"❄️ 雪玉を作っています…":"❄️ 雪玉 "+snowCount+" / 6（長押しで作る）";
+    }else if(gameMode==="tug"){
+      fill.style.width=((ropePos+100)/2)+"%";
+      lab.textContent="タイミング！針が黄色ゾーンで引くと強い";
+      var ph=(performance.now()%1100)/1100;
+      var tri=ph<.5?ph*2:2-ph*2;
+      needle.style.left=(tri*100)+"%";
+    }else if(gameMode==="bike"){
+      fill.style.width=clamp(bikeSpeed/15*100,0,100)+"%";
+      lab.textContent="スピード "+Math.round(bikeSpeed*3.6)+" km/h";
+    }else if(gameMode==="toilet"){
+      var ph3=(performance.now()%1100)/1100;
+      var tri3=ph3<.5?ph3*2:2-ph3*2;
+      needle.style.left=(tri3*100)+"%";
+      fill.style.width=(toiletScore[role]/3*100)+"%";
+      lab.textContent="道具："+({spray:"🧴 洗剤",brush:"🪥 ブラシ（針が黄色で強い）",rinse:"🚿 シャワー"}[toiletTool]);
+    }else if(gameMode==="treasure"){
+      fill.style.width=(diggingId>=0?digProg*100:signalLevel*100)+"%";
+      lab.textContent=diggingId>=0?"⛏️ 掘っています…":"📡 探知機 "+Math.round(signalLevel*100)+"%";
+    }else if(gameMode==="eat"){(performance.now()%1100)/1100;
+      var tri2=ph2<.5?ph2*2:2-ph2*2;
+      needle.style.left=(tri2*100)+"%";
+      fill.style.width=eatChewed+"%";
+      lab.textContent="口 "+Math.round(eatMouth)+"　噛み "+Math.round(eatChewed)
+        +"　満腹 "+Math.round(eatFull)+"　熱さ "+Math.round(eatHeat)
+        +"　辛さ "+Math.round(eatSpice)+"（針が黄色で噛む！）";
+    }else if(gameMode==="boss"){
+      fill.style.width=(bossMaxHp?bossHp/bossMaxHp*100:100)+"%";
+      lab.textContent=bossDef().icon+" "+bossDef().name+" HP "+bossHp+" / "+bossMaxHp;
+    }
+  }
+}
+function punchSpec(side){
+  if(gameMode==="sumo")return side==="R"
+    ?{dmg:2,cd:980,cost:24,reach:2.35,slow:720,knock:9.5}
+    :{dmg:1,cd:500,cost:10,reach:2.65,slow:380,knock:6.8};
+  return PUNCH[side];
+}
+function tiredFeedback(now){
+  if(now-lastTiredAt>700){lastTiredAt=now;tone(220,160,.15,"square",.07);
+    setStatus("スタミナが足りない！");}
+}
+function tryPunch(now,side){
+  if(state!=="playing"||confirmOpen||me.life<=0||foe.life<=0)return;
+  if(guarding||now<stunUntil)return;
+  if(now<punchReadyAt)return;
+  var spec=punchSpec(side);
+  if(stamina<spec.cost){tiredFeedback(now);return;}
+  audio();
+  stamina-=spec.cost;lastStamUseAt=now;updateStaminaUI();
+  punchAnimAt=now;punchSide=side;
+  punchReadyAt=now+spec.cd;punchSlowUntil=now+spec.slow;
+  var camDir=new THREE.Vector3();camera.getWorldDirection(camDir);
+  var camPos=camera.position.clone();
+  shotSeq++;
+  send({t:"punch",id:shotSeq,side:side,mode:gameMode,
+    o:[Math.round(camPos.x*1000)/1000,Math.round(camPos.y*1000)/1000,Math.round(camPos.z*1000)/1000],
+    d:[Math.round(camDir.x*1000)/1000,Math.round(camDir.y*1000)/1000,Math.round(camDir.z*1000)/1000]});
+  /* small lunge so closing the last step feels connected */
+  var fwd=new THREE.Vector3(-Math.sin(me.yaw),0,-Math.cos(me.yaw));
+  knockVel.addScaledVector(fwd,side==="R"?1.5:1.0);
+  recoil=side==="R"?.55:.35;shake=Math.min(shake+.1,1);
+  sPunch(1,side==="R");
+}
+var lastFoePunchAt=0;
+function handleFoePunch(d){
+  if(gameMode!=="box"&&gameMode!=="sumo")return;
+  if(state!=="playing"&&state!=="countdown")return;
+  if(!d.o||!d.d)return;
+  var now=performance.now();
+  var key=d.from+":p"+d.id;
+  if(seenShots[key])return;
+  seenShots[key]=now;
+  if(now-lastFoePunchAt<280)return;
+  lastFoePunchAt=now;
+  var side=d.side==="R"?"R":"L",spec=punchSpec(side);
+  var o=new THREE.Vector3(d.o[0],d.o[1],d.o[2]);
+  var dir=new THREE.Vector3(d.d[0],d.d[1],d.d[2]).normalize();
+  var ref=foe.buf.length?foe.buf[foe.buf.length-1]:foe.pos;
+  if(o.distanceTo(_v1.set(ref.x,1.2,ref.z))>2.6)return;
+  foePunchAt=now;foePunchSide=side;
+  var dist=o.distanceTo(me.pos);
+  sPunch(clamp(1.1-dist/12,.08,1),side==="R");
+  if(state!=="playing"||me.life<=0)return;
+  if(!spearHitTest(o,dir,rewindPos(),spec.reach))return; // whiff: nothing flies
+  var hitPos=me.pos.clone().setY(1.25);
+  /* dodge i-frames (boxing) */
+  if(gameMode==="box"&&now<dodgeUntil){
+    send({t:"hitme",id:d.id,life:me.life,evaded:1});
+    setStatus("回避した！");
+    burst(hitPos,0xffffff,16,2,.4,.2);
+    return;
+  }
+  /* knock direction: away from attacker; sumo throw twists sideways */
+  var away=me.pos.clone().sub(foe.pos).setY(0);
+  if(away.lengthSq()<.01)away.set(dir.x,0,dir.z);
+  away.normalize();
+  if(gameMode==="sumo"&&side==="R"){
+    var ang=.85,ca=Math.cos(ang),sa=Math.sin(ang);
+    away.set(away.x*ca-away.z*sa,0,away.x*sa+away.z*ca);
+  }
+  /* guard / 踏ん張り: must be facing the attacker */
+  var myFwd=new THREE.Vector3(-Math.sin(me.yaw),0,-Math.cos(me.yaw));
+  var toFoe=foe.pos.clone().sub(me.pos).setY(0).normalize();
+  var facing=myFwd.dot(toFoe)>.3;
+  if(guarding&&facing){
+    var cost=gameMode==="sumo"?(side==="R"?30:18):(side==="R"?26:17);
+    stamina-=cost;lastStamUseAt=now;
+    var dmg=0;
+    if(gameMode==="sumo"&&side==="R")dmg=1; // throw partly gets through 踏ん張り
+    knockVel.addScaledVector(away,spec.knock*.24);
+    sBlock();
+    burst(hitPos,0x2fd6b5,22,2.4,.45,.22);
+    spawnRing(hitPos,0x2fd6b5,1.9,.4);
+    shake=Math.min(shake+.35,1.2);
+    var broke=stamina<=0;
+    if(broke){
+      stamina=0;guarding=false;stunUntil=now+(gameMode==="sumo"?900:1300);
+      sBreak();
+      bigMsg(gameMode==="sumo"?"踏ん張り崩れ！":"ガードブレイク！","無防備だ！",1300);
+      if(gameMode==="sumo")dmg=Math.max(dmg,1);
+    }else{
+      setStatus(gameMode==="sumo"?"踏ん張った！":"ガードした！");
+    }
+    updateStaminaUI();
+    if(dmg>0){
+      send({t:"hitme",id:d.id,life:Math.max(0,me.life-dmg),dmg:dmg,blocked:1,brk:broke?1:0});
+      damageMe(dmg,gameMode==="sumo"?"投げられてしまった…":"ライフが0になってしまった…");
+    }else{
+      send({t:"hitme",id:d.id,life:me.life,blocked:1,brk:broke?1:0});
+    }
+    return;
+  }
+  /* clean hit */
+  knockVel.addScaledVector(away,spec.knock);
+  burst(hitPos,gameMode==="sumo"?0xffd23f:0xff9ec2,26,2.8,.55,.24);
+  spawnRing(hitPos,0xffd23f,2.1,.45);
+  send({t:"hitme",id:d.id,life:Math.max(0,me.life-spec.dmg),dmg:spec.dmg});
+  damageMe(spec.dmg,gameMode==="sumo"
+    ?(side==="R"?"投げられて倒れた…":"突っ張られて倒れた…")
+    :(side==="R"?"強い右でダウン…":"パンチでダウン…"));
+}
+/* ---- snowballs ---- */
+function spawnSnowball(origin,vel,mine,id){
+  var mesh=new THREE.Mesh(new THREE.SphereGeometry(.15,16,12),mat(0xffffff,.9));
+  mesh.castShadow=true;mesh.position.copy(origin);scene.add(mesh);
+  var halo=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xbfe9ff,
+    transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));
+  halo.scale.setScalar(.45);mesh.add(halo);
+  snowballs.push({pos:origin.clone(),vel:vel.clone(),mesh:mesh,mine:mine,id:id,life:4});
+}
+function tryThrowSnow(now){
+  if(state!=="playing"||confirmOpen||making||me.life<=0||foe.life<=0)return;
+  if(now-lastThrowAt<450)return;
+  if(snowCount<=0){tiredFeedback(now);setStatus("雪玉がない！長押しで作って！");return;}
+  audio();
+  lastThrowAt=now;snowCount--;updateModeHud();
+  var camDir=new THREE.Vector3();camera.getWorldDirection(camDir);
+  var origin=camera.position.clone().addScaledVector(camDir,.7);
+  origin.y-=.08;
+  var vel=camDir.clone().multiplyScalar(26);vel.y+=3.2; // lobbed arc
+  snowSeq++;
+  var id=round+":"+snowSeq;
+  spawnSnowball(origin,vel,true,id);
+  send({t:"snow",id:id,round:round,
+    o:[Math.round(origin.x*1000)/1000,Math.round(origin.y*1000)/1000,Math.round(origin.z*1000)/1000],
+    v:[Math.round(vel.x*1000)/1000,Math.round(vel.y*1000)/1000,Math.round(vel.z*1000)/1000]});
+  recoil=.5;sThrow();
+}
+function handleFoeSnow(d){
+  if(gameMode!=="snow"||state!=="playing"||d.round!==round||!d.o||!d.v)return;
+  if(seenSnow[d.id])return;
+  var o=new THREE.Vector3(d.o[0],d.o[1],d.o[2]);
+  var v=new THREE.Vector3(d.v[0],d.v[1],d.v[2]);
+  if(v.length()>34)return;
+  var ref=foe.buf.length?foe.buf[foe.buf.length-1]:foe.pos;
+  if(o.distanceTo(_v1.set(ref.x,1.2,ref.z))>5)return;
+  seenSnow[d.id]=Date.now();
+  spawnSnowball(o,v,false,d.id);
+  sThrow();
+}
+function updateSnowballs(dt){
+  for(var i=snowballs.length-1;i>=0;i--){
+    var b=snowballs[i],prev=b.pos.clone();
+    b.vel.y-=12*dt;
+    b.pos.addScaledVector(b.vel,dt);
+    b.mesh.position.copy(b.pos);
+    b.life-=dt;
+    var dead=b.life<=0||b.pos.y<=.12;
+    if(!dead&&segBox(prev,b.pos)>=0)dead=true;
+    if(dead){
+      burst(b.pos.clone().setY(Math.max(b.pos.y,.2)),0xffffff,18,2,.45,.2);
+      burst(b.pos.clone().setY(Math.max(b.pos.y,.2)),0xbfe9ff,10,1.4,.4,.16);
+      scene.remove(b.mesh);snowballs.splice(i,1);continue;
+    }
+    if(!b.mine&&state==="playing"&&me.life>0&&segCapsule(prev,b.pos,me.pos)){
+      burst(me.pos.clone().setY(1.3),0xffffff,30,2.8,.55,.24);
+      send({t:"hitme",id:b.id,life:Math.max(0,me.life-1),dmg:1});
+      scene.remove(b.mesh);snowballs.splice(i,1);
+      damageMe(1,"雪玉が当たってしまった…");
+      continue;
+    }
+    if(b.mine&&foeId&&segCapsule(prev,b.pos,foe.pos))
+      burst(b.pos.clone(),0xffffff,12,1.8,.4,.2);
+  }
+}
+/* ---- host verdicts (ring-out / rope / daruma / race) ---- */
+function hostVerdict(winner,reason){
+  if(role!=="host"||verdictSent||state!=="playing")return;
+  verdictSent=true;
+  send({t:"verdict",round:round,winner:winner,reason:reason});
+  if(winner==="draw")endRound(false,reason,true);
+  else if(winner==="coop-win")endRound(true,reason);
+  else if(winner==="coop-lose")endRound(false,reason);
+  else endRound(winner==="host",reason);
+}
+function handleVerdict(d){
+  if(role!=="guest"||d.round!==round||state!=="playing")return;
+  if(d.winner==="draw")endRound(false,d.reason,true);
+  else if(d.winner==="coop-win")endRound(true,d.reason);
+  else if(d.winner==="coop-lose")endRound(false,d.reason);
+  else endRound(d.winner==="guest",d.reason);
+}
+/* ---- tug ---- */
+function tugQuality(now){
+  var ph=(now%1100)/1100,tri=ph<.5?ph*2:2-ph*2;
+  if(tri>=.62&&tri<=.82)return 1;
+  if(tri>=.5&&tri<=.92)return .55;
+  return .28;
+}
+function tryPull(now){
+  if(state!=="playing"||confirmOpen)return;
+  if(now-lastPullAt<170)return;
+  lastPullAt=now;pullAnimAt=now;audio();
+  var q=tugQuality(now);
+  var power=(.45+q*1.05);
+  if(stamina>=7){stamina-=7;lastStamUseAt=now;}
+  else power*=.35;
+  updateStaminaUI();
+  sPunch(.8,q>=1);
+  if(q>=1)setStatus("ナイス！ぐっと引いた！");
+  send({t:"pull",p:Math.round(power*100)/100,round:round});
+  if(role==="host"){
+    ropePos=clamp(ropePos-power*2.3,-100,100);
+    if(ropePos<=-100)hostVerdict("host","旗を引き寄せた！");
+  }
+  updateModeHud();
+}
+function handlePull(d){
+  if(gameMode!=="tug"||d.round!==round)return;
+  foePullAt=performance.now();
+  if(role==="host"&&state==="playing"){
+    var p=clamp(d.p||0,0,2);
+    ropePos=clamp(ropePos+p*2.3,-100,100);
+    if(ropePos>=100)hostVerdict("guest","旗を引き寄せられた…");
+    sendState(false);
+  }
+}
+/* ---- daruma ---- */
+function hostDarumaPhase(phase){
+  if(role!=="host")return;
+  darumaPhase=phase;darumaPhaseAt=performance.now();
+  send({t:"daruma",phase:phase,strikes:strikes,round:round});
+  applyDarumaPhase(phase);
+}
+function applyDarumaPhase(phase){
+  darumaPhase=phase;darumaPhaseAt=performance.now();
+  if(phase==="turn"){
+    turnGraceUntil=performance.now()+220;
+    bigMsg("止まれ！！","動いたらスタートに戻るよ",1100);sBeep(true);
+  }else if(phase==="chant"){
+    bigMsg("だるまさんが…","ころんだ！の間に進め",1200);sBeep(false);
+  }
+  syncDarumaHearts();updateModeHud();
+}
+function syncDarumaHearts(){
+  if(gameMode!=="daruma")return;
+  if(role===oniRole){foe.life=Math.max(0,3-strikes);me.life=3;}
+  else{me.life=Math.max(0,3-strikes);foe.life=3;}
+  updateHearts();
+}
+function darumaCaught(){
+  if(gameMode!=="daruma"||state!=="playing"||role===oniRole)return;
+  strikes++;
+  sBreak();
+  bigMsg("動いた！",strikes>=3?"3回目…脱落！":"スタートに戻るよ（"+strikes+"/3）",1500);
+  /* back to the start line */
+  me.pos.set(-14,0,0);me.yaw=-Math.PI/2;knockVel.set(0,0,0);
+  syncDarumaHearts();
+  if(role==="host"){
+    if(strikes>=3)hostVerdict("guest","3回動いて脱落…");
+    else hostDarumaPhase("chant");
+  }else{
+    send({t:"caught",strikes:strikes,round:round});
+    darumaPhase="wait";
+  }
+}
+function handleCaught(d){
+  if(role!=="host"||gameMode!=="daruma"||d.round!==round||state!=="playing")return;
+  strikes=clamp(d.strikes||strikes+1,0,3);
+  syncDarumaHearts();
+  if(strikes>=3)hostVerdict("host","相手が3回動いて脱落！");
+  else hostDarumaPhase("chant");
+}
+function tryTurn(now){
+  if(gameMode!=="daruma"||state!=="playing"||role!==oniRole)return;
+  if(darumaPhase!=="chant"||now-darumaPhaseAt<900)return;
+  audio();
+  if(role==="host")hostDarumaPhase("turn");
+  else send({t:"turn",round:round});
+}
+/* ---- bike ---- */
+function bikePoint(theta,lane,out){
+  out.set(Math.cos(theta)*(13+lane),0,Math.sin(theta)*(9+lane*.7));
+  return out;
+}
+function tryPedal(now){
+  if(state!=="playing"||confirmOpen||now<fallUntil)return;
+  if(now-lastPedalAt<130)return;
+  var interval=now-lastPedalAt;
+  lastPedalAt=now;pedalAnimAt=now;audio();
+  /* rhythm beats mashing: a steady ~300ms cadence is strongest */
+  var power=interval<190?.45:(interval>=240&&interval<=470?1.45:1.0);
+  if(bikeDraft)power*=1.4;
+  if(performance.now()<bikeSpurtUntil)power*=1.35;
+  if(power>1.2&&bikeSpeed>3)setStatus("いいリズム！");
+  bikeSpeed=Math.min(15,bikeSpeed+1.15*power);
+  tone(300+bikeSpeed*30,200,.07,"triangle",.05);
+}
+function bikeFall(now,reason){
+  fallUntil=now+1300;bikeSpeed=0;contactReadyAt=now+1600;
+  shake=Math.min(shake+1,1.5);sBreak();
+  bigMsg("転倒！",reason,1100);
+  burst(me.pos.clone().setY(.6),0xffd23f,26,2.6,.6,.24);
+}
+
+/* ============ boss co-op ============
+   Complex multi-part bosses (never a plain sphere): layered body,
+   head, ears/horns, wings, arms, tail/tentacles and a glowing weak
+   core. They fly/hop/swoop with per-boss movement patterns, switch
+   target randomly between the two players, and unlock more attack
+   kinds at higher difficulty. Host simulates the boss and broadcasts
+   its state + attacks; each player judges boss bullets against
+   themselves. Gun only, no revival: a downed player spectates. */
+var BOSSES=[
+ {name:"ぷるぷるスライムキング",icon:"👑",body:0x7fe3a8,accent:0x2fbf71,belly:0xd8ffe8,pattern:"hop",gear:"crown",scale:1.0},
+ {name:"ゆきだるま大将",icon:"⛄",body:0xffffff,accent:0x3f6fd8,belly:0xeaf6ff,pattern:"hop",gear:"snowman",scale:1.05},
+ {name:"きのこまじん",icon:"🍄",body:0xffb7a5,accent:0xe23d3d,belly:0xfff0d6,pattern:"hover",gear:"mushroom",scale:1.05},
+ {name:"うみべタコさん",icon:"🐙",body:0xff9ec2,accent:0xd63d7c,belly:0xffd3e4,pattern:"swim",gear:"octopus",scale:1.1},
+ {name:"もふもふクマさん",icon:"🐻",body:0xc98a5a,accent:0x8a5a2f,belly:0xffe8c9,pattern:"charge",gear:"bear",scale:1.2},
+ {name:"かぼちゃゴースト",icon:"🎃",body:0xff9e3d,accent:0x5a4a8a,belly:0xffd29a,pattern:"float",gear:"ghost",scale:1.1},
+ {name:"ロボットペンギン",icon:"🐧",body:0x4a5a7a,accent:0x2fd6e8,belly:0xffffff,pattern:"strafe",gear:"robot",scale:1.1},
+ {name:"ほしぞらドラゴン",icon:"🐲",body:0x5a6fd8,accent:0xffd23f,belly:0xbcd7ff,pattern:"fly",gear:"dragon",scale:1.3},
+ {name:"さくらキツネ",icon:"🦊",body:0xffa64d,accent:0xf24e8a,belly:0xfff3e0,pattern:"blink",gear:"fox",scale:1.15},
+ {name:"にじいろユニコーン",icon:"🦄",body:0xffffff,accent:0xff8fd8,belly:0xffe8f6,pattern:"fly",gear:"unicorn",scale:1.3}
+];
+function bossDef(){return BOSSES[clamp(bossDiff,1,10)-1];}
+function buildBoss(diff){
+  if(boss){scene.remove(boss);boss=null;}
+  var d=BOSSES[clamp(diff,1,10)-1];
+  var g=new THREE.Group(),body=new THREE.Group();g.add(body);
+  var bm=mat(d.body,.55),am=mat(d.accent,.5),belly=mat(d.belly,.7),
+      white=mat(0xffffff,.45),dark=mat(0x2b2135,.35);
+  function add(geo,m,x,y,z,sx,sy,sz,rz,rx){
+    var mesh=new THREE.Mesh(geo,m);
+    mesh.position.set(x,y,z);mesh.scale.set(sx||1,sy||1,sz||1);
+    if(rz)mesh.rotation.z=rz;if(rx)mesh.rotation.x=rx;
+    mesh.castShadow=true;body.add(mesh);return mesh;
+  }
+  var S=new THREE.SphereGeometry(1,26,20);
+  add(S,bm,0,1.15,0,.95,1.05,.88);                    // torso
+  add(S,belly,0,1.0,.52,.62,.78,.42);                // belly
+  add(S,bm,0,2.35,.08,.68,.62,.64);                  // head
+  add(S,belly,0,2.18,.55,.42,.32,.3);                // muzzle
+  [-1,1].forEach(function(sd){
+    add(S,dark,.26*sd,2.48,.62,.11,.15,.07);         // eyes
+    add(S,white,.30*sd,2.56,.68,.04,.04,.03);
+    add(S,mat(0xff9ec2,.8),.48*sd,2.24,.5,.15,.1,.06); // cheeks
+    var arm=add(new THREE.CapsuleGeometry(.17,.62,6,12),bm,1.02*sd,1.35,.15,1,1,1,.55*sd);
+    arm.name="arm"+sd;
+    add(S,bm,1.32*sd,.92,.28,.24,.24,.24);           // hands
+    add(S,am,.42*sd,.18,.18,.3,.18,.44);             // feet
+  });
+  add(S,mat(0xe7548c,.5),0,2.3,.82,.09,.07,.06);     // nose
+  /* weak core on the chest */
+  var core=new THREE.Mesh(new THREE.OctahedronGeometry(.30),
+    new THREE.MeshStandardMaterial({color:0xffd23f,emissive:0xff9900,
+      emissiveIntensity:1.6,roughness:.25,metalness:.2}));
+  core.position.set(0,1.45,.88);core.name="core";body.add(core);
+  var coreRing=new THREE.Mesh(new THREE.TorusGeometry(.42,.05,10,28),
+    new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.85,
+      blending:THREE.AdditiveBlending,depthWrite:false}));
+  coreRing.position.copy(core.position);coreRing.name="coreRing";body.add(coreRing);
+  var wings=[],tails=[];
+  function wing(sd,color){
+    var w=new THREE.Group();w.position.set(.75*sd,1.9,-.45);
+    var m1=new THREE.Mesh(new THREE.ConeGeometry(.55,1.7,10),mat(color,.6));
+    m1.position.set(.75*sd,.25,0);m1.rotation.z=sd*1.85;m1.scale.z=.28;m1.castShadow=true;w.add(m1);
+    var m2=new THREE.Mesh(new THREE.ConeGeometry(.4,1.25,10),mat(color,.6));
+    m2.position.set(.62*sd,-.28,-.05);m2.rotation.z=sd*2.25;m2.scale.z=.28;w.add(m2);
+    w.name="wing"+sd;body.add(w);wings.push(w);return w;
+  }
+  function tailSegs(color,n,len,r){
+    var prev=new THREE.Group();prev.position.set(0,.95,-.8);body.add(prev);
+    for(var i=0;i<n;i++){
+      var seg=new THREE.Group();seg.position.z=i===0?0:-len;
+      var m=new THREE.Mesh(new THREE.SphereGeometry(r*(1-i*.13),16,12),mat(color,.6));
+      m.position.z=-len/2;m.castShadow=true;seg.add(m);
+      prev.add(seg);tails.push(seg);prev=seg;
+    }
+    return prev;
+  }
+  if(d.gear==="crown"){
+    var crown=new THREE.Group();crown.position.y=3.02;body.add(crown);
+    var band=new THREE.Mesh(new THREE.CylinderGeometry(.42,.46,.3,14),mat(0xffd23f,.35));
+    band.castShadow=true;crown.add(band);
+    for(var ci=0;ci<5;ci++){
+      var spike=new THREE.Mesh(new THREE.ConeGeometry(.11,.34,8),mat(0xffd23f,.35));
+      var ca=ci/5*Math.PI*2;
+      spike.position.set(Math.cos(ca)*.38,.3,Math.sin(ca)*.38);crown.add(spike);
+    }
+    var jewel=new THREE.Mesh(new THREE.OctahedronGeometry(.14),
+      new THREE.MeshStandardMaterial({color:0xff4f8b,emissive:0xcc2266,emissiveIntensity:.8}));
+    jewel.position.set(0,0,.46);crown.add(jewel);
+    add(S,bm,0,.45,0,1.05,.55,.95); // slime skirt
+  }else if(d.gear==="snowman"){
+    add(new THREE.CylinderGeometry(.46,.46,.12,18),dark,0,2.98,0);
+    add(new THREE.CylinderGeometry(.34,.34,.5,18),dark,0,3.28,0);
+    var carrot=add(new THREE.ConeGeometry(.09,.55,10),mat(0xff7a2f,.6),0,2.3,.95,1,1,1,0,Math.PI/2);
+    [-1,1].forEach(function(sd){
+      var stick=add(new THREE.CylinderGeometry(.035,.035,1.1,8),mat(0x8a5a2f,.8),
+        1.25*sd,1.65,.1,1,1,1,1.1*sd);
+    });
+    add(S,am,0,1.75,.78,.1,.1,.06);add(S,am,0,1.35,.9,.1,.1,.06);
+  }else if(d.gear==="mushroom"){
+    var cap=add(S,am,0,2.95,0,.95,.55,.95);
+    [[-.45,3.28,.3],[.4,3.34,-.15],[.05,3.42,.45],[-.2,3.3,-.5]].forEach(function(p){
+      add(S,white,p[0],p[1],p[2],.16,.08,.16);
+    });
+    tailSegs(d.accent,3,.4,.22);
+  }else if(d.gear==="octopus"){
+    for(var ti=0;ti<6;ti++){
+      var ta=(ti/6)*Math.PI*2;
+      var tent=new THREE.Group();
+      tent.position.set(Math.cos(ta)*.72,.55,Math.sin(ta)*.72);
+      for(var tj=0;tj<3;tj++){
+        var segm=new THREE.Mesh(new THREE.SphereGeometry(.20-tj*.045,14,10),bm);
+        segm.position.set(Math.cos(ta)*tj*.22,-tj*.24,Math.sin(ta)*tj*.22);
+        segm.castShadow=true;tent.add(segm);
+      }
+      tent.name="tent"+ti;body.add(tent);tails.push(tent);
+    }
+    var bow=new THREE.Mesh(new THREE.TorusGeometry(.2,.07,8,18),am);
+    bow.position.set(.45,2.95,.2);bow.rotation.x=.6;body.add(bow);
+  }else if(d.gear==="bear"){
+    [-1,1].forEach(function(sd){
+      add(S,bm,.5*sd,2.92,0,.24,.24,.16);
+      add(S,belly,.5*sd,2.92,.1,.13,.13,.08);
+      add(new THREE.ConeGeometry(.09,.3,8),white,.16*sd,2.02,.72,1,1,1,Math.PI,0);
+    });
+    tailSegs(d.body,2,.35,.26);
+  }else if(d.gear==="ghost"){
+    for(var gi=0;gi<7;gi++){
+      var ga=gi/7*Math.PI*2;
+      add(new THREE.ConeGeometry(.22,.75,10),am,
+        Math.cos(ga)*.78,.28,Math.sin(ga)*.78,1,1,1,0,Math.PI);
+    }
+    var stem=add(new THREE.CylinderGeometry(.09,.13,.45,10),mat(0x2fbf71,.7),0,3.12,0,1,1,1,.25);
+    wing(-1,0x8a7ad0);wing(1,0x8a7ad0);
+  }else if(d.gear==="robot"){
+    add(new THREE.ConeGeometry(.16,.5,12),mat(0xffa64d,.5),0,2.28,.88,1,1,1,0,Math.PI/2);
+    var antenna=add(new THREE.CylinderGeometry(.03,.03,.55,8),am,0,3.2,0);
+    var bulb=new THREE.Mesh(new THREE.SphereGeometry(.12,14,10),
+      new THREE.MeshStandardMaterial({color:0x2fd6e8,emissive:0x1199bb,emissiveIntensity:1.4}));
+    bulb.position.y=3.55;bulb.name="bulb";body.add(bulb);
+    [-1,1].forEach(function(sd){
+      var flip=add(new THREE.ConeGeometry(.24,1.0,10),bm,1.05*sd,1.5,0,1,1,.4,.5*sd);
+      flip.name="arm"+sd;
+    });
+    var panel=add(new THREE.BoxGeometry(.55,.4,.08),dark,0,.72,.82);
+    [.72].forEach(function(){});
+    [-.15,0,.15].forEach(function(px,i){
+      var lamp=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),
+        new THREE.MeshStandardMaterial({color:[0xff4f8b,0xffd23f,0x2fd6b5][i],
+          emissive:[0xff4f8b,0xffd23f,0x2fd6b5][i],emissiveIntensity:1.2}));
+      lamp.position.set(px,.72,.88);body.add(lamp);
+    });
+  }else if(d.gear==="dragon"||d.gear==="unicorn"){
+    wing(-1,d.gear==="dragon"?0x8a7ad0:0xffc2dc);
+    wing(1,d.gear==="dragon"?0x8a7ad0:0xffc2dc);
+    if(d.gear==="dragon"){
+      [-1,1].forEach(function(sd){
+        add(new THREE.ConeGeometry(.11,.55,10),mat(0xffd23f,.4),.34*sd,3.05,-.05,1,1,1,-.35*sd);
+        add(new THREE.ConeGeometry(.07,.26,8),white,.18*sd,2.02,.74,1,1,1,Math.PI,0);
+      });
+      var tip=tailSegs(d.body,5,.42,.30);
+      var spade=new THREE.Mesh(new THREE.ConeGeometry(.3,.7,4),am);
+      spade.position.z=-.5;spade.rotation.x=-Math.PI/2;tip.add(spade);
+      for(var di=0;di<4;di++)
+        add(new THREE.ConeGeometry(.12,.4,8),am,0,2.1-di*.42,-.72+di*.06,1,1,1,0,-.4);
+    }else{
+      var horn=add(new THREE.ConeGeometry(.13,1.0,12),
+        new THREE.MeshStandardMaterial({color:0xffd23f,emissive:0xcc8800,
+          emissiveIntensity:.7,roughness:.3}),0,3.35,.35,1,1,1,0,.35);
+      [-1,1].forEach(function(sd){
+        add(new THREE.ConeGeometry(.15,.5,10),bm,.42*sd,3.0,0,1,1,.6,-.3*sd);
+      });
+      var maneCols=[0xff8fb8,0xffd23f,0x7fe3cf,0x9fd0ff,0xdcc6ff];
+      maneCols.forEach(function(mc,i){
+        add(S,mat(mc,.65),0,2.95-i*.34,-.42-i*.07,.3,.34,.24);
+      });
+      var tt=tailSegs(0xffc2dc,4,.4,.24);
+    }
+  }else if(d.gear==="fox"){
+    [-1,1].forEach(function(sd){
+      add(new THREE.ConeGeometry(.22,.62,10),bm,.42*sd,3.08,0,1,1,.55,-.22*sd);
+      add(new THREE.ConeGeometry(.12,.4,8),mat(0xffd3e4,.7),.42*sd,3.06,.08,1,1,.4,-.22*sd);
+    });
+    for(var fi=0;fi<3;fi++){
+      var ft=new THREE.Group();ft.position.set((fi-1)*.4,.9,-.75);body.add(ft);
+      for(var fj=0;fj<3;fj++){
+        var fm=new THREE.Mesh(new THREE.SphereGeometry(.30-fj*.05,16,12),
+          mat(fj===2?0xffffff:d.body,.65));
+        fm.position.set((fi-1)*fj*.16,fj*.34,-fj*.34);fm.castShadow=true;ft.add(fm);
+      }
+      ft.name="foxtail"+fi;tails.push(ft);
+    }
+    var flower=new THREE.Mesh(new THREE.TorusGeometry(.16,.06,8,16),mat(0xff8fb8,.6));
+    flower.position.set(.52,2.82,.35);body.add(flower);
+  }
+  body.traverse(function(o){
+    if(o.isMesh&&o.material.emissive&&o.name!=="core"&&o.name!=="bulb"){
+      o.material=o.material.clone();
+      o.material.emissive=new THREE.Color(0xff3355);
+      o.material.emissiveIntensity=0;
+    }
+  });
+  g.scale.setScalar(d.scale);
+  g.userData={body:body,wings:wings,tails:tails,core:core,coreRing:coreRing};
+  g.visible=false;
+  scene.add(g);
+  boss=g;
+  return g;
+}
+function bossCorePos(out){
+  out.copy(bossPos);out.y+=1.45*bossDef().scale;
+  var fwd=new THREE.Vector3(Math.sin(bossYaw),0,Math.cos(bossYaw));
+  out.addScaledVector(fwd,.88*bossDef().scale);
+  return out;
+}
+function resetBoss(){
+  bossDiff=selectedDiff;
+  buildBoss(bossDiff);
+  bossMaxHp=26+bossDiff*11;bossHp=bossMaxHp;
+  bossPos=new THREE.Vector3(0,1.2,-7);
+  bossTargetPos=bossPos.clone();
+  bossYaw=0;bossDead=false;bossHitFlashT=0;
+  bossTargetRole=Math.random()<.5?"host":"guest";
+  bossNextAtkAt=performance.now()+2200;
+  bossNextTargetAt=performance.now()+3000;
+  bossChargeVel=null;seenBossAtk={};
+  bossShots.forEach(function(b){scene.remove(b.mesh);});bossShots=[];
+  bossAoes.forEach(function(a){scene.remove(a.mesh);});bossAoes=[];
+  if(boss){boss.position.copy(bossPos);boss.visible=(gameMode==="boss");}
+}
+
+function bossTargetPlayerPos(){
+  var targetIsMe=(bossTargetRole===role);
+  return targetIsMe?me.pos:foe.pos;
+}
+function bossAttackKinds(){
+  var kinds=["fan"];
+  if(bossDiff>=2)kinds.push("burst");
+  if(bossDiff>=3)kinds.push("radial");
+  if(bossDiff>=4)kinds.push("charge");
+  if(bossDiff>=5)kinds.push("homing");
+  if(bossDiff>=6)kinds.push("aoe");
+  return kinds;
+}
+function spawnBossShot(origin,vel,kind,targetRole){
+  var color=kind==="homing"?0xc98bd8:0xff5f6b;
+  var mesh=new THREE.Mesh(new THREE.SphereGeometry(kind==="homing"?.24:.16,14,10),
+    new THREE.MeshBasicMaterial({color:0xffffff}));
+  var glow=new THREE.Mesh(new THREE.SphereGeometry(kind==="homing"?.4:.27,14,10),
+    new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:.5,
+      depthWrite:false,blending:THREE.AdditiveBlending}));
+  mesh.add(glow);mesh.position.copy(origin);scene.add(mesh);
+  bossShots.push({pos:origin.clone(),vel:vel.clone(),mesh:mesh,kind:kind,
+    targetRole:targetRole,life:5});
+}
+function bossFire(kind){
+  /* host decides and broadcasts; both sides simulate the projectiles */
+  var target=bossTargetPlayerPos().clone().setY(1.1);
+  var origin=bossPos.clone();origin.y+=1.6*bossDef().scale;
+  var toTarget=target.clone().sub(origin);
+  var dist=toTarget.length();toTarget.normalize();
+  var shots=[];
+  function addShot(dir,speed){
+    shots.push([dir.x*speed,dir.y*speed,dir.z*speed]);
+  }
+  if(kind==="fan"){
+    var n=4+Math.ceil(bossDiff/2),spread=.16+bossDiff*.012;
+    for(var i=0;i<n;i++){
+      var a=(i-(n-1)/2)*spread;
+      var d=toTarget.clone();
+      var ca=Math.cos(a),sa=Math.sin(a);
+      var rx=d.x*ca-d.z*sa,rz=d.x*sa+d.z*ca;
+      addShot(new THREE.Vector3(rx,d.y,rz).normalize(),17+bossDiff*.7);
+    }
+  }else if(kind==="radial"){
+    var rn=10+bossDiff*2;
+    for(var j=0;j<rn;j++){
+      var ra=j/rn*Math.PI*2+bossPhaseT;
+      addShot(new THREE.Vector3(Math.cos(ra),-.08,Math.sin(ra)).normalize(),
+        11+bossDiff*.6);
+    }
+  }else if(kind==="burst"){
+    addShot(toTarget,26+bossDiff);
+  }else if(kind==="homing"){
+    addShot(toTarget,8.5);
+  }else if(kind==="charge"){
+    var flat=target.clone().sub(bossPos).setY(0).normalize();
+    bossChargeVel=flat.multiplyScalar(10+bossDiff*.8);
+    bossChargeVel.y=-1.2;
+  }else if(kind==="aoe"){
+    var ax=target.x,az=target.z;
+    send({t:"bossaoe",x:ax,z:az,r:3.1+bossDiff*.08,round:round});
+    spawnBossAoe(ax,az,3.1+bossDiff*.08);
+  }
+  if(shots.length){
+    bossAtkSeq++;
+    send({t:"bossatk",id:bossAtkSeq,kind:kind,target:bossTargetRole,round:round,
+      o:[origin.x,origin.y,origin.z],shots:shots});
+    shots.forEach(function(v){
+      spawnBossShot(origin,new THREE.Vector3(v[0],v[1],v[2]),kind,bossTargetRole);
+    });
+  }
+  if(kind==="charge"){
+    send({t:"bosscharge",round:round});
+    tone(180,60,.5,"sawtooth",.16);
+    bigMsg("突進！","よけて！",800);
+  }
+  sShoot(.55);
+}
+function spawnBossAoe(x,z,r){
+  var mesh=new THREE.Mesh(new THREE.RingGeometry(r-.28,r,44),
+    new THREE.MeshBasicMaterial({color:0xff3355,transparent:true,opacity:.9,
+      depthWrite:false,side:THREE.DoubleSide}));
+  mesh.rotation.x=-Math.PI/2;mesh.position.set(x,.06,z);scene.add(mesh);
+  var fill=new THREE.Mesh(new THREE.CircleGeometry(r,44),
+    new THREE.MeshBasicMaterial({color:0xff3355,transparent:true,opacity:.16,
+      depthWrite:false}));
+  fill.rotation.x=-Math.PI/2;fill.position.set(x,.05,z);scene.add(fill);
+  bossAoes.push({x:x,z:z,r:r,mesh:mesh,fill:fill,at:performance.now()+950});
+  tone(660,660,.12,"square",.1);
+}
+function updateBossHost(dt,now){
+  if(bossDead||!bossPos)return;
+  bossPhaseT+=dt;
+  /* random target switching (never targets a downed player) */
+  if(now>bossNextTargetAt){
+    bossNextTargetAt=now+2400+Math.random()*2600;
+    var hostAlive=(role==="host"?me.life:foe.life)>0;
+    var guestAlive=(role==="guest"?me.life:foe.life)>0;
+    if(hostAlive&&guestAlive)
+      bossTargetRole=Math.random()<.5?"host":"guest";
+    else bossTargetRole=hostAlive?"host":"guest";
+  }
+  var target=bossTargetPlayerPos();
+  var pattern=bossDef().pattern;
+  var speed=1.5+bossDiff*.22;
+  if(bossChargeVel){
+    bossPos.addScaledVector(bossChargeVel,dt);
+    bossChargeVel.multiplyScalar(Math.exp(-1.6*dt));
+    if(bossChargeVel.length()<1.2)bossChargeVel=null;
+    bossPos.y=Math.max(.35,bossPos.y);
+  }else{
+    var desired=new THREE.Vector3();
+    var t=now*.001;
+    if(pattern==="hop"){
+      desired.set(Math.sin(t*.5)*6,Math.abs(Math.sin(t*2.6))*1.5,-4+Math.cos(t*.37)*4);
+    }else if(pattern==="hover"||pattern==="float"){
+      desired.set(Math.sin(t*.62)*7,1.7+Math.sin(t*1.7)*.8,-3+Math.cos(t*.5)*5);
+    }else if(pattern==="swim"){
+      desired.set(Math.sin(t*.8)*8,.8+Math.sin(t*2.2)*.55,Math.sin(t*.53)*7);
+    }else if(pattern==="charge"){
+      desired.set(clamp(target.x,-11,11),.25,clamp(target.z+7,-11,11));
+      speed*=1.25;
+    }else if(pattern==="strafe"){
+      desired.set(Math.sin(t*1.15)*9,1.1+Math.abs(Math.sin(t*3))*.5,-2+Math.cos(t*.8)*6);
+    }else if(pattern==="blink"){
+      desired.set(Math.sin(t*.9)*8,1.5+Math.sin(t*2.4)*.9,Math.cos(t*.74)*8);
+      if(Math.random()<dt*.22){
+        burst(bossPos.clone().setY(1.6),0xffc2dc,30,3,.6,.24);
+        bossPos.set((Math.random()*2-1)*10,1+Math.random()*1.6,(Math.random()*2-1)*10);
+        burst(bossPos.clone().setY(1.6),0xffd23f,30,3,.6,.24);
+      }
+    }else{ /* fly */
+      desired.set(Math.sin(t*.72)*9,2.6+Math.sin(t*1.9)*1.25,Math.cos(t*.58)*8);
+    }
+    var toD=desired.sub(bossPos),dl=toD.length();
+    if(dl>.05)bossPos.addScaledVector(toD.normalize(),Math.min(dl,speed*dt*2.2));
+  }
+  bossPos.x=clamp(bossPos.x,-14.5,14.5);
+  bossPos.z=clamp(bossPos.z,-14.5,14.5);
+  bossPos.y=clamp(bossPos.y,.15,4.6);
+  var toT=target.clone().sub(bossPos);
+  bossYaw=Math.atan2(toT.x,toT.z);
+  /* contact damage while charging */
+  if(bossChargeVel&&me.life>0&&
+     Math.hypot(me.pos.x-bossPos.x,me.pos.z-bossPos.z)<1.7&&bossPos.y<1.6){
+    bossChargeVel=null;
+    knockVel.add(new THREE.Vector3(me.pos.x-bossPos.x,0,me.pos.z-bossPos.z)
+      .normalize().multiplyScalar(8));
+    damageMe(1,"突進に当たってしまった…");
+  }
+  if(now>bossNextAtkAt&&state==="playing"){
+    var kinds=bossAttackKinds();
+    var kind=kinds[Math.floor(Math.random()*kinds.length)];
+    bossFire(kind);
+    if(kind==="burst"){
+      setTimeout(function(){if(state==="playing"&&!bossDead)bossFire("burst");},260);
+      setTimeout(function(){if(state==="playing"&&!bossDead)bossFire("burst");},520);
+    }
+    bossNextAtkAt=now+Math.max(1250,2700-bossDiff*155)+Math.random()*500;
+  }
+  if(now-bossLastSyncAt>85){
+    bossLastSyncAt=now;
+    send({t:"boss",round:round,x:Math.round(bossPos.x*100)/100,
+      y:Math.round(bossPos.y*100)/100,z:Math.round(bossPos.z*100)/100,
+      yaw:Math.round(bossYaw*100)/100,hp:bossHp,max:bossMaxHp,
+      target:bossTargetRole,diff:bossDiff});
+  }
+}
+function applyBossHit(weak,fromRole){
+  if(role!=="host"||bossDead||state!=="playing")return;
+  var dmg=weak?2:1;
+  bossHp=Math.max(0,bossHp-dmg);
+  bossHitFlashT=.22;
+  send({t:"bosshitok",to:fromRole,weak:weak?1:0,hp:bossHp,round:round});
+  if(fromRole==="host")showBossHitFeedback(weak);
+  if(bossHp<=0){
+    bossDead=true;
+    var pos=bossPos.clone();pos.y+=1.6;
+    burst(pos,0xffd23f,80,6,1.3,.32);
+    burst(pos,0xff9ec2,70,5,1.4,.3);
+    burst(pos,0x7fe3cf,60,4,1.2,.28);
+    spawnRing(pos,0xffd23f,6,.9);
+    sBoom(1);sWin();
+    hostVerdict("coop-win",bossDef().icon+" "+bossDef().name+"を倒した！");
+  }
+  updateModeHud();
+}
+function showBossHitFeedback(weak){
+  sHit();showHitmark();
+  if(weak)setStatus("弱点ヒット！ダメージ2倍！");
+  var pos=bossCorePos(new THREE.Vector3());
+  burst(pos,weak?0xffd23f:0xffffff,weak?26:14,2.6,.5,.22);
+  spawnRing(pos,0xffd23f,weak?2.4:1.6,.45);
+}
+function updateBossClient(dt,now){
+  if(!boss||!bossPos)return;
+  boss.visible=true;
+  if(role==="guest"&&bossTargetPos)
+    bossPos.lerp(bossTargetPos,Math.min(1,dt*9));
+  boss.position.copy(bossPos);
+  boss.rotation.y=bossYaw;
+  var u=boss.userData,t=now*.001;
+  var flying=bossPos.y>.7;
+  u.body.position.y=Math.sin(t*2.4)*.07;
+  u.body.rotation.z=Math.sin(t*1.8)*.045;
+  u.wings.forEach(function(w,i){
+    var sd=i===0?-1:1;
+    w.rotation.z=sd*(flying?Math.sin(t*11)*.55:Math.sin(t*3)*.18);
+  });
+  u.tails.forEach(function(seg,i){
+    seg.rotation.y=Math.sin(t*3.2-i*.7)*.32;
+    seg.rotation.x=Math.sin(t*2.6-i*.5)*.12;
+  });
+  u.core.rotation.y+=dt*3.2;u.core.rotation.x+=dt*1.7;
+  var pulse=1+.16*Math.sin(t*6);
+  u.core.scale.setScalar(pulse);
+  u.coreRing.scale.setScalar(1+.12*Math.sin(t*6));
+  u.coreRing.rotation.z+=dt*2;
+  if(bossHitFlashT>0){
+    bossHitFlashT-=dt;
+    var sq=1-Math.sin(clamp(bossHitFlashT/.22,0,1)*Math.PI)*.13;
+    u.body.scale.set(1/Math.sqrt(sq),sq,1/Math.sqrt(sq));
+  }else u.body.scale.set(1,1,1);
+  var glow=bossHitFlashT>0?.75:0;
+  u.body.traverse(function(o){
+    if(o.isMesh&&o.material.emissiveIntensity!==undefined&&
+       o.name!=="core"&&o.name!=="bulb")
+      o.material.emissiveIntensity=glow;
+  });
+  /* boss projectiles: judge only my own hits */
+  for(var i=bossShots.length-1;i>=0;i--){
+    var b=bossShots[i],prev=b.pos.clone();
+    if(b.kind==="homing"&&b.targetRole===role&&me.life>0){
+      var want=me.pos.clone().setY(1.1).sub(b.pos).normalize()
+        .multiplyScalar(9);
+      b.vel.lerp(want,Math.min(1,dt*1.7));
+    }
+    b.pos.addScaledVector(b.vel,dt);
+    b.mesh.position.copy(b.pos);
+    b.life-=dt;
+    var dead=b.life<=0||b.pos.y<.05||segBox(prev,b.pos)>=0;
+    if(!dead&&state==="playing"&&me.life>0&&segCapsule(prev,b.pos,me.pos)){
+      burst(me.pos.clone().setY(1.3),0xff5f6b,26,2.8,.55,.24);
+      scene.remove(b.mesh);bossShots.splice(i,1);
+      damageMe(1,"ボスの攻撃が当たってしまった…");
+      continue;
+    }
+    if(dead){
+      burst(b.pos.clone(),0xff9ec2,10,1.6,.35,.16);
+      scene.remove(b.mesh);bossShots.splice(i,1);
+    }
+  }
+  for(var j=bossAoes.length-1;j>=0;j--){
+    var a=bossAoes[j];
+    var remain=a.at-now;
+    a.mesh.material.opacity=remain>0?.45+.45*Math.abs(Math.sin(now*.02)):0;
+    if(remain<=0){
+      var pos=new THREE.Vector3(a.x,.5,a.z);
+      burst(pos,0xff9e5f,55,5.5,.8,.3);
+      burst(pos,0xffd23f,40,4,.7,.26);
+      spawnRing(pos,0xff9e5f,a.r*1.7,.6);
+      sBoom(clamp(1.1-Math.hypot(me.pos.x-a.x,me.pos.z-a.z)/26,.15,1));
+      if(state==="playing"&&me.life>0&&
+         Math.hypot(me.pos.x-a.x,me.pos.z-a.z)<=a.r){
+        knockVel.add(new THREE.Vector3(me.pos.x-a.x,0,me.pos.z-a.z)
+          .normalize().multiplyScalar(6));
+        damageMe(bossDiff>=8?2:1,"範囲攻撃に当たってしまった…");
+      }
+      scene.remove(a.mesh);scene.remove(a.fill);bossAoes.splice(j,1);
+    }
+  }
+  updateModeHud();
+}
+
+/* ============ watermelon splitting ============
+   Turn-based time attack. The attacker is blindfolded (slit vision,
+   watermelon hidden) and follows the partner's direction calls; the
+   guide sees everything and taps call buttons. Split it, swap roles,
+   faster time wins. Host owns phases/times and the verdict. */
+function randomMelonPos(){
+  var a=Math.random()*Math.PI*2,r=3.5+Math.random()*5.5;
+  return new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r-2);
+}
+function setupMelonRound(){
+  melonTurn=0;melonAttacker="host";melonTimes={host:null,guest:null};
+  melonPos=randomMelonPos();melonSplitAt=0;
+}
+function melonState(){
+  return{turn:melonTurn,attacker:melonAttacker,
+    pos:melonPos?[melonPos.x,melonPos.z]:[0,0],
+    times:melonTimes,split:melonSplitAt?1:0};
+}
+function adoptMelon(m){
+  if(!m)return;
+  melonTurn=m.turn||0;melonAttacker=m.attacker||"host";
+  if(m.pos)melonPos=new THREE.Vector3(m.pos[0],0,m.pos[1]);
+  if(m.times)melonTimes=m.times;
+  melonSplitAt=m.split?performance.now():0;
+  placeMelon();updateMelonRoles();
+}
+function placeMelon(){
+  if(!modeProps.melon||!melonPos)return;
+  modeProps.melon.position.set(melonPos.x,0,melonPos.z);
+  var split=!!melonSplitAt;
+  if(melonWhole)melonWhole.visible=!split;
+  if(melonHalfL)melonHalfL.visible=split;
+  if(melonHalfR)melonHalfR.visible=split;
+  /* attacker must not see it through the blindfold slit */
+  modeProps.melon.visible=gameMode==="melon"&&
+    (role!==melonAttacker||split||state!=="playing");
+}
+function updateMelonRoles(){
+  var playing=gameMode==="melon"&&state==="playing";
+  document.body.classList.toggle("blindfolded",playing&&role===melonAttacker);
+  document.body.classList.toggle("guiding",playing&&role!==melonAttacker);
+  placeMelon();updateModeHud();
+}
+function melonSpawnPos(){
+  if(role===melonAttacker){me.pos.set(0,0,12);me.yaw=0;}
+  else{me.pos.set(7.5,0,8.5);me.yaw=Math.atan2(7.5,8.5);}
+  me.pitch=0;knockVel.set(0,0,0);
+}
+function hostMelonTurn(turn){
+  if(role!=="host")return;
+  melonTurn=turn;
+  melonAttacker=turn===1?"host":"guest";
+  melonPos=randomMelonPos();melonSplitAt=0;
+  melonStartAt=performance.now();
+  send({t:"melon",round:round,state:melonState()});
+  applyMelonTurn();
+}
+function applyMelonTurn(){
+  melonStartAt=performance.now();
+  melonSpawnPos();placeMelon();updateMelonRoles();
+  bigMsg(role===melonAttacker?"🙈 あなたの番！":"📣 指示してあげて！",
+    role===melonAttacker?"声を聞いて進んで、叩いて！":"ボタンで方向を教えてね",1800);
+  sBeep(true);
+}
+function melonTurnDone(timeMs){
+  /* host only */
+  melonTimes[melonAttacker]=timeMs;
+  if(melonTurn===1){
+    setTimeout(function(){
+      if(state==="playing"&&gameMode==="melon")hostMelonTurn(2);
+    },2200);
+  }else{
+    var h=melonTimes.host,g=melonTimes.guest;
+    var hOk=h!=null&&h<=60000,gOk=g!=null&&g<=60000;
+    var reason="ホスト "+(hOk?fmtTime(h):"時間切れ")+" ／ ゲスト "+(gOk?fmtTime(g):"時間切れ");
+    if(hOk&&gOk&&Math.abs(h-g)<50)hostVerdict("draw",reason);
+    else if(hOk&&(!gOk||h<g))hostVerdict("host",reason);
+    else if(gOk)hostVerdict("guest",reason);
+    else hostVerdict("draw",reason);
+  }
+}
+function trySwing(now){
+  if(gameMode!=="melon"||state!=="playing"||role!==melonAttacker)return;
+  if(now-swingAt<750||melonSplitAt)return;
+  swingAt=now;audio();
+  send({t:"swing",round:round});
+  sPunch(1,true);
+  var dist=Math.hypot(me.pos.x-melonPos.x,me.pos.z-melonPos.z);
+  var fwd=new THREE.Vector3(-Math.sin(me.yaw),0,-Math.cos(me.yaw));
+  var toM=melonPos.clone().sub(me.pos).setY(0).normalize();
+  if(dist<1.75&&fwd.dot(toM)>.35){
+    melonSplitAt=now;placeMelon();updateMelonRoles();
+    var pos=melonPos.clone().setY(.8);
+    burst(pos,0xff4f6b,60,4.5,1,.3);
+    burst(pos,0x2fbf71,40,3.5,.9,.26);
+    spawnRing(pos,0xff4f6b,3.4,.7);
+    sBoom(.7);sWin();
+    var elapsed=now-melonStartAt;
+    bigMsg("割れた！🍉",fmtTime(elapsed),2200);
+    if(role==="host")melonTurnDone(elapsed);
+    else send({t:"split",round:round,time:Math.round(elapsed)});
+  }else{
+    setStatus(dist<2.6?"おしい！もうちょっと！":"空振り…指示を聞いてね");
+    burst(me.pos.clone().addScaledVector(fwd,1.4).setY(.5),0xd9a86c,10,1.4,.4,.16);
+  }
+}
+function showGuideMsg(cmd){
+  var el=$("guideMsg");
+  el.textContent=cmd;el.style.display="block";
+  clearTimeout(showGuideMsg._t);
+  showGuideMsg._t=setTimeout(function(){el.style.display="none";},1500);
+  if(cmd.indexOf("叩け")>=0){tone(1046,1046,.16,"sine",.18);tone(1318,1318,.2,"sine",.16,.14);}
+  else if(cmd.indexOf("止まれ")>=0)tone(392,392,.25,"square",.12);
+  else if(cmd.indexOf("右")>=0)tone(880,880,.13,"sine",.14);
+  else if(cmd.indexOf("左")>=0)tone(587,587,.13,"sine",.14);
+  else tone(740,740,.13,"sine",.14);
+}
+
+/* ============ eating contest ============
+   Not a mash game: bite -> chew on the timing gauge -> swallow.
+   Swallowing under-chewed food chokes you; hot/spicy plates build
+   heat that only water clears; fullness slows you down; the trailing
+   player can sabotage with extra spice. Same menu for both players
+   (host sends the plate order), progress syncs via state, host
+   declares the finish. */
+var EAT_FOODS=[
+ {name:"熱々ラーメン",icon:"🍜",heat:26,spice:6,full:16,color:0xffb35f},
+ {name:"激辛カレー",icon:"🍛",heat:14,spice:30,full:18,color:0xe2692f},
+ {name:"でかバーガー",icon:"🍔",heat:4,spice:2,full:26,color:0xd9a86c},
+ {name:"お寿司盛り合わせ",icon:"🍣",heat:0,spice:10,full:12,color:0xff9ec2},
+ {name:"ホールケーキ",icon:"🎂",heat:0,spice:0,full:24,color:0xfff0f6},
+ {name:"たこ焼き山盛り",icon:"🐙",heat:22,spice:8,full:15,color:0xc98a5a}
+];
+function eatFood(){return EAT_FOODS[eatMenu[clamp(eatPlate,0,4)]||0];}
+function resetEat(){
+  eatPlate=0;eatMouth=0;eatChewed=0;eatProg=0;
+  eatFull=0;eatHeat=0;eatSpice=0;eatChokeUntil=0;
+  eatWaterReadyAt=0;eatSabotageReadyAt=0;
+  updateEatFoodMeshes();updateModeHud();
+}
+function updateEatFoodMeshes(){
+  if(!eatFoodMeshes.length)return;
+  var remain=clamp(1-(eatProg%100)/100,.12,1);
+  var foeRemain=clamp(1-((foeProg*100)%100)/100,.12,1);
+  var mineFirst=(role==="host")!==(swapSides);
+  eatFoodMeshes.forEach(function(m,i){
+    var isMine=(i===0)===mineFirst;
+    var r=isMine?remain:foeRemain;
+    m.scale.set(r,.62*r,r);
+    m.material.color.set(eatFood().color);
+  });
+}
+function eatBlocked(now){
+  if(gameMode!=="eat"||state!=="playing"||confirmOpen)return true;
+  if(now<eatChokeUntil){setStatus("むせてる…！");return true;}
+  if(eatHeat>=100||eatSpice>=100){
+    setStatus(eatHeat>=100?"熱い！水を飲んで！":"辛い！水を飲んで！");
+    return true;
+  }
+  return false;
+}
+function eatBite(){
+  var now=performance.now();
+  if(eatBlocked(now))return;
+  if(eatMouth>45){setStatus("口がいっぱい！噛んで！");return;}
+  audio();eatAnimAt=now;
+  var bite=34*(1-eatFull/220);
+  eatMouth=Math.min(100,eatMouth+bite);
+  tone(500,300,.09,"triangle",.09);
+  updateModeHud();
+}
+function eatChew(){
+  var now=performance.now();
+  if(eatBlocked(now))return;
+  if(eatMouth<=0){setStatus("まず食べて！");return;}
+  audio();eatAnimAt=now;
+  var q=tugQuality(now); /* same timing gauge */
+  var gain=(q>=1?38:(q>.4?24:12))*(1-eatFull/260);
+  eatChewed=Math.min(100,eatChewed+gain);
+  if(q>=1)setStatus("いい噛み！");
+  tone(700+q*500,900,.08,"sine",.08);
+  updateModeHud();
+}
+function eatSwallow(){
+  var now=performance.now();
+  if(gameMode!=="eat"||state!=="playing"||now<eatChokeUntil)return;
+  if(eatMouth<=0){setStatus("口が空だよ");return;}
+  audio();eatAnimAt=now;
+  if(eatChewed<eatMouth*.75){
+    eatChokeUntil=now+1600;eatChewed=Math.max(0,eatChewed-25);
+    sBreak();bigMsg("むせた！💦","よく噛んでから飲み込んで",1300);
+    shake=Math.min(shake+.7,1.2);
+    return;
+  }
+  var food=eatFood();
+  var amount=eatMouth;
+  eatProg=Math.min(500,eatProg+amount);
+  eatFull=Math.min(100,eatFull+food.full*amount/100);
+  eatHeat=Math.min(100,eatHeat+food.heat*amount/100);
+  eatSpice=Math.min(100,eatSpice+food.spice*amount/100);
+  eatMouth=0;eatChewed=0;
+  tone(400,180,.18,"sine",.14);
+  burst(camera.position.clone().add(new THREE.Vector3(0,-.25,-.6)),
+    0xffd23f,14,1.6,.45,.18);
+  var newPlate=Math.min(4,Math.floor(eatProg/100));
+  if(newPlate!==eatPlate){
+    eatPlate=newPlate;
+    bigMsg(eatFood().icon+" "+eatFood().name,"次の皿！",1300);sBeep(true);
+  }
+  if(eatProg>=500)setStatus("完食！");
+  updateEatFoodMeshes();updateModeHud();sendState(false);
+}
+function eatWater(){
+  var now=performance.now();
+  if(gameMode!=="eat"||state!=="playing"||now<eatWaterReadyAt)return;
+  audio();eatWaterReadyAt=now+2600;eatAnimAt=now;
+  eatHeat=Math.max(0,eatHeat-42);
+  eatSpice=Math.max(0,eatSpice-42);
+  eatFull=Math.min(100,eatFull+4);
+  tone(900,500,.2,"sine",.1);
+  setStatus("💧 ふう、落ち着いた");
+  updateModeHud();
+}
+function eatSabotage(){
+  var now=performance.now();
+  if(gameMode!=="eat"||state!=="playing"||now<eatSabotageReadyAt)return;
+  if(eatProg>=foeProg*100){setStatus("妨害は負けてるときだけ！");return;}
+  audio();eatSabotageReadyAt=now+12000;
+  send({t:"sabotage",round:round});
+  setStatus("🌶️ 相手に激辛追加した！");
+  tone(1200,700,.18,"square",.1);
+  updateModeHud();
+}
+
+/* ============ toilet cleaning + treasure hunt (FPS) ============
+   Toilet: spray -> soak wait -> brush on timing -> rinse, in order,
+   on shared toilets; host owns each toilet's stage. Treasure: the
+   host hides one real chest among fakes/traps and streams detector
+   signal to the guest; digging is judged by the host. */
+var TOILET_POS=[[-11,-11],[11,-11],[-11,11],[11,11],[0,-13],[0,13],[-13,0],[13,0]];
+function buildToiletMesh(){
+  var g=new THREE.Group(),porcelain=mat(0xffffff,.35),accent=mat(0x9fd0ff,.5);
+  var tank=new THREE.Mesh(new THREE.BoxGeometry(.95,1.05,.42),porcelain);
+  tank.position.set(0,1.05,-.42);tank.castShadow=true;g.add(tank);
+  var lid=new THREE.Mesh(new THREE.BoxGeometry(1.02,.09,.5),accent);
+  lid.position.set(0,1.62,-.42);g.add(lid);
+  var bowl=new THREE.Mesh(new THREE.CylinderGeometry(.52,.34,.62,22),porcelain);
+  bowl.position.set(0,.48,.12);bowl.castShadow=true;g.add(bowl);
+  var seat=new THREE.Mesh(new THREE.TorusGeometry(.46,.09,12,26),accent);
+  seat.rotation.x=Math.PI/2;seat.position.set(0,.82,.12);g.add(seat);
+  var water=new THREE.Mesh(new THREE.CircleGeometry(.4,22),mat(0x9fe8ff,.25));
+  water.rotation.x=-Math.PI/2;water.position.set(0,.8,.12);g.add(water);
+  var base=new THREE.Mesh(new THREE.BoxGeometry(.6,.2,.8),porcelain);
+  base.position.set(0,.1,-.05);g.add(base);
+  var dirt=new THREE.Group();
+  for(var i=0;i<6;i++){
+    var blob=new THREE.Mesh(new THREE.SphereGeometry(.13+Math.random()*.1,12,10),
+      mat(i%2?0x8a6a3f:0x6b8a3f,.95));
+    var a=i/6*Math.PI*2;
+    blob.position.set(Math.cos(a)*.38,.78+Math.random()*.15,.12+Math.sin(a)*.38);
+    blob.scale.y=.45;dirt.add(blob);
+  }
+  var stain=new THREE.Mesh(new THREE.CircleGeometry(.34,20),
+    new THREE.MeshBasicMaterial({color:0x9a7a3f,transparent:true,opacity:.75}));
+  stain.rotation.x=-Math.PI/2;stain.position.set(0,.815,.12);dirt.add(stain);
+  g.add(dirt);g.userData.dirt=dirt;
+  var foam=new THREE.Group();
+  for(var j=0;j<8;j++){
+    var fb=new THREE.Mesh(new THREE.SphereGeometry(.11+Math.random()*.09,12,10),
+      mat(0xffffff,.9));
+    var fa=j/8*Math.PI*2;
+    fb.position.set(Math.cos(fa)*.36,.88,.12+Math.sin(fa)*.36);
+    foam.add(fb);
+  }
+  foam.visible=false;g.add(foam);g.userData.foam=foam;
+  var sparkle=new THREE.Sprite(new THREE.SpriteMaterial({map:sparkTex,color:0xffe27a,
+    transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));
+  sparkle.scale.setScalar(1.6);sparkle.position.y=1.2;g.add(sparkle);
+  g.userData.sparkle=sparkle;
+  return g;
+}
+function setupToilets(){
+  toilets.forEach(function(t){scene.remove(t.mesh);});
+  toilets=[];toiletScore={host:0,guest:0};toiletTool="spray";
+  TOILET_POS.forEach(function(pos,i){
+    var mesh=buildToiletMesh();
+    mesh.position.set(pos[0],0,pos[1]);
+    mesh.rotation.y=Math.atan2(-pos[0],-pos[1]);
+    mesh.visible=(gameMode==="toilet");
+    scene.add(mesh);
+    toilets.push({id:i,x:pos[0],z:pos[1],stage:0,soakUntil:0,brush:0,mesh:mesh,owner:null});
+  });
+  renderToolPad();
+}
+function toiletStageLabel(t){
+  return ["汚れてる！洗剤をかけて","洗剤浸け置き中…","ブラシでこすって","流してピカピカに","✨ピカピカ"][t.stage];
+}
+function nearestToilet(){
+  var best=null,bd=1e9;
+  toilets.forEach(function(t){
+    var d=Math.hypot(me.pos.x-t.x,me.pos.z-t.z);
+    if(d<bd){bd=d;best=t;}
+  });
+  return bd<3.6?best:null;
+}
+function applyToiletAction(id,tool,quality,fromRole){
+  /* host authoritative */
+  if(role!=="host"||state!=="playing")return;
+  var t=toilets[id];if(!t||t.stage>=4)return;
+  var now=performance.now();
+  var ok=false;
+  if(tool==="spray"&&t.stage===0){t.stage=1;t.soakUntil=now+3200;ok=true;}
+  else if(tool==="brush"&&t.stage===1&&now>=t.soakUntil){
+    t.brush+=quality>=1?2:1;
+    if(t.brush>=3){t.stage=2;}
+    ok=true;
+  }
+  else if(tool==="brush"&&t.stage===1&&now<t.soakUntil){
+    ok=false; /* too early: soak first */
+  }
+  else if(tool==="rinse"&&t.stage===2){
+    t.stage=4;t.owner=fromRole;toiletScore[fromRole]++;ok=true;
+  }
+  send({t:"toilet",id:id,stage:t.stage,brush:t.brush,owner:t.owner,
+    score:toiletScore,ok:ok?1:0,to:fromRole,round:round});
+  syncToiletVisual(t);
+  if(fromRole==="host")toiletFeedback(t,ok);
+  if(toiletScore.host>=3||toiletScore.guest>=3){
+    hostVerdict(toiletScore.host>=3?"host":"guest",
+      "ピカピカ対決 ホスト "+toiletScore.host+" - "+toiletScore.guest+" ゲスト");
+  }
+  updateModeHud();
+}
+function syncToiletVisual(t){
+  if(!t.mesh)return;
+  t.mesh.userData.dirt.visible=t.stage<2;
+  t.mesh.userData.foam.visible=(t.stage===1);
+  t.mesh.userData.sparkle.material.opacity=t.stage>=4?.95:0;
+}
+function toiletFeedback(t,ok){
+  if(t.stage>=4){bigMsg("✨ピカピカ！","あと"+Math.max(0,3-toiletScore[role])+"つ",1200);sWin();}
+  else if(ok){sHit();setStatus(toiletStageLabel(t));}
+  else setStatus(t.stage===1?"まだ浸け置き中…待ってね":"順番が違うよ："+toiletStageLabel(t));
+  burst(new THREE.Vector3(t.x,1,t.z),ok?0x7fe3cf:0xffd23f,18,2.2,.5,.2);
+}
+function useToiletTool(){
+  if(gameMode!=="toilet"||state!=="playing"||confirmOpen)return;
+  var now=performance.now();
+  if(now<slowUntil)return;
+  var t=nearestToilet();
+  if(!t){setStatus("トイレに近づいてね");return;}
+  audio();eatAnimAt=now;
+  var q=tugQuality(now);
+  tone(toiletTool==="spray"?1100:(toiletTool==="brush"?600:800),400,.12,"sine",.1);
+  burst(new THREE.Vector3(t.x,1,t.z),
+    toiletTool==="spray"?0xffffff:(toiletTool==="brush"?0xffd23f:0x9fe8ff),16,2,.45,.18);
+  if(role==="host")applyToiletAction(t.id,toiletTool,q,"host");
+  else send({t:"clean",id:t.id,tool:toiletTool,q:q,round:round});
+}
+function toiletSabotage(){
+  var now=performance.now();
+  if(gameMode!=="toilet"||state!=="playing"||now<toiletSabotageReadyAt)return;
+  if(Math.hypot(me.pos.x-foe.pos.x,me.pos.z-foe.pos.z)>9){
+    setStatus("妨害は相手に近づいてから！");return;
+  }
+  audio();toiletSabotageReadyAt=now+15000;
+  send({t:"toiletSabotage",round:round});
+  setStatus("💦 水しぶきで妨害した！");
+  sThrow();
+}
+/* treasure */
+function setupTreasure(hostSide){
+  digSpots.forEach(function(sp){scene.remove(sp.mesh);});
+  digSpots=[];diggingId=-1;digProg=0;signalLevel=0;
+}
+function placeDigSpots(positions,types){
+  setupTreasure();
+  positions.forEach(function(pos,i){
+    var g=new THREE.Group();
+    var mound=new THREE.Mesh(new THREE.SphereGeometry(.85,20,14),mat(0xc9a05e,.95));
+    mound.scale.set(1,.42,1);mound.position.y=.05;mound.castShadow=true;
+    mound.receiveShadow=true;g.add(mound);
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(.85,.05,8,28),mat(0xffffff,.8));
+    ring.rotation.x=Math.PI/2;ring.position.y=.06;g.add(ring);
+    var marker=new THREE.Mesh(new THREE.ConeGeometry(.16,.5,10),mat(0xf24e8a,.6));
+    marker.position.y=.75;g.add(marker);
+    var revealed=new THREE.Group();revealed.visible=false;g.add(revealed);
+    g.position.set(pos[0],0,pos[1]);
+    g.visible=(gameMode==="treasure");
+    scene.add(g);
+    digSpots.push({id:i,x:pos[0],z:pos[1],type:types?types[i]:"unknown",
+      dug:false,mesh:g,revealed:revealed,marker:marker});
+  });
+}
+function hostSetupTreasure(){
+  var positions=[],tries=0;
+  while(positions.length<8&&tries<300){
+    tries++;
+    var x=Math.random()*28-14,z=Math.random()*28-14;
+    if(Math.hypot(x+15,z-15)<5||Math.hypot(x-15,z+15)<5)continue;
+    var bad=false;
+    positions.forEach(function(p){if(Math.hypot(p[0]-x,p[1]-z)<5)bad=true;});
+    colliders.forEach(function(c){
+      if(x>c.x1-1&&x<c.x2+1&&z>c.z1-1&&z<c.z2+1)bad=true;});
+    if(!bad)positions.push([Math.round(x*10)/10,Math.round(z*10)/10]);
+  }
+  var types=["real","trap","trap","fake","fake","fake","fake","fake"];
+  types.sort(function(){return Math.random()-.5;});
+  placeDigSpots(positions,types);
+  return positions;
+}
+function treasureSignalFor(pos){
+  var real=null;
+  digSpots.forEach(function(sp){if(sp.type==="real")real=sp;});
+  if(!real)return 0;
+  var d=Math.hypot(pos.x-real.x,pos.z-real.z);
+  return clamp(1-d/34,0,1);
+}
+function nearestDigSpot(){
+  var best=null,bd=1e9;
+  digSpots.forEach(function(sp){
+    if(sp.dug)return;
+    var d=Math.hypot(me.pos.x-sp.x,me.pos.z-sp.z);
+    if(d<bd){bd=d;best=sp;}
+  });
+  return bd<2.3?best:null;
+}
+function revealDigSpot(sp,type){
+  sp.dug=true;sp.type=type;
+  sp.marker.visible=false;
+  var g=sp.revealed;g.visible=true;
+  while(g.children.length)g.remove(g.children[0]);
+  if(type==="real"){
+    var chest=new THREE.Mesh(new THREE.BoxGeometry(.95,.55,.65),mat(0x8a5a2f,.6));
+    chest.position.y=.45;chest.castShadow=true;g.add(chest);
+    var lid2=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.95,14,1,false,0,Math.PI),
+      mat(0xa9744f,.6));
+    lid2.rotation.z=Math.PI/2;lid2.position.y=.72;g.add(lid2);
+    var gold=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),
+      new THREE.MeshStandardMaterial({color:0xffd23f,emissive:0xcc8800,
+        emissiveIntensity:.8,roughness:.3}));
+    gold.scale.set(1.2,.55,.8);gold.position.y=.78;g.add(gold);
+    [-.25,0,.25].forEach(function(px){
+      var gem=new THREE.Mesh(new THREE.OctahedronGeometry(.11),
+        new THREE.MeshStandardMaterial({color:0xff4f8b,emissive:0xcc2266,emissiveIntensity:.9}));
+      gem.position.set(px,.95,.15);g.add(gem);
+    });
+  }else if(type==="trap"){
+    var bomb=new THREE.Mesh(new THREE.SphereGeometry(.4,18,14),mat(0x4a3550,.45));
+    bomb.position.y=.45;bomb.castShadow=true;g.add(bomb);
+    var fuse=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.4,8),mat(0xc98a5a,.8));
+    fuse.position.set(.1,.9,0);fuse.rotation.z=-.5;g.add(fuse);
+  }else{
+    var junk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.26,.55,12),mat(0x9a9aa8,.6));
+    junk.position.y=.4;junk.rotation.z=.5;g.add(junk);
+    var boot=new THREE.Mesh(new THREE.BoxGeometry(.3,.45,.55),mat(0x7a5a8a,.8));
+    boot.position.set(.35,.3,.1);boot.rotation.z=.4;g.add(boot);
+  }
+}
+function hostDigResult(id,fromRole){
+  if(role!=="host"||state!=="playing")return;
+  var sp=digSpots[id];if(!sp||sp.dug)return;
+  var type=sp.type;
+  send({t:"dug",id:id,type:type,by:fromRole,round:round});
+  applyDigResult(id,type,fromRole);
+  if(type==="real"){
+    hostVerdict(fromRole,"本物のお宝を掘り当てた！💎");
+  }
+}
+function applyDigResult(id,type,byRole){
+  var sp=digSpots[id];if(!sp)return;
+  revealDigSpot(sp,type);
+  var pos=new THREE.Vector3(sp.x,.7,sp.z);
+  if(type==="real"){
+    burst(pos,0xffd23f,70,5,1.2,.3);spawnRing(pos,0xffd23f,4,.8);sWin();
+    bigMsg("💎 本物だ！",byRole===role?"やったね！":"相手が掘り当てた…",2000);
+  }else if(type==="trap"){
+    burst(pos,0xff5f6b,45,4.5,.8,.28);sBoom(.8);
+    if(byRole===role){
+      stunUntil=performance.now()+2000;shake=Math.min(shake+1,1.5);
+      bigMsg("💥 罠だ！","びっくりして動けない…",1500);
+    }else setStatus("相手が罠を掘った！チャンス！");
+  }else{
+    burst(pos,0xc9a05e,30,3,.7,.24);sLose();
+    if(byRole===role)bigMsg("ガラクタ…","偽物だった",1300);
+    else setStatus("相手は偽物を掘ったよ");
+  }
+  updateModeHud();
+}
+function renderToolPad(){
+  var pad=$("toolPad");if(!pad)return;
+  pad.innerHTML="";
+  function btn(label,fn,sel){
+    var b=document.createElement("button");
+    b.type="button";b.textContent=label;
+    if(sel)b.className="sel";
+    b.addEventListener("click",function(){audio();fn();});
+    pad.appendChild(b);return b;
+  }
+  if(gameMode==="toilet"){
+    btn("🧴 洗剤",function(){toiletTool="spray";renderToolPad();},toiletTool==="spray");
+    btn("🪥 ブラシ",function(){toiletTool="brush";renderToolPad();},toiletTool==="brush");
+    btn("🚿 シャワー",function(){toiletTool="rinse";renderToolPad();},toiletTool==="rinse");
+    btn("💦 妨害",toiletSabotage,false);
+  }else if(gameMode==="treasure"){
+    var db=btn("⛏️ 掘る（長押し）",function(){},false);
+    db.addEventListener("pointerdown",function(e){e.preventDefault();firing=true;});
+    ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+      db.addEventListener(ev,function(){firing=false;});
+    });
+  }
+}
+/* generic primary-button press for mash modes */
+function modeActionPress(){
+  var now=performance.now();
+  if(gameMode==="eat")eatChew();
+  else if(gameMode==="tug")tryPull(now);
+  else if(gameMode==="bike")tryPedal(now);
+  else if(gameMode==="daruma")tryTurn(now);
 }
 function rewindPos(){
   var back=clamp(150+rttMs/2,150,450),target=performance.now()-back;
@@ -1703,6 +4159,14 @@ function rewindPos(){
 function handleFoeShot(d){
   if(state!=="playing"&&state!=="countdown")return;
   if(!d.o||!d.d)return;
+  if(gameMode==="boss"){
+    var bkey=d.from+":"+d.id;
+    if(seenShots[bkey])return;
+    seenShots[bkey]=Date.now();
+    spawnBullet(new THREE.Vector3(d.o[0],d.o[1],d.o[2]),
+      new THREE.Vector3(d.d[0],d.d[1],d.d[2]).normalize(),0x2fd6b5,false,d.id);
+    return;
+  }
   var now=performance.now();
   var shotKey=d.from+":"+d.id;
   if(seenShots[shotKey])return;            // de-dupe
@@ -1785,7 +4249,7 @@ function updateBullets(dt){
 function updateBombBtn(){
   var btn=$("bombBtn");if(!btn)return;
   btn.innerHTML="💣 爆弾<br><span class=\"cnt\">×"+myBombLeft+"</span>";
-  btn.disabled=!(state==="playing"&&myBombLeft>0);
+  btn.disabled=!(gameMode==="shoot"&&state==="playing"&&myBombLeft>0);
 }
 function makeBombMesh(){
   var g=new THREE.Group();
@@ -1816,6 +4280,7 @@ function spawnBomb(origin,vel,mine,id){
     nextBeep:performance.now()+250,spin:Math.random()*6});
 }
 function throwBomb(){
+  if(gameMode!=="shoot")return;
   if(state!=="playing"||confirmOpen||myBombLeft<=0||me.life<=0||foe.life<=0)return;
   audio();
   myBombLeft--;updateBombBtn();
@@ -1839,7 +4304,7 @@ function throwBomb(){
   },1400);
 }
 function handleFoeBomb(d){
-  if(state!=="playing"||d.round!==round||!d.o||!d.v)return;
+  if(gameMode!=="shoot"||state!=="playing"||d.round!==round||!d.o||!d.v)return;
   if(seenBombs[d.id])return;
   if(foeBombLeft<=0)return; // one per round, enforced on both sides
   var o=new THREE.Vector3(d.o[0],d.o[1],d.o[2]);
@@ -2014,8 +4479,13 @@ function quitGame(){
 /* ============ input ============ */
 addEventListener("keydown",function(e){
   keys[e.code]=true;
-  if(e.code==="Space")e.preventDefault();
-  if(e.code==="KeyG"&&!e.repeat)throwBomb();
+  if(e.code==="Space"){e.preventDefault();if(!e.repeat)modeActionPress();}
+  if(e.code==="KeyG"&&!e.repeat){throwBomb();toiletSabotage();}
+  if(gameMode==="toilet"&&!e.repeat){
+    if(e.code==="Digit1"){toiletTool="spray";renderToolPad();}
+    if(e.code==="Digit2"){toiletTool="brush";renderToolPad();}
+    if(e.code==="Digit3"){toiletTool="rinse";renderToolPad();}
+  }
 });
 addEventListener("keyup",function(e){keys[e.code]=false;});
 renderer.domElement.addEventListener("click",function(){
@@ -2030,11 +4500,18 @@ document.addEventListener("mousemove",function(e){
   me.pitch=clamp(me.pitch-e.movementY*.0023,-1.35,1.35);
 });
 document.addEventListener("mousedown",function(e){
-  if(e.button===0&&document.pointerLockElement===renderer.domElement)firing=true;
+  if(document.pointerLockElement!==renderer.domElement)return;
+  if(e.button===0){firing=true;modeActionPress();}
+  if(e.button===2)firingR=true;
 });
-document.addEventListener("mouseup",function(e){if(e.button===0)firing=false;});
-document.addEventListener("pointerlockchange",function(){if(!document.pointerLockElement)firing=false;});
-addEventListener("blur",function(){keys={};firing=false;dashTouch=false;});
+document.addEventListener("mouseup",function(e){
+  if(e.button===0)firing=false;
+  if(e.button===2)firingR=false;
+});
+document.addEventListener("contextmenu",function(e){e.preventDefault();});
+document.addEventListener("pointerlockchange",function(){
+  if(!document.pointerLockElement){firing=false;firingR=false;}});
+addEventListener("blur",function(){keys={};firing=false;firingR=false;dashTouch=false;guardTouch=false;});
 /* touch: left stick, right-side look drag, fire/dash buttons (multi-touch) */
 var stickVec={x:0,y:0},stickId=null,lookId=null,lookLast=null,dashTouch=false;
 var stickEl=$("stick"),knobEl=$("knob");
@@ -2070,8 +4547,10 @@ function bindHold(el,on,off){
     el.addEventListener(ev,function(){el.classList.remove("on");off();});
   });
 }
-bindHold($("fireBtn"),function(){firing=true;},function(){firing=false;});
+bindHold($("fireBtn"),function(){firing=true;modeActionPress();},function(){firing=false;});
 bindHold($("dashBtn"),function(){dashTouch=true;},function(){dashTouch=false;});
+bindHold($("punchRBtn"),function(){firingR=true;},function(){firingR=false;});
+bindHold($("guardBtn"),function(){guardTouch=true;},function(){guardTouch=false;});
 
 /* ============ UI wiring ============ */
 $("retryBtn").addEventListener("click",function(){
@@ -2127,6 +4606,19 @@ document.querySelectorAll(".endOpenBtn").forEach(function(btn){
 $("confirmCancelBtn").addEventListener("click",function(){audio();closeConfirm();});
 $("confirmEndBtn").addEventListener("click",function(){quitGame();});
 $("endedNewBtn").addEventListener("click",function(){audio();enterRoom("new");});
+$("eatBiteBtn").addEventListener("click",eatBite);
+$("eatChewBtn").addEventListener("click",eatChew);
+$("eatSwallowBtn").addEventListener("click",eatSwallow);
+$("eatWaterBtn").addEventListener("click",eatWater);
+$("eatSabotageBtn").addEventListener("click",eatSabotage);
+document.querySelectorAll("#guidePad button").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    audio();
+    if(gameMode!=="melon"||role===melonAttacker)return;
+    send({t:"guide",cmd:btn.getAttribute("data-guide"),round:round});
+    setStatus("「"+btn.getAttribute("data-guide")+"」と伝えた！");
+  });
+});
 
 /* ============ main loop ============ */
 var lastT=performance.now(),lastStateSentAt=0,menuOrbit=0;
@@ -2142,6 +4634,38 @@ function step(dt,now){
   var inGame=(state==="playing"||state==="waiting"||state==="countdown"||state==="over");
   /* movement */
   var moving=false;
+  var guardHeld=!!(keys.Space||keys.KeyF||guardTouch);
+  var makeHeld=!!(keys.KeyR||keys.Space||guardTouch);
+  /* stamina / guard / making */
+  if(state==="playing"){
+    guarding=(gameMode==="box"||gameMode==="sumo")&&guardHeld&&
+      now>stunUntil&&stamina>0&&me.life>0&&!confirmOpen;
+    if(guarding){
+      stamina=Math.max(0,stamina-(gameMode==="sumo"?6:7.5)*dt);
+      lastStamUseAt=now;
+      if(stamina<=0)guarding=false;
+    }else if(now-lastStamUseAt>650&&stamina<100){
+      stamina=Math.min(100,stamina+(gameMode==="tug"?17:25)*dt);
+    }
+    if(gameMode==="snow"){
+      if(makeHeld&&snowCount<6&&me.life>0&&!confirmOpen){
+        making=true;makeProg+=dt/.75;
+        if(makeProg>=1){
+          makeProg=0;snowCount++;updateModeHud();
+          tone(900,1300,.12,"sine",.1);
+          burst(camera.position.clone().add(new THREE.Vector3(0,-.2,0)),0xffffff,10,1,.35,.15);
+          if(snowCount>=6)setStatus("雪玉いっぱい！投げよう！");
+        }
+      }else{
+        making=false;
+        makeProg=Math.max(0,makeProg-dt*.5);
+      }
+    }else making=false;
+    if(gameMode==="box"||gameMode==="sumo"||gameMode==="tug")updateStaminaUI();
+  }else{guarding=false;making=false;}
+  guardPose+= ((guarding?1:0)-guardPose)*Math.min(1,dt*14);
+  foeGuardPose+= ((foeGuarding?1:0)-foeGuardPose)*Math.min(1,dt*14);
+
   if(!confirmOpen&&me.life>0&&(state==="playing"||state==="waiting")){
     var f=0,s=0;
     if(keys.KeyW||keys.ArrowUp)f+=1;
@@ -2149,30 +4673,217 @@ function step(dt,now){
     if(keys.KeyD||keys.ArrowRight)s+=1;
     if(keys.KeyA||keys.ArrowLeft)s-=1;
     f+=-stickVec.y;s+=stickVec.x;
-    var len=Math.hypot(f,s);
-    if(len>.08){
-      if(len>1){f/=len;s/=len;}
-      var dash=(keys.ShiftLeft||keys.ShiftRight||dashTouch);
-      var speed=dash?9.2:5.6;
-      if(now<spearSlowUntil)speed*=.45; // thrust recovery, worst on a whiff
-      var sin=Math.sin(me.yaw),cos=Math.cos(me.yaw);
-      // forward = (-sin,-cos), right = (cos,-sin)
-      var vx=(-sin*f+cos*s)*speed,vz=(-cos*f-sin*s)*speed;
-      var steps=Math.max(1,Math.ceil(speed*dt/.18)); // substep: no dash tunneling
-      for(var i=0;i<steps;i++){
-        me.pos.x+=vx*dt/steps;me.pos.z+=vz*dt/steps;
-        collideCircle(me.pos);
+    var inputLen=Math.hypot(f,s);
+    var dashHeld=!!(keys.ShiftLeft||keys.ShiftRight||dashTouch);
+    if(now<stunUntil){f=0;s=0;}
+    if(gameMode==="eat"){
+      var ex2=(role==="host"?-2.6:2.6)*(swapSides?-1:1);
+      me.pos.x=ex2;me.pos.z=0;me.yaw=Math.atan2(ex2,0);
+      eatHeat=Math.max(0,eatHeat-dt*1.6);
+      eatSpice=Math.max(0,eatSpice-dt*1.6);
+      eatFull=Math.max(0,eatFull-dt*.55);
+      if(firing)eatBite();
+    }else if(gameMode==="tug"){
+      var baseX=(role==="host"?-3.6:3.6)*(swapSides?-1:1);
+      me.pos.x=baseX+ropePos/100*1.15;me.pos.z=0;
+      me.yaw=baseX<0?-Math.PI/2:Math.PI/2;
+      moving=Math.abs(ropePos)>2;
+    }else if(gameMode==="bike"&&state==="playing"){
+      steerInput=clamp(s,-1,1);
+      if(now>=fallUntil){
+        bikeLane=clamp(bikeLane+steerInput*dt*3.4,-1.35,1.35);
+        if(Math.abs(steerInput)>.75&&bikeSpeed>12.3&&now>contactReadyAt)
+          bikeFall(now,"曲がりすぎて転倒！");
       }
-      moving=true;bobT+=dt*(dash?13:9.5);
-    }
-    if(foeId&&state==="playing"){
-      var pdx=me.pos.x-foe.pos.x,pdz=me.pos.z-foe.pos.z,pd=Math.hypot(pdx,pdz);
-      if(pd>0.001&&pd<0.85){
-        me.pos.x=foe.pos.x+pdx/pd*0.85;me.pos.z=foe.pos.z+pdz/pd*0.85;
-        collideCircle(me.pos);
+      /* keirin: drafting (風除け) behind the rival, leg charge (脚ため)
+         while holding down/guard, spurt (捲り/差し) on dash */
+      var foeDist=Math.hypot(me.pos.x-foe.pos.x,me.pos.z-foe.pos.z);
+      bikeDraft=!!(foeId&&foeProg>bikeProg&&foeProg-bikeProg<.035&&foeDist<3.2);
+      var charging=!!(keys.KeyS||keys.ArrowDown||guardTouch);
+      if(charging&&now>=fallUntil){
+        bikeStamina=Math.min(100,bikeStamina+26*dt);
+        bikeSpeed=Math.max(0,bikeSpeed-2.2*dt);
+      }
+      if(dashHeld&&!dashHeldPrev&&bikeStamina>=25&&now>=fallUntil){
+        bikeStamina-=25;bikeSpurtUntil=now+2100;
+        var finalStraight=bikeProg>1.72;
+        bikeSpeed=Math.min(16.5,bikeSpeed+(finalStraight?3.4:2.4));
+        bigMsg(finalStraight?"差し！":"捲り！","スパート！",900);sBeep(true);
+        burst(me.pos.clone().setY(.6),0xffd23f,26,3,.6,.24);
+      }
+      var decay=(0.5+bikeSpeed*.055)*(bikeDraft?.45:1)*(now<bikeSpurtUntil?.35:1);
+      bikeSpeed=Math.max(0,bikeSpeed-decay*dt);
+      if(bikeDraft&&bikeSpeed>4&&Math.random()<dt*2)setStatus("風除け中！脚がたまる");
+      if(now<fallUntil)bikeSpeed=0;
+      bikeTheta+=bikeSpeed*dt/11.6;
+      bikeProg=bikeTheta/(Math.PI*2);
+      bikePoint(bikeTheta,bikeLane,me.pos);
+      var tdx=-Math.sin(bikeTheta)*(13+bikeLane);
+      var tdz=Math.cos(bikeTheta)*(9+bikeLane*.7);
+      me.yaw=Math.atan2(-tdx,-tdz);me.pitch=-.04;
+      moving=bikeSpeed>.6;
+      if(moving)bobT+=dt*(4+bikeSpeed*.7);
+      if(foeId&&now>contactReadyAt&&bikeSpeed>4&&
+         Math.hypot(me.pos.x-foe.pos.x,me.pos.z-foe.pos.z)<1.05){
+        contactReadyAt=now+1600;
+        if(bikeSpeed>10.5)bikeFall(now,"ぶつかって転倒！");
+        else{bikeSpeed*=.45;shake=Math.min(shake+.7,1.2);sBlock();
+          setStatus("接触！スピードダウン");}
+      }
+    }else{
+      if(gameMode==="daruma"&&role===oniRole&&state==="playing"){f=0;s=0;}
+      var len=Math.hypot(f,s);
+      /* dodge (boxing) / charge (sumo) on dash press */
+      if(state==="playing"&&(gameMode==="box"||gameMode==="sumo")&&
+         dashHeld&&!dashHeldPrev&&now>dodgeReadyAt&&now>stunUntil&&!guarding){
+        var cost=gameMode==="sumo"?16:18;
+        if(stamina>=cost){
+          stamina-=cost;lastStamUseAt=now;updateStaminaUI();
+          var df=f,ds=s;
+          if(gameMode==="sumo"||Math.hypot(df,ds)<.1){df=1;ds=0;}
+          var dl=Math.hypot(df,ds);df/=dl;ds/=dl;
+          var dsin=Math.sin(me.yaw),dcos=Math.cos(me.yaw);
+          knockVel.x=(-dsin*df+dcos*ds)*(gameMode==="sumo"?9.5:11.5);
+          knockVel.z=(-dcos*df-dsin*ds)*(gameMode==="sumo"?9.5:11.5);
+          if(gameMode==="box")dodgeUntil=now+330;
+          dodgeReadyAt=now+760;sDodge();
+          burst(me.pos.clone().setY(.4),0xffffff,12,1.6,.35,.16);
+        }else tiredFeedback(now);
+      }
+      if(len>.08){
+        if(len>1){f/=len;s/=len;}
+        var speed;
+        if(gameMode==="box")speed=guarding?2.7:6.1;
+        else if(gameMode==="sumo")speed=guarding?2.1:4.7;
+        else if(gameMode==="snow")speed=making?2.3:(dashHeld?8.6:5.4);
+        else if(gameMode==="daruma")speed=dashHeld?8.8:6.1;
+        else if(gameMode==="melon")speed=role===melonAttacker?3.9:(dashHeld?8.4:6.2);
+        else speed=dashHeld?9.2:5.6;
+        if(now<spearSlowUntil)speed*=.45;
+        if(now<punchSlowUntil)speed*=.5;
+        if(now<slowUntil)speed*=.42;
+        if(gameMode==="treasure"&&diggingId>=0)speed*=.25;
+        var sin=Math.sin(me.yaw),cos=Math.cos(me.yaw);
+        var vx=(-sin*f+cos*s)*speed,vz=(-cos*f-sin*s)*speed;
+        var steps=Math.max(1,Math.ceil(speed*dt/.18));
+        for(var i=0;i<steps;i++){
+          me.pos.x+=vx*dt/steps;me.pos.z+=vz*dt/steps;
+          collideCircle(me.pos);
+        }
+        moving=true;bobT+=dt*(dashHeld&&gameMode!=="box"&&gameMode!=="sumo"?13:9.5);
+      }
+      /* knockback / lunge / dodge slide */
+      if(knockVel.lengthSq()>.001){
+        var kSteps=Math.max(1,Math.ceil(knockVel.length()*dt/.18));
+        for(var ki=0;ki<kSteps;ki++){
+          me.pos.x+=knockVel.x*dt/kSteps;me.pos.z+=knockVel.z*dt/kSteps;
+          collideCircle(me.pos);
+        }
+        var decay=Math.exp(-(gameMode==="sumo"?4.2:7.5)*dt);
+        knockVel.multiplyScalar(decay);
+        if(knockVel.lengthSq()<.002)knockVel.set(0,0,0);
+        moving=true;
+      }
+      if(gameMode==="box"){
+        me.pos.x=clamp(me.pos.x,-6.0,6.0);
+        me.pos.z=clamp(me.pos.z,-6.0,6.0);
+      }
+      if(foeId&&state==="playing"&&gameMode!=="boss"){
+        var pdx=me.pos.x-foe.pos.x,pdz=me.pos.z-foe.pos.z,pd=Math.hypot(pdx,pdz);
+        if(pd>0.001&&pd<0.85){
+          me.pos.x=foe.pos.x+pdx/pd*0.85;me.pos.z=foe.pos.z+pdz/pd*0.85;
+          collideCircle(me.pos);
+        }
+      }
+      /* daruma: caught / touch */
+      if(gameMode==="daruma"&&state==="playing"&&role!==oniRole){
+        if(darumaPhase==="turn"&&now>turnGraceUntil&&inputLen>.3)
+          darumaCaught();
+        else if(darumaPhase==="chant"&&foeId&&
+                Math.hypot(me.pos.x-foe.pos.x,me.pos.z-foe.pos.z)<1.7){
+          if(role==="host")hostVerdict("host","鬼にタッチした！");
+          else{send({t:"touch",round:round});darumaPhase="wait";}
+        }
       }
     }
-    if(firing)tryShoot(now);
+    dashHeldPrev=dashHeld;
+    /* attacks */
+    if(state==="playing"){
+      if(gameMode==="shoot"){if(firing)tryShoot(now);}
+      else if(gameMode==="boss"){if(firing)tryShoot(now);}
+      else if(gameMode==="box"||gameMode==="sumo"){
+        if(firing||keys.KeyJ)tryPunch(now,"L");
+        else if(firingR||keys.KeyK)tryPunch(now,"R");
+      }
+      else if(gameMode==="snow"){if(firing)tryThrowSnow(now);}
+      else if(gameMode==="melon"){if(firing)trySwing(now);}
+      else if(gameMode==="toilet"){
+        if(firing&&now-(useToiletTool._last||0)>420){
+          useToiletTool._last=now;useToiletTool();
+        }
+      }
+      else if(gameMode==="treasure"){
+        var spot=nearestDigSpot();
+        if(firing&&spot&&now>stunUntil){
+          if(diggingId!==spot.id){diggingId=spot.id;digProg=0;}
+          digProg+=dt/2.4;
+          if(Math.random()<dt*8)
+            burst(new THREE.Vector3(spot.x,.5,spot.z),0xc9a05e,8,1.8,.4,.18);
+          if(digProg>=1){
+            digProg=0;diggingId=-1;
+            if(role==="host")hostDigResult(spot.id,"host");
+            else send({t:"dig",id:spot.id,round:round});
+          }
+        }else{diggingId=-1;digProg=Math.max(0,digProg-dt*.7);}
+      }
+    }
+  }
+  /* host-authoritative mode checks */
+  if(role==="host"&&state==="playing"&&foeId){
+    if(gameMode==="sumo"){
+      var myOut=Math.hypot(me.pos.x,me.pos.z)>6.3;
+      var foeOut=Math.hypot(foe.pos.x,foe.pos.z)>6.3;
+      if(myOut&&foeOut)hostVerdict("draw","両方とも土俵の外！");
+      else if(foeOut)hostVerdict("host","押し出した！");
+      else if(myOut)hostVerdict("guest","押し出された…");
+    }else if(gameMode==="tug"){
+      if(ropePos!==0){
+        ropePos-=Math.sign(ropePos)*Math.min(Math.abs(ropePos),.8*dt);
+      }
+      if(ropePos<=-100)hostVerdict("host","旗を引き寄せた！");
+      else if(ropePos>=100)hostVerdict("guest","旗を引き寄せられた…");
+    }else if(gameMode==="daruma"){
+      if(darumaPhase==="chant"&&now-darumaPhaseAt>4300)hostDarumaPhase("turn");
+      else if(darumaPhase==="turn"&&now-darumaPhaseAt>1350)hostDarumaPhase("chant");
+    }else if(gameMode==="bike"){
+      if(bikeProg>=2||foeProg>=2){
+        if(Math.abs(bikeProg-foeProg)<.002)hostVerdict("draw","同時ゴール！");
+        else hostVerdict(bikeProg>foeProg?"host":"guest",
+          bikeProg>foeProg?"先にゴールした！":"相手が先にゴール…");
+      }
+    }else if(gameMode==="eat"){
+      if(eatProg>=500||foeProg>=5){
+        if(eatProg>=500&&foeProg>=5)hostVerdict("draw","同時完食！");
+        else hostVerdict(eatProg>=500?"host":"guest",
+          eatProg>=500?"先に完食した！":"相手が先に完食…");
+      }
+    }else if(gameMode==="melon"){
+      if(!melonSplitAt&&melonTurn>0&&now-melonStartAt>60000){
+        melonSplitAt=now;placeMelon();
+        bigMsg("時間切れ！","",1600);sLose();
+        send({t:"melontimeout",round:round});
+        melonTurnDone(60001);
+      }
+    }else if(gameMode==="boss"){
+      updateBossHost(dt,now);
+      if(me.life<=0&&foe.life<=0)hostVerdict("coop-lose","2人とも倒れてしまった…");
+    }
+  }
+  if(gameMode==="boss"&&state==="playing")updateBossClient(dt,now);
+  if(gameMode==="daruma"&&state==="playing"&&role===oniRole){
+    var targetYaw=darumaPhase==="turn"?Math.PI/2:-Math.PI/2;
+    me.yaw=angleLerp(me.yaw,targetYaw,Math.min(1,dt*7));
+    me.pitch=0;
   }
   myHist.push({x:me.pos.x,z:me.pos.z,at:now});
   while(myHist.length&&now-myHist[0].at>900)myHist.shift();
@@ -2196,8 +4907,8 @@ function step(dt,now){
     foeChar.visible=false;
   }
   recoil=Math.max(0,recoil-dt*7);
-  spearGroup.visible=(weapon==="spear");
-  if(foeSpearHolder)foeSpearHolder.visible=(weapon==="spear");
+  spearGroup.visible=(gameMode==="shoot"&&weapon==="spear");
+  if(foeSpearHolder)foeSpearHolder.visible=(gameMode==="shoot"&&weapon==="spear");
   /* thrust animation: spear lunges toward the crosshair and returns;
      while recovering (longest after a whiff) it droops to show the opening */
   var ext=thrustExt((now-spearAnimAt)/1000);
@@ -2239,7 +4950,7 @@ function step(dt,now){
     }
     if(foe.moving)foeBobT+=dt*10;
     var hop=foe.moving?Math.abs(Math.sin(foeBobT))*.16:Math.sin(now*.0022)*.02;
-    foeChar.position.set(foe.pos.x,hop,foe.pos.z);
+    foeChar.position.set(foe.pos.x,hop+(gameMode==="bike"?.22:0),foe.pos.z);
     foeChar.rotation.y=foe.yaw+Math.PI;
     var u=foeChar.userData;
     if(foeHitT>0){foeHitT-=dt;var sq=1-Math.sin(clamp(foeHitT/.35,0,1)*Math.PI)*.22;u.body.scale.set(1/Math.sqrt(sq),sq,1/Math.sqrt(sq));}
@@ -2265,11 +4976,129 @@ function step(dt,now){
     foeSpearHolder.position.set(-fext*.06,.06+fext*.04,.25+fext*.8);
     foeSpearHolder.rotation.x=-.06+fext*.04;
   }
+  /* ===== mode viewmodel / foe animation ===== */
+  var pExt=punchExt((now-punchAnimAt)/1000);
+  var fpExt=punchExt((now-foePunchAt)/1000);
+  var idleBob=moving?Math.sin(bobT*2)*.012:Math.sin(now*.0018)*.006;
+  function poseHand(group,side,isPunching,ext,guardAmt,baseY){
+    var gx=side*(.35-.19*guardAmt),gy=baseY+.17*guardAmt+idleBob,gz=-.60+.07*guardAmt;
+    if(isPunching){gx-=side*.17*ext;gy+=.09*ext;gz-=.58*ext;}
+    group.position.set(gx,gy,gz);
+    group.rotation.set(-.15*guardAmt-.1*ext,side*.12*(1-guardAmt),side*.08);
+  }
+  if(isBoxing()){
+    poseHand(gloveL,-1,punchSide==="L",pExt,guardPose,-.33);
+    poseHand(gloveR,1,punchSide==="R",pExt,guardPose,-.33);
+  }
+  if(gameMode==="sumo"){
+    poseHand(palmL,-1,punchSide==="L",pExt,guardPose,-.32);
+    poseHand(palmR,1,punchSide==="R",pExt,guardPose,-.32);
+  }else if(gameMode==="tug"){
+    var pullExt=punchExt((now-pullAnimAt)/1000);
+    palmL.position.set(-.17,-.27+idleBob,-.56+pullExt*.20);
+    palmR.position.set(.17,-.27-idleBob,-.56+pullExt*.20);
+    palmL.rotation.set(-.3,0,.2);palmR.rotation.set(-.3,0,-.2);
+    if(tugFlag)tugFlag.position.x=ropePos/100*3.2;
+  }else if(gameMode==="daruma"){
+    palmL.position.set(-.40,-.50+idleBob,-.48);
+    palmR.position.set(.40,-.50-idleBob,-.48);
+    palmL.rotation.set(.4,0,.3);palmR.rotation.set(.4,0,-.3);
+  }
+  if(gameMode==="melon"){
+    var swExt=punchExt((now-swingAt)/1000);
+    stickGroup.position.set(.34-swExt*.1,-.34+swExt*.22,-.55-swExt*.25);
+    stickGroup.rotation.x=-swExt*1.5;
+    palmL.position.set(-.40,-.50+idleBob,-.48);
+    palmL.rotation.set(.4,0,.3);
+    if(foeStick){
+      var fsw=punchExt((now-foeSwingAt)/1000);
+      foeStick.rotation.x=-fsw*1.4;
+    }
+    updateMelonRoles();
+  }
+  if(gameMode==="snow"){
+    snowHand.position.set(.32,-.30+idleBob+(making?Math.sin(now*.02)*.03:0),
+      -.58+(making?.06:0));
+    snowHand.rotation.x=making?Math.sin(now*.02)*.25:0;
+    mySnowball.visible=snowCount>0||making;
+    var ss=making?.35+.65*makeProg:1;
+    mySnowball.scale.setScalar(ss);
+  }
+  if(gameMode==="bike"){
+    var pedalExt=Math.abs(Math.sin((now-pedalAnimAt)*.012))*
+      clamp(1-(now-pedalAnimAt)/600,0,1);
+    handlebar.position.set(0,-.42+pedalExt*.03+idleBob,-.55);
+    handlebar.rotation.z=-steerInput*.35+(now<fallUntil?Math.sin(now*.02)*.4:0);
+    camera.rotation.z+=(now<fallUntil?.35:0)-steerInput*.06;
+  }
+  if(gameMode==="tug"){
+    var lean=punchExt((now-pullAnimAt)/1000);
+    camera.position.x+=Math.sin(me.yaw)*lean*.16;
+    camera.position.z+=Math.cos(me.yaw)*lean*.16;
+    camera.rotation.x+=lean*.05;
+  }
+  if(guarding)camera.position.y-=.045*guardPose;
+  /* foe hands */
+  function poseFoeHand(group,side,isPunching,ext,guardAmt){
+    if(!group)return;
+    var gx=side*(.35-.16*guardAmt),gy=.92+.24*guardAmt,gz=.34+.16*guardAmt;
+    if(isPunching){gx-=side*.14*ext;gy+=.06*ext;gz+=.72*ext;}
+    group.position.set(gx,gy,gz);
+  }
+  if(isBoxing()||gameMode==="sumo"){
+    var fg=isBoxing()?foeGloveL:foePalmL,fg2=isBoxing()?foeGloveR:foePalmR;
+    poseFoeHand(fg,-1,foePunchSide==="L",fpExt,foeGuardPose);
+    poseFoeHand(fg2,1,foePunchSide==="R",fpExt,foeGuardPose);
+  }
+  if(gameMode==="tug"){
+    var fPull=punchExt((now-foePullAt)/1000);
+    if(foePalmL)foePalmL.position.set(-.17,1.0,.48-fPull*.15);
+    if(foePalmR)foePalmR.position.set(.17,1.0,.48-fPull*.15);
+    if(foeChar.visible)foeChar.rotation.x=-fPull*.14;
+  }
+  if(foeSnowball)foeSnowball.scale.setScalar(foeMaking?.6+.4*Math.abs(Math.sin(now*.01)):1);
+  /* foe guard shield: clearly visible while guarding / 踏ん張り */
+  var showShield=(gameMode==="box"||gameMode==="sumo")&&foeGuarding&&foeChar.visible;
+  foeGuardRing.visible=showShield;
+  if(showShield){
+    var fwdF=new THREE.Vector3(Math.sin(foe.yaw),0,Math.cos(foe.yaw));
+    foeGuardRing.position.copy(foe.pos).addScaledVector(fwdF,.75).setY(1.15);
+    foeGuardRing.lookAt(camera.position);
+    foeGuardRing.material.opacity=.55+.3*Math.sin(now*.012);
+    foeGuardRing.scale.setScalar(1+.06*Math.sin(now*.012));
+  }
+  if(gameMode==="eat"){
+    updateEatFoodMeshes();
+    if(foeChar.visible)foeChar.position.y+=Math.abs(Math.sin(now*.006))*.05;
+    camera.position.y+=Math.sin((now-eatAnimAt)*.02)*.02*
+      clamp(1-(now-eatAnimAt)/500,0,1);
+  }
+  if(gameMode==="treasure"&&state==="playing"){
+    if(role==="host")signalLevel=treasureSignalFor(me.pos);
+    var beepEvery=signalLevel>.75?260:(signalLevel>.5?520:(signalLevel>.3?900:1500));
+    if(now-lastBeepAt>beepEvery){
+      lastBeepAt=now;
+      tone(700+signalLevel*700,700+signalLevel*700,.07,"sine",.05+signalLevel*.06);
+    }
+    digSpots.forEach(function(sp,i){
+      if(sp.marker)sp.marker.position.y=.75+Math.sin(now*.004+i)*.08;
+    });
+  }
+  if(gameMode==="toilet"){
+    toilets.forEach(function(t){
+      if(t.mesh.userData.sparkle&&t.stage>=4)
+        t.mesh.userData.sparkle.material.opacity=.6+.35*Math.sin(now*.008);
+    });
+  }
+  updateSnowballs(dt);
+  if(state==="playing"||state==="countdown")updateModeHud();
   /* crosshair turns gold when a thrust would connect right now */
   var inRange=false;
-  if(weapon==="spear"&&state==="playing"&&foeId&&foe.life>0){
+  if(state==="playing"&&foeId&&foe.life>0&&
+     ((gameMode==="shoot"&&weapon==="spear")||gameMode==="box"||gameMode==="sumo")){
     var camDir2=new THREE.Vector3();camera.getWorldDirection(camDir2);
-    inRange=spearHitTest(camera.position,camDir2,foe.pos);
+    var reach=(gameMode==="shoot")?SPEAR_REACH:punchSpec("L").reach;
+    inRange=spearHitTest(camera.position,camDir2,foe.pos,reach);
   }
   if(inRange!==crossInRange){
     crossInRange=inRange;
@@ -2285,7 +5114,7 @@ function step(dt,now){
   var endBtnEl=$("endBtn");
   if((endBtnEl.style.display==="block")!==showEnd)
     endBtnEl.style.display=showEnd?"block":"none";
-  var canBomb=(state==="playing"&&myBombLeft>0);
+  var canBomb=(gameMode==="shoot"&&state==="playing"&&myBombLeft>0);
   if($("bombBtn").disabled===canBomb)updateBombBtn();
   updateBullets(dt);
   updateBombs(dt,now);
