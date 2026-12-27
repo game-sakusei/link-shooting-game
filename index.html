@@ -270,6 +270,125 @@ body.mode-toilet.inmatch #toolPad,body.mode-treasure.inmatch #toolPad{display:fl
   text-align:center;display:none}
 body.mode-melon.inmatch #melonRule{display:block}
 @media (max-width:560px){#melonRule{top:calc(env(safe-area-inset-top,0px) + 172px);font-size:12.5px}#guideMsg{top:44%}}
+
+/* ===== tug-of-war clarity + all-mode HUD layout (no button/gauge overlap) =====
+   Bottom stack, low to high: touch buttons / pads, stamina, timing gauge,
+   tug advantage bar. On phones the gauges sit ABOVE the button zone
+   (stick/fire/dash/punch/guard/bomb all end below ~186px), so nothing
+   covers them; in short landscape screens they move back down into the
+   wide empty center between the left stick and the right buttons. */
+#gaugeWrap .lab,#stamWrap .lab{display:inline-block;background:rgba(74,53,80,.72);
+  padding:2px 12px;border-radius:999px;margin-bottom:3px;letter-spacing:.02em}
+#gaugeWrap{bottom:calc(72px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body:not(.mode-shoot) #bombBtn{display:none!important} /* bomb is shoot-only; never cover other modes */
+body.mode-eat #hint,body.mode-toilet #hint,body.mode-treasure #hint,body.guiding #hint{display:none!important}
+body.guiding #dashBtn{display:none!important}
+#modeHud{max-width:min(780px,calc(100vw - 270px))}
+body.mode-tug #modeHud{font-size:17px}
+#tugRule{z-index:9;top:calc(env(safe-area-inset-top,0px) + 138px);left:50%;transform:translateX(-50%);
+  width:min(560px,94vw);background:rgba(255,247,232,.96);color:#5a3d1a;font-weight:800;font-size:13.5px;line-height:1.55;
+  padding:8px 14px;border-radius:16px;border:3px solid #ffd23f;box-shadow:0 6px 18px rgba(90,60,20,.3);
+  text-align:center;display:none}
+body.mode-tug.inmatch #tugRule{display:block}
+#tugWrap{z-index:9;bottom:calc(116px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  left:50%;transform:translateX(-50%);width:min(380px,58vw);display:none;text-align:center}
+body.mode-tug.inmatch #tugWrap{display:block}
+#tugLab{display:inline-block;background:rgba(74,53,80,.78);color:#fff;font-weight:900;font-size:13px;
+  padding:3px 14px;border-radius:999px;margin-bottom:3px;white-space:nowrap}
+#tugBar{position:relative;height:20px;border:3px solid rgba(255,255,255,.95);border-radius:99px;
+  background:linear-gradient(90deg,rgba(242,78,138,.35),rgba(255,255,255,.65) 50%,rgba(32,191,165,.35));
+  overflow:hidden;box-shadow:0 4px 12px rgba(60,30,80,.35)}
+#tugFill{position:absolute;top:0;bottom:0;left:50%;width:0;background:#f24e8a}
+#tugCenter{position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1px;background:#4a3550;opacity:.65}
+#tugFlagMark{position:absolute;top:50%;left:50%;transform:translate(-50%,-54%);font-size:17px;line-height:1;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.tugEnds{display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:#fff;
+  text-shadow:0 1px 5px rgba(0,0,0,.65);padding:2px 4px 0}
+body.mode-tug #gaugeFill{display:none} /* timing bar shows ONLY timing; rope position is #tugBar */
+body.mode-tug #gaugeBar{background:linear-gradient(90deg,rgba(74,53,80,.55) 0 50%,rgba(255,179,95,.75) 50% 62%,
+  rgba(255,210,63,.95) 62% 82%,rgba(255,179,95,.75) 82% 92%,rgba(74,53,80,.55) 92% 100%)}
+#gaugeWrap.sweet #gaugeBar{border-color:#ffd23f;box-shadow:0 0 0 3px rgba(255,210,63,.85),0 4px 14px rgba(60,30,80,.4)}
+#gaugeWrap.sweet .lab{background:#ffd23f;color:#5a3d1a}
+/* touch screens (phones + tablets): gauges above the button zone */
+body.touchui #gaugeWrap{bottom:calc(204px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(340px,88vw)}
+body.touchui #stamWrap{bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(260px,58vw)}
+body.touchui #tugWrap{bottom:calc(248px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(340px,88vw)}
+body.touchui #toolPad,body.touchui #guidePad{bottom:calc(140px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media (max-width:560px){
+  #gaugeWrap{bottom:calc(204px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(340px,88vw)}
+  #stamWrap{bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(260px,58vw)}
+  #tugWrap{bottom:calc(248px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(340px,88vw)}
+  #toolPad,#guidePad{bottom:calc(140px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(420px,94vw)}
+  #toolPad button{font-size:14px;padding:11px 12px}
+  #guidePad button{font-size:15px;padding:11px 13px}
+  #eatPad button{font-size:15px;padding:12px 13px}
+  #stick{left:12px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:116px;height:116px}
+  #knob{width:48px;height:48px}
+  #fireBtn{right:14px;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:88px;height:88px;font-size:16px}
+  #dashBtn{right:112px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:62px;height:62px;font-size:12px}
+  #punchRBtn{right:104px;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:70px;height:70px;font-size:13px}
+  #guardBtn{right:16px;bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:64px;height:64px;font-size:12px}
+  #bombBtn{right:112px;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:64px;height:64px;font-size:12px}
+  #modeHud{top:calc(env(safe-area-inset-top,0px) + 152px);max-width:calc(100vw - 24px)}
+  body.mode-tug #modeHud{font-size:15px}
+  #melonRule,#tugRule{top:calc(env(safe-area-inset-top,0px) + 192px);font-size:12px;padding:7px 10px}
+  #tugLab{font-size:12px}
+}
+/* lobby actions stay visible while scrolling the 12 mode cards, so
+   picking a lower mode never means scrolling back up to start */
+.lobbyActions{display:flex;gap:8px;position:sticky;top:0;z-index:3;
+  background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(255,243,248,.96));
+  padding:6px 0 8px;margin:4px 0 2px}
+.lobbyActions .solobtn,.lobbyActions .bigbtn{flex:1;margin:0;min-height:54px;
+  font-size:15px;line-height:1.3;padding:8px 6px}
+@media (max-width:560px){
+  .modeCard{padding:9px 8px 8px}
+  .modeCard .mp{font-size:21px;padding:7px 2px 4px;margin-bottom:4px}
+}
+/* intuitive button sides: left-hand actions on the left, right-hand on
+   the right; guard-type holds sit inner-bottom, dash/spurt above them,
+   so the center gauge column stays uncovered in every mode */
+body.mode-tug #stick,body.mode-tug #cross,body.mode-eat #cross{display:none!important}
+body.mode-treasure #fireBtn{display:none!important} /* dig button is in the tool pad */
+body.mode-box #fireBtn,body.mode-sumo #fireBtn{
+  left:16px;right:auto;bottom:calc(158px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:76px;height:76px;font-size:13px}
+body.mode-box #punchRBtn,body.mode-sumo #punchRBtn{
+  right:14px;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:88px;height:88px;font-size:13px}
+body.mode-box #guardBtn,body.mode-sumo #guardBtn,body.mode-snow #guardBtn,body.mode-bike #guardBtn{
+  right:112px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:64px;height:64px;font-size:12px}
+body.mode-box #dashBtn,body.mode-sumo #dashBtn,body.mode-snow #dashBtn,body.mode-bike #dashBtn{
+  right:112px;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:62px;height:62px;font-size:12px}
+body.touchui.mode-box #stamWrap,body.touchui.mode-sumo #stamWrap{width:min(240px,46vw)}
+@media (max-width:560px){
+  body.mode-box #stamWrap,body.mode-sumo #stamWrap{width:min(240px,46vw)}
+}
+/* pause button mirrors the end button on the left, clear of gauges */
+#pauseBtn{position:fixed;z-index:20;left:10px;top:calc(env(safe-area-inset-top,0px) + 86px);display:none;
+  border:3px solid #a8d8ff;border-radius:999px;background:rgba(255,255,255,.92);color:#1d6fb8;
+  font:inherit;font-size:14px;font-weight:900;padding:9px 16px;cursor:pointer;
+  box-shadow:0 4px 14px rgba(70,110,160,.3)}
+#pauseBtn:active{transform:translateY(2px)}
+#pauseWrap{position:fixed;inset:0;z-index:39;display:none;align-items:center;justify-content:center;
+  background:rgba(40,50,90,.45);padding:16px;
+  padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#pauseWrap.open{display:flex}
+@media (max-width:560px){
+  #pauseBtn{top:calc(env(safe-area-inset-top,0px) + 108px);left:8px;font-size:13px;padding:8px 13px}
+}
+/* short landscape (phone sideways): center column is wide and empty,
+   so gauges drop back down between stick and buttons */
+@media (max-height:500px){
+  #gaugeWrap,body.touchui #gaugeWrap{bottom:calc(72px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(380px,44vw)}
+  #stamWrap,body.touchui #stamWrap{bottom:calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(300px,38vw)}
+  #tugWrap,body.touchui #tugWrap{bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(380px,44vw)}
+  #toolPad,#guidePad,body.touchui #toolPad,body.touchui #guidePad{bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #modeHud{top:calc(env(safe-area-inset-top,0px) + 92px)}
+  #melonRule,#tugRule{top:calc(env(safe-area-inset-top,0px) + 132px);font-size:12px;padding:6px 10px}
+}
 </style>
 </head>
 <body>
@@ -288,10 +407,13 @@ body.mode-melon.inmatch #melonRule{display:block}
 <div class="hud" id="guideMsg"></div>
 <div class="hud" id="modeHud"></div>
 <div class="hud" id="melonRule"></div>
+<div class="hud" id="tugRule">🪢 <b>「引く！」を連打</b>（PCはクリック／Space）・針が<b>黄色</b>のときに押すと強い！<br>🚩旗を<b>自分の側の端</b>まで引いたら勝ち（音なしOK・ライフなし）</div>
+<div class="hud" id="tugWrap"><div id="tugLab">🚩 旗は真ん中・互角！</div><div id="tugBar"><div id="tugFill"></div><div id="tugCenter"></div><div id="tugFlagMark">🚩</div></div><div class="tugEnds"><span>◀ あなた側</span><span>あいて側 ▶</span></div></div>
 <div class="hud" id="gaugeWrap"><div class="lab" id="gaugeLab"></div><div id="gaugeBar"><div id="gaugeFill"></div><div id="gaugeSweet"></div><div id="gaugeNeedle"></div></div></div>
-<div class="hud" id="stamWrap"><div class="lab">スタミナ</div><div id="stamBar"><div id="stamFill"></div></div></div>
+<div class="hud" id="stamWrap"><div class="lab" id="stamLab">スタミナ</div><div id="stamBar"><div id="stamFill"></div></div></div>
 <div class="hud" id="hint">クリックでマウス視点 ／ WASD移動 ／ Shiftダッシュ ／ クリック攻撃 ／ Gキー爆弾 ／ Esc→終了ボタン</div>
 <button id="endBtn" class="endOpenBtn" type="button">⏹ 終了する</button>
+<button id="pauseBtn" type="button">⏸ 一時停止</button>
 
 <div class="touch" id="stick"><div id="knob"></div></div>
 <button class="touch tbtn" id="dashBtn" type="button">ダッシュ</button>
@@ -317,9 +439,12 @@ body.mode-melon.inmatch #melonRule{display:block}
 <div id="toolPad"></div>
 <div class="panel" id="lobby">
   <h1>🎮 リンク対戦ゲームセット 🐰🐱</h1>
-  <p>招待リンクを送って<b>1たい1</b>で対戦だよ。<br>遊ぶゲームを選んでね（ホストが選ぶよ）。<br><b>1人でもBOT相手に全12モード練習できるよ。</b></p>
-  <button class="solobtn" id="soloBtn" type="button">🤖 1人練習をはじめる</button>
-  <p class="note">下でゲームを選んでから押してね。相手なしでそのまま始まるよ。</p>
+  <p>① 下でゲームを選ぶ（ホストが選ぶよ）<br>② <b>1人練習</b>か、招待リンクを送って<b>2人で1たい1</b>対戦だよ。</p>
+  <div class="lobbyActions">
+    <button class="solobtn" id="soloBtn" type="button">🤖 1人練習をはじめる</button>
+    <button class="bigbtn" id="copyBtnTop" type="button">🔗 招待リンクをコピー</button>
+  </div>
+  <p class="note">1人練習はBOT相手に全12モード遊べるよ。ゲームを変えたいときは下で選んでね。</p>
   <div class="modeMenu" id="modeMenuLobby"></div>
   <div class="diffMenu" id="diffMenuLobby"></div>
   <p class="note" id="modeNote"></p>
@@ -346,7 +471,7 @@ body.mode-melon.inmatch #melonRule{display:block}
   <div class="diffMenu" id="diffMenuResult"></div>
   <p class="note" id="modeNoteResult"></p>
   <button class="bigbtn" id="rematchBtn" type="button">もう一回たたかう</button>
-  <button class="subbtn" id="leaveBtn" type="button">待ち画面に戻る</button>
+  <button class="subbtn" id="leaveBtn" type="button">ロビーに戻る（ゲーム選択・招待）</button>
   <button class="dangerbtn endOpenBtn" type="button">⏹ 終了する</button>
 </div>
 
@@ -365,6 +490,14 @@ body.mode-melon.inmatch #melonRule{display:block}
     <p id="confirmText">相手にも終了が伝わります。</p>
     <button class="bigbtn" id="confirmEndBtn" type="button">⏹ 終了する</button>
     <button class="subbtn" id="confirmCancelBtn" type="button">キャンセル</button>
+  </div>
+</div>
+<div id="pauseWrap" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+  <div class="confirmBox">
+    <h2 id="pauseTitle">⏸ 一時停止中</h2>
+    <p id="pauseText">ゲームは止まっています。</p>
+    <button class="bigbtn" id="resumeBtn" type="button">▶ 再開する</button>
+    <button class="dangerbtn endOpenBtn" type="button">⏹ 終了する</button>
   </div>
 </div>
 <div id="errbar"></div>
@@ -399,6 +532,14 @@ var $=function(id){return document.getElementById(id);};
 var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
 var isTouch=("ontouchstart" in window)||navigator.maxTouchPoints>0;
 if(isTouch)document.body.classList.add("touchui");
+/* Pause: every gameplay timestamp reads gameNow(), a virtual clock that
+   freezes while paused, so cooldowns, timers, the tug needle, race and
+   melon clocks all stop together and resume where they left off. */
+var paused=false,pauseBy=null,pauseStartedReal=0,pausedTotalMs=0,pauseQueue=[];
+function gameNow(){
+  var n=performance.now();
+  return n-pausedTotalMs-(paused?n-pauseStartedReal:0);
+}
 
 /* ============ audio (synth) ============ */
 var AC=null;
@@ -973,39 +1114,39 @@ var MODES={
   shoot:{id:"shoot",icon:"🔫",name:"シューティング",life:5,
     desc:"銃か槍がランダム＋爆弾1回。ライフ5のFPS対戦",
     hint:"クリックでマウス視点 ／ WASD移動 ／ Shiftダッシュ ／ クリック攻撃 ／ Gキー爆弾 ／ Esc→終了ボタン",
-    controls:"PC：WASD＋マウス＋Gキー爆弾／スマホ：左スティック＋右ドラッグ＋攻撃・💣ボタン<br>武器は対戦ごとに銃か槍（2人とも同じ）。槍は飛ばないよ、近づいて突く近距離武器（当たるとハート2つ、空振りは隙が大きい）。爆弾は1人1回だけ、近くで爆発するとハート3つ！"},
+    controls:"PC：WASD＋マウス＋Gキー爆弾／スマホ：左スティック＋右ドラッグ＋攻撃・💣ボタン<br><b>相手のライフを0にしたら勝ち。</b>武器は対戦ごとに銃か槍（2人とも同じ）。槍は飛ばないよ、近づいて突く近距離武器（当たるとハート2つ、空振りは隙が大きい）。爆弾は1人1回だけ、近くで爆発するとハート3つ！"},
   box:{id:"box",icon:"🥊",name:"ボクシング",life:10,
     desc:"両手グローブで近距離パンチ。ガード・回避・スタミナ勝負。ライフ10",
     hint:"左クリック左パンチ ／ 右クリック右パンチ ／ Space長押しガード ／ Shift回避 ／ WASD移動",
-    controls:"PC：左クリック＝左パンチ／右クリック＝右パンチ（強い）／Space長押し＝ガード／Shift＝回避ステップ<br>スマホ：左・右パンチボタン／🛡️ガード長押し／回避ボタン<br>ガード中はダメージ無効！でもスタミナを消費して移動も遅い。スタミナが尽きるとガードブレイクで無防備になるよ。回避中はパンチが当たらない。"},
+    controls:"PC：左クリック＝左パンチ／右クリック＝右パンチ（強い）／Space長押し＝ガード／Shift＝回避ステップ<br>スマホ：<b>左側ボタン＝左パンチ／右側ボタン＝右パンチ</b>、右下の🛡️ガード長押し／その上の回避ボタン、移動は左スティック<br>ガード中はダメージ無効！でもスタミナを消費して移動も遅い。スタミナが尽きるとガードブレイクで無防備になるよ。回避中はパンチが当たらない。"},
   sumo:{id:"sumo",icon:"🤼",name:"相撲",life:5,
     desc:"土俵で押し出し・投げ・倒し。踏ん張りと土俵際の勝負",
     hint:"左クリック突っ張り ／ 右クリック投げ ／ Space長押し踏ん張り ／ Shift突進 ／ WASD移動",
-    controls:"PC：左クリック＝突っ張り／右クリック＝投げ（近距離・強い）／Space長押し＝踏ん張り／Shift＝突進<br>スマホ：突っ張り・投げボタン／踏ん張り長押し／突進ボタン<br>土俵の外に出るか、バランス（ハート）が0で負け。踏ん張り中は押しに強いけどスタミナ消費＆移動が遅い。"},
+    controls:"PC：左クリック＝突っ張り／右クリック＝投げ（近距離・強い）／Space長押し＝踏ん張り／Shift＝突進<br>スマホ：<b>左側ボタン＝突っ張り／右側ボタン＝投げ</b>、右下の踏ん張り長押し／その上の突進ボタン、移動は左スティック<br>土俵の外に出るか、バランス（ハート）が0で負け。踏ん張り中は押しに強いけどスタミナ消費＆移動が遅い。"},
   snow:{id:"snow",icon:"❄️",name:"雪合戦",life:5,
     desc:"雪玉を作って山なり投擲。雪壁に隠れてライフ5",
     hint:"クリック雪玉を投げる ／ R・Space長押しで雪玉を作る ／ Shiftダッシュ ／ WASD移動",
-    controls:"PC：クリック＝雪玉を投げる／RかSpace長押し＝雪玉を作る（その間は遅くて無防備）<br>スマホ：投げるボタン／❄️作るボタン長押し<br>雪玉は最初3個・最大6個。投げると減るから、雪壁の影で作って補充してね。当たるとハート1つ。"},
+    controls:"PC：クリック＝雪玉を投げる／RかSpace長押し＝雪玉を作る（その間は遅くて無防備）<br>スマホ：右の投げるボタン／その左の❄️作るボタン長押し、移動は左スティック<br>雪玉は最初3個・最大6個。投げると減るから、雪壁の影で作って補充してね。当たるとハート1つ、<b>相手のライフを0にしたら勝ち</b>。"},
   tug:{id:"tug",icon:"🪢",name:"綱引き",life:5,
-    desc:"連打＋タイミングで綱を引く。真ん中の旗を引き寄せろ",
-    hint:"クリック／Space連打で引く！針が黄色ゾーンのときが強い",
-    controls:"クリックかSpace（スマホは引く！ボタン）を連打して綱を引いてね。<br>タイミングゲージの針が黄色ゾーンにあるときに引くとぐっと強い。スタミナが尽きると弱くなるよ。旗を自分の側まで引き寄せたら勝ち！"},
+    desc:"「引く！」連打＋黄色タイミング。旗を自分の側の端まで引いたら勝ち",
+    hint:"「引く！」連打 ／ 針が黄色のときが強い ／ 旗を端まで引いたら勝ち",
+    controls:"<b>🪢 綱引きのルール</b><br>① 押すもの：スマホは<b>「引く！」ボタン連打</b>、PCは<b>クリックかSpace連打</b>。移動はしなくてOK。<br>② タイミング：下のゲージの<b>針が黄色ゾーン</b>にあるときに押すとぐっと強い（黄色になるとゲージが光るよ）。<br>③ 勝ち方：真ん中の<b>🚩旗を自分の側の端まで</b>引いたら勝ち。旗の位置と優勢は画面のバーで分かるよ（ライフはないよ）。<br>④ スタミナ：引くと減って、尽きると弱くなる。少し待つと回復するよ。音が出なくても画面表示だけで遊べるよ。"},
   daruma:{id:"daruma",icon:"👹",name:"だるまさんがころんだ",life:3,
     desc:"鬼が振り向いたら止まれ。タッチで勝ち、3回動くと脱落",
     hint:"鬼が後ろ向きの間に進め！振り向いたら絶対止まれ",
-    controls:"進む側：鬼が後ろを向いて画面に「だるまさんが…」と出ている間に近づいてタッチしたら勝ち。画面に「止まれ！！」と出たときに動くとスタートに戻され、3回で脱落（音が出なくても画面表示だけで分かるよ）。<br>鬼側：クリックかSpaceで好きなタイミングに振り向けるよ。鬼は対戦ごとに交代。"},
+    controls:"進む側：鬼が後ろを向いて画面に「だるまさんが…」と出ている間に近づいてタッチしたら勝ち。画面に「止まれ！！」と出たときに動くとスタートに戻され、3回で脱落（音が出なくても画面表示だけで分かるよ）。<br>鬼側：クリックかSpace（スマホは右の振り向くボタン）で好きなタイミングに振り向けるよ。進む側はスマホなら左スティックで進んで、止まれの間はスティックから指を離してね。鬼は対戦ごとに交代。"},
   bike:{id:"bike",icon:"🚴",name:"自転車レース",life:5,
     desc:"バンクを2周。ペダルのリズムと車線取り、曲がりすぎると転倒",
     hint:"クリック／Space連打でペダル ／ A・Dで車線変更 ／ 2周でゴール",
-    controls:"競輪風バンク2周。ペダルは約0.3秒リズムが最速（連打は弱い）。A・Dで車線変更、相手の後ろは風除けで楽になる。<br>Sキー長押し（スマホは脚ためボタン）で脚をためて、Shift（スパートボタン）で捲り／最終直線の差し！速いときに急に曲がったりぶつかると転倒。"},
+    controls:"競輪風バンク<b>2周先にゴールしたら勝ち</b>。ペダルは約0.3秒リズムが最速（連打は弱い）。A・D（スマホは左スティック左右）で車線変更、相手の後ろは風除けで楽になる。<br>スマホは右のペダルボタン、その左下が脚ため長押し、その上がスパート。Sキー長押しで脚をためて、Shiftで捲り／最終直線の差し！速いときに急に曲がったりぶつかると転倒。"},
   boss:{id:"boss",icon:"🐲",name:"ボス協力",life:5,
     desc:"2人で協力してボス討伐。難易度1〜10、復活なし・銃のみ",
     hint:"クリックで撃つ ／ WASD移動 ／ Shiftダッシュ ／ 光る弱点を狙うと2倍",
-    controls:"2人協力でボスを倒そう！銃のみ・復活なし（倒れたら応援）。<br>光る弱点を狙うとダメージ2倍。ボスは飛んだり跳んだり、狙う相手をランダムに変えてくるよ。難易度1〜10でボスが変わる！"},
+    controls:"2人協力（1人練習ではBOTと協力）で<b>ボスのHPを0にしたら勝ち</b>！銃のみ・復活なし（倒れたら応援）。<br>光る弱点を狙うとダメージ2倍。ボスは飛んだり跳んだり、狙う相手をランダムに変えてくるよ。難易度1〜10でボスが変わる！"},
   melon:{id:"melon",icon:"🍉",name:"スイカ割り",life:5,
     desc:"目隠し役と指示役に分かれて交代。画面の指示を見て割るタイム勝負（音なしOK）",
     hint:"目隠し役：画面の指示を見て進み「叩く！」 ／ 指示役：ボタンで方向を伝える",
-    controls:"<b>🍉 スイカ割りのルール</b><br>① 2人で交代に挑戦。1人60秒、早く割った方の勝ち（ライフはないよ）。<br>② <b>目隠し役</b>はスイカが見えない。画面に大きく出る指示 <b>⬆️まっすぐ ➡️右 ⬅️左 ✋止まれ 🍉叩け！</b> を見て進んでね。スマホ：左スティックで移動・右ドラッグで向き・「叩く！」ボタン。PC：WASD＋マウス＋クリック。<br>③ <b>指示役</b>はスイカと相手が見える。下のボタンで方向を伝えて、相手がスイカの近くに来たら「🍉 叩け！」を押してね。<br>音が出なくても、画面の表示だけで遊べるよ。"},
+    controls:"<b>🍉 スイカ割りのルール</b><br>① 2人で交代に挑戦。1人60秒、早く割った方の勝ち（ライフはないよ）。<br>② <b>目隠し役</b>はスイカが見えない。画面に大きく出る指示 <b>⬆️まっすぐ ➡️右 ⬅️左 ✋止まれ 🍉叩け！</b> を見て進んでね。スマホ：左スティックで移動・右ドラッグで向き・「叩く！」ボタン。PC：WASD＋マウス＋クリック。<br>③ <b>指示役</b>はスイカと相手が見える。1人練習ではBOTが相方になるよ。下のボタンで方向を伝えて、相手がスイカの近くに来たら「🍉 叩け！」を押してね。<br>音が出なくても、画面の表示だけで遊べるよ。"},
   eat:{id:"eat",icon:"🍜",name:"早食い競争",life:5,
     desc:"噛む・飲み込む・水のリズム勝負。熱い辛い満腹と妨害あり",
     hint:"食べる→噛む（針が黄色で強い）→飲み込む ／ 熱い辛いときは水",
@@ -1013,11 +1154,11 @@ var MODES={
   toilet:{id:"toilet",icon:"🚽",name:"トイレ掃除",life:5,
     desc:"FPSで掃除対決。洗剤→待つ→ブラシ→水流しの手順勝負",
     hint:"道具を選んでクリック ／ 1洗剤 2ブラシ 3シャワー ／ G妨害",
-    controls:"汚れたトイレに近づいて、①洗剤スプレー ②少し待つ（浸け置き） ③ブラシ（針が黄色で強い） ④シャワーで流す、の順番でピカピカに！<br>待ってる間に別のトイレへ行くのがコツ。先に3つ綺麗にした方の勝ち。Gキー／妨害ボタンで相手に水しぶき！"},
+    controls:"汚れたトイレに近づいて、①洗剤スプレー ②少し待つ（浸け置き） ③ブラシ（針が黄色で強い） ④シャワーで流す、の順番でピカピカに！<br>スマホは下の道具ボタンで選んで、右の掃除ボタンを押してね。待ってる間に別のトイレへ行くのがコツ。先に3つ綺麗にした方の勝ち。Gキー／妨害ボタンで相手に水しぶき！"},
   treasure:{id:"treasure",icon:"🗺️",name:"宝探し",life:5,
     desc:"探知機の反応を頼りに掘れ。本物は1つ、偽物と罠に注意",
     hint:"探知機が強い場所で掘る ／ WASD移動 Shiftダッシュ",
-    controls:"土の山が8つ。探知機のゲージ（％と色）が大きいほど本物に近いよ（音が出なくても画面表示だけで分かるよ）。山に近づいて「掘る」ボタンを押すと掘り始める（その間は無防備）。<br>偽物はガラクタ、罠はびっくりして止まる。本物を先に掘り当てた方の勝ち！"}
+    controls:"土の山が8つ。探知機のゲージ（％と色）が大きいほど本物に近いよ（音が出なくても画面表示だけで分かるよ）。山に近づいて「掘る」ボタンを長押しすると掘り始める（その間は無防備）。スマホは移動が左スティック、掘るボタンは下にあるよ。<br>偽物はガラクタ、罠はびっくりして止まる。本物を先に掘り当てた方の勝ち！"}
 };
 var MODE_ORDER=["shoot","box","sumo","snow","tug","daruma","bike","boss","melon","eat","toilet","treasure"];
 var gameMode="shoot";
@@ -1417,11 +1558,11 @@ function refreshViewmodels(){
   if(foeSnowGear)foeSnowGear.visible=(gameMode==="snow");
   if(foeBike)foeBike.visible=(gameMode==="bike");
   if(foeStick)foeStick.visible=(gameMode==="melon");
-  var fire={shoot:(weapon==="spear"?"つく！":"うつ！"),box:"🥊 左",sumo:"突っ張り",
+  var fire={shoot:(weapon==="spear"?"つく！":"うつ！"),box:"🥊 左パンチ",sumo:"突っ張り",
     snow:"❄️ 投げる",tug:"引く！",daruma:"振り向く",bike:"ペダル！",
     boss:"うつ！",melon:"叩く！",eat:"食べる",toilet:"掃除！",treasure:"掘る"};
   $("fireBtn").textContent=fire[gameMode];
-  $("punchRBtn").textContent=gameMode==="sumo"?"投げ":"🥊 右";
+  $("punchRBtn").textContent=gameMode==="sumo"?"投げ":"🥊 右パンチ";
   $("guardBtn").textContent=gameMode==="sumo"?"踏ん張り":(gameMode==="snow"?"❄️ 作る":"🛡️ ガード");
   $("dashBtn").textContent=gameMode==="box"?"回避":(gameMode==="sumo"?"突進":
     (gameMode==="bike"?"スパート":"ダッシュ"));
@@ -1442,6 +1583,9 @@ function applyMode(m){
   document.body.classList.toggle("gauge",m==="snow"||m==="tug"||m==="bike"||m==="boss"||m==="eat"||m==="toilet"||m==="treasure");
   document.body.classList.toggle("nohearts",m==="tug"||m==="bike"||m==="eat"||m==="toilet"||m==="treasure"||m==="melon");
   if(typeof updateMelonRule==="function")updateMelonRule();
+  var stamLab=$("stamLab");
+  if(stamLab)stamLab.textContent=(m==="tug"?"スタミナ（尽きると弱い）":"スタミナ");
+  var gw=$("gaugeWrap");if(gw)gw.classList.remove("sweet");
   Object.keys(modeProps).forEach(function(k){modeProps[k].visible=(k===m);});
   if(typeof currentStage!=="undefined"&&typeof rebuildLayout==="function"&&
      typeof layoutStage!=="undefined"&&layoutStage>=0)
@@ -1536,6 +1680,10 @@ function updateModeUI(){
   var n2=$("modeNoteResult");if(n2)n2.textContent=role==="host"
     ?"次の対戦は "+modeLabel(selectedMode)+"（タップで変更できるよ）"
     :"次の対戦は "+modeLabel(selectedMode)+" だよ（ホストが選ぶよ）";
+  var sb=$("soloBtn");
+  if(sb)sb.textContent="🤖 1人練習（"+MODES[selectedMode].name+"）";
+  var ct=$("copyBtnTop");
+  if(ct)ct.style.display=(role==="guest")?"none":"block";
 }
 applyWeapon("gun");
 var gunTemplate=null,gunWaiters=[];
@@ -1777,7 +1925,13 @@ function bigMsg(t,sub,ms){
   b.textContent=t;b.style.display=t?"block":"none";
   b.classList.remove("pop");void b.offsetWidth;if(t)b.classList.add("pop");
   s.textContent=sub||"";s.style.display=sub?"block":"none";
-  if(ms)setTimeout(function(){if(b.textContent===t){b.style.display="none";s.style.display="none";}},ms);
+  if(ms)(function hideLater(){
+    setTimeout(function(){
+      if(b.textContent!==t)return;
+      if(paused){hideLater();return;}
+      b.style.display="none";s.style.display="none";
+    },ms);
+  })();
 }
 updateHearts();updateScore();
 
@@ -2105,8 +2259,8 @@ document.addEventListener("visibilitychange",function(){
    mode "retry"-> reconnect to the same room in the same role */
 function enterRoom(mode){
   solo=false;
-  var lb=$("leaveBtn");if(lb)lb.textContent="待ち画面に戻る";
-  audio();lobbyError("");quitToken++;closeConfirm();$("ended").style.display="none";
+  var lb=$("leaveBtn");if(lb)lb.textContent="ロビーに戻る（ゲーム選択・招待）";
+  audio();lobbyError("");quitToken++;closeConfirm();clearPauseLocal();$("ended").style.display="none";
   destroyNet(true);
   swapSides=false;round=0;claimAt=Date.now();peers={};
   scoreCountedRound=0; // round numbering restarts, so the counted-round guard must too
@@ -2188,6 +2342,7 @@ function hostStartRound(){
   beginCountdown();
 }
 function beginCountdown(){
+  clearPauseLocal();
   resetPositions();closeConfirm();
   if(solo)botResetRound();
   $("lobby").style.display="none";$("result").style.display="none";$("ended").style.display="none";
@@ -2199,7 +2354,7 @@ function beginCountdown(){
     +"／"+STAGES[currentStage].icon+" "+STAGES[currentStage].name;
   if(gameMode==="sumo")sub="🤼 はっけよい…　"+sub;
   else if(gameMode==="daruma")sub=(role===oniRole?"👹 あなたが鬼！クリックで振り向く":"🏃 鬼にタッチしたら勝ち！")+"　"+sub;
-  else if(gameMode==="tug")sub="🪢 旗を引き寄せろ！　"+sub;
+  else if(gameMode==="tug")sub="🪢 「引く！」連打・針が黄色で強い／旗を自分の側の端まで引いたら勝ち　"+sub;
   else if(gameMode==="bike")sub="🚴 バンク2周！　"+sub;
   else if(gameMode==="melon")sub="🍉 目隠し役と指示役で交代・1人60秒・早く割った方の勝ち　"+sub;
   else if(gameMode==="eat")sub="🍜 5皿完食で勝ち　"+sub;
@@ -2208,12 +2363,13 @@ function beginCountdown(){
   else sub+="・ライフ"+MAXLIFE;
   bigMsg(String(n),sub);sBeep(false);
   var iv=setInterval(function(){
+    if(paused)return; /* countdown waits for resume */
     n--;
     if(state!=="countdown"){clearInterval(iv);return;}
     if(n>0){bigMsg(String(n),"");sBeep(false);}
     else{clearInterval(iv);
       bigMsg(gameMode==="sumo"?"のこった！":(gameMode==="tug"?"引けー！":"GO!"),"",800);
-      sBeep(true);state="playing";raceStartAt=performance.now();
+      sBeep(true);state="playing";raceStartAt=gameNow();
       if(gameMode==="daruma"&&role==="host")hostDarumaPhase("chant");
       if(gameMode==="melon"&&role==="host")hostMelonTurn(1);
       setStatus(modeStatusText());updateBombBtn();updateStaminaUI();updateModeHud();}
@@ -2221,6 +2377,7 @@ function beginCountdown(){
 }
 function endRound(iWon,reason,isDraw){
   if(state==="over"||state==="ended")return;
+  clearPauseLocal();
   state="over";winAnimT=0;closeConfirm();guarding=false;updateStaminaUI();
   document.body.classList.remove("blindfolded");document.body.classList.remove("guiding");
   if(bombEndTimer){clearTimeout(bombEndTimer);bombEndTimer=null;}
@@ -2348,6 +2505,7 @@ function onData(d){
       showEnded("foe");
     return;
   }
+  if(paused&&d.t==="start"){pauseQueue.push(d);return;}
   if(d.t==="start"){
     if(role!=="guest")return;
     if(d.to&&d.to!==myId)return;
@@ -2380,6 +2538,18 @@ function onData(d){
   lastFoeMsgAt=Date.now();
   if(d.t==="ping"){send({t:"pong",ts:d.ts});return;}
   if(d.t==="pong"){var rtt=Date.now()-d.ts;if(rtt>=0&&rtt<3000)rttMs=rttMs*.6+rtt*.4;return;}
+  if(d.t==="pause"){
+    if(d.round!==round)return;
+    if(d.paused&&!paused&&(state==="playing"||state==="countdown"))setPaused(true,"foe");
+    else if(!d.paused&&paused)setPaused(false,"foe");
+    return;
+  }
+  if(paused){
+    /* hold gameplay until resume (state is disposable: a fresh one
+       arrives right after resuming) */
+    if(d.t!=="state")pauseQueue.push(d);
+    return;
+  }
   if(d.t==="state"){
     if(typeof d.seq==="number"){if(d.seq<=foeStateSeq)return;foeStateSeq=d.seq;}
     if($("status").textContent==="あいての接続が不安定です…"&&state==="playing")
@@ -2396,7 +2566,7 @@ function onData(d){
       if(foe.life<=0&&state==="playing"&&gameMode!=="boss"&&!maybeBombDelayEnd())
         endRound(true,"あいてのライフを0にした！");
     }
-    foe.buf.push({x:d.x,z:d.z,yaw:d.yaw,pitch:d.pitch,moving:!!d.moving,at:performance.now()});
+    foe.buf.push({x:d.x,z:d.z,yaw:d.yaw,pitch:d.pitch,moving:!!d.moving,at:gameNow()});
     if(foe.buf.length>12)foe.buf.shift();
     return;
   }
@@ -2415,7 +2585,7 @@ function onData(d){
   }
   if(d.t==="turn"){
     if(role==="host"&&gameMode==="daruma"&&d.round===round&&
-       darumaPhase==="chant"&&performance.now()-darumaPhaseAt>=900)
+       darumaPhase==="chant"&&gameNow()-darumaPhaseAt>=900)
       hostDarumaPhase("turn");
     return;
   }
@@ -2473,12 +2643,12 @@ function onData(d){
     return;
   }
   if(d.t==="swing"){
-    if(gameMode==="melon")foeSwingAt=performance.now();
+    if(gameMode==="melon")foeSwingAt=gameNow();
     return;
   }
   if(d.t==="split"){
     if(role==="host"&&gameMode==="melon"&&d.round===round&&!melonSplitAt){
-      melonSplitAt=performance.now();placeMelon();updateMelonRoles();
+      melonSplitAt=gameNow();placeMelon();updateMelonRoles();
       var pos=melonPos.clone().setY(.8);
       burst(pos,0xff4f6b,60,4.5,1,.3);sBoom(.7);
       bigMsg("割れた！🍉",fmtTime(d.time||0),2200);
@@ -2515,7 +2685,7 @@ function onData(d){
   }
   if(d.t==="toiletSabotage"){
     if(gameMode==="toilet"&&d.round===round){
-      slowUntil=performance.now()+2200;
+      slowUntil=gameNow()+2200;
       bigMsg("💦 水しぶき！","滑って遅くなる…",1300);sThrow();
       burst(me.pos.clone().setY(1.2),0x9fe8ff,36,3,.6,.24);
     }
@@ -2756,7 +2926,7 @@ function modeStatusText(){
     case "box":return "🥊 近づいてパンチ！ガードは長押し";
     case "sumo":return "🤼 押し出せ！土俵際は踏ん張れ";
     case "snow":return "❄️ 雪玉を作って投げよう！";
-    case "tug":return "🪢 連打＋タイミングで引け！";
+    case "tug":return "🪢 「引く！」連打！針が黄色で強い";
     case "daruma":return role===oniRole?"👹 鬼！クリックで振り向く":"🏃 止まれと言われたら止まれ！";
     case "bike":return "🚴 ペダル連打！2周でゴール";
     case "boss":return solo?"🐲 BOTと協力して弱点を狙え！":"🐲 弱点を狙って2人で倒せ！";
@@ -2781,9 +2951,25 @@ function updateModeHud(){
   }
   else if(gameMode==="snow")t="❄️ 雪玉 ×"+snowCount+(making?"　作っています…":(snowCount===0?"　長押しで作って！":""));
   else if(gameMode==="tug"){
-    var bars=Math.round(clamp((ropePos+100)/200,0,1)*10),bar="";
-    for(var i=0;i<=10;i++)bar+=(i===bars?"🚩":"―");
-    t="🪢 "+bar;
+    /* myAdv>0: flag is on my side. The bar always puts あなた on the
+       left and あいて on the right, whichever role/side I am. */
+    var myAdv=(role==="host"?-ropePos:ropePos);
+    var advAbs=Math.round(Math.abs(myAdv)),toGoal=Math.max(0,100-advAbs);
+    t=myAdv>5?"🪢 あなた優勢！勝ちまであと"+toGoal
+      :(myAdv<-5?"🪢 あいて優勢！引いて取り返せ":"🪢 互角！「引く！」連打で引け");
+    var tugLab=$("tugLab"),tugFill=$("tugFill"),tugMark=$("tugFlagMark");
+    if(tugLab){
+      var lt=myAdv>5?"🚩 あなた側へ引けてる！あと"+toGoal
+        :(myAdv<-5?"🚩 あいて側へ引かれてる！あと"+toGoal+"で負け":"🚩 旗は真ん中・互角！");
+      if(tugLab.textContent!==lt)tugLab.textContent=lt;
+    }
+    if(tugFill){
+      var half=Math.abs(myAdv)/2;
+      tugFill.style.left=(myAdv>=0?(50-half):50)+"%";
+      tugFill.style.width=half+"%";
+      tugFill.style.background=myAdv>=0?"#f24e8a":"#17b894";
+    }
+    if(tugMark)tugMark.style.left=(50-myAdv/2)+"%";
   }
   else if(gameMode==="daruma"){
     t=(role===oniRole?"👹 あなたが鬼":"🏃 あなたは進む側")
@@ -2809,7 +2995,7 @@ function updateModeHud(){
       +(eatFull>75?"　満腹…":"");
   }
   else if(gameMode==="melon"){
-    var elapsed=state==="playing"&&melonTurn>0?performance.now()-melonStartAt:0;
+    var elapsed=state==="playing"&&melonTurn>0?gameNow()-melonStartAt:0;
     t="🍉 "+melonTurn+"人目　"+(role===melonAttacker?"🙈 あなたは目隠し役":"📣 あなたは指示役")
       +"　"+fmtTime(elapsed)+" / 1:00";
     var firstT=melonTimes[melonAttacker==="host"?"guest":"host"];
@@ -2827,11 +3013,11 @@ function updateModeHud(){
   else if(gameMode==="bike"){
     var lap=Math.min(2,Math.floor(bikeProg)+1);
     var rank=bikeProg>=foeProg?"1位":"2位";
-    t="🚴 "+lap+"周目　"+rank+"　"+fmtTime(state==="playing"?performance.now()-raceStartAt:0)
+    t="🚴 "+lap+"周目　"+rank+"　"+fmtTime(state==="playing"?gameNow()-raceStartAt:0)
       +"　脚 "+Math.round(bikeStamina)
       +(bikeDraft?"　風除け中":"")
-      +(performance.now()<bikeSpurtUntil?"　スパート！":"")
-      +(performance.now()<fallUntil?"　💫 転倒！":"");
+      +(gameNow()<bikeSpurtUntil?"　スパート！":"")
+      +(gameNow()<fallUntil?"　💫 転倒！":"");
   }
   if(el.textContent!==t)el.textContent=t;
   var fill=$("gaugeFill"),lab=$("gaugeLab"),needle=$("gaugeNeedle");
@@ -2841,16 +3027,21 @@ function updateModeHud(){
       fill.style.width=(making?makeProg*100:snowCount/6*100)+"%";
       lab.textContent=making?"❄️ 雪玉を作っています…":"❄️ 雪玉 "+snowCount+" / 6（長押しで作る）";
     }else if(gameMode==="tug"){
-      fill.style.width=((ropePos+100)/2)+"%";
-      lab.textContent="タイミング！針が黄色ゾーンで引くと強い";
-      var ph=(performance.now()%1100)/1100;
+      /* timing only: the needle + yellow zone. Rope position lives in
+         #tugBar above, so the two never share one bar again. */
+      var ph=(gameNow()%1100)/1100;
       var tri=ph<.5?ph*2:2-ph*2;
       needle.style.left=(tri*100)+"%";
+      var sweet=(tri>=.62&&tri<=.82);
+      $("gaugeWrap").classList.toggle("sweet",sweet);
+      var gl=sweet?"今！針が黄色！「引く！」を押して！"
+        :"タイミング：針が黄色のときに「引く！」";
+      if(lab.textContent!==gl)lab.textContent=gl;
     }else if(gameMode==="bike"){
       fill.style.width=clamp(bikeSpeed/15*100,0,100)+"%";
       lab.textContent="スピード "+Math.round(bikeSpeed*3.6)+" km/h";
     }else if(gameMode==="toilet"){
-      var ph3=(performance.now()%1100)/1100;
+      var ph3=(gameNow()%1100)/1100;
       var tri3=ph3<.5?ph3*2:2-ph3*2;
       needle.style.left=(tri3*100)+"%";
       fill.style.width=(toiletScore[role]/3*100)+"%";
@@ -2864,7 +3055,7 @@ function updateModeHud(){
         :"📡 探知機 "+Math.round(signalLevel*100)+"%　"
           +(signalLevel>=.75?"🔴 とても近い！この辺の山を掘って":(signalLevel>=.5?"🟠 近い":(signalLevel>=.3?"🟡 少し反応":"🔵 遠い")));
     }else if(gameMode==="eat"){
-      var ph2=(performance.now()%1100)/1100;
+      var ph2=(gameNow()%1100)/1100;
       var tri2=ph2<.5?ph2*2:2-ph2*2;
       needle.style.left=(tri2*100)+"%";
       fill.style.width=eatChewed+"%";
@@ -2914,7 +3105,7 @@ function handleFoePunch(d){
   if(gameMode!=="box"&&gameMode!=="sumo")return;
   if(state!=="playing"&&state!=="countdown")return;
   if(!d.o||!d.d)return;
-  var now=performance.now();
+  var now=gameNow();
   var key=d.from+":p"+d.id;
   if(seenShots[key])return;
   seenShots[key]=now;
@@ -3087,11 +3278,16 @@ function tryPull(now){
   lastPullAt=now;pullAnimAt=now;audio();
   var q=tugQuality(now);
   var power=(.45+q*1.05);
-  if(stamina>=7){stamina-=7;lastStamUseAt=now;}
+  var tired=stamina<7;
+  if(!tired){stamina-=7;lastStamUseAt=now;}
   else power*=.35;
   updateStaminaUI();
   sPunch(.8,q>=1);
-  if(q>=1)setStatus("ナイス！ぐっと引いた！");
+  /* visual feedback for every pull, so it reads with the sound off */
+  if(tired)setStatus("😮‍💨 スタミナ切れ！少し待つと回復するよ");
+  else if(q>=1)setStatus("💪 黄色！ぐっと引いた！");
+  else if(q>=.55)setStatus("🪢 引いた！黄色だともっと強い");
+  else setStatus("🪢 弱い…針が黄色のときに押して");
   send({t:"pull",p:Math.round(power*100)/100,round:round});
   if(role==="host"){
     ropePos=clamp(ropePos-power*2.3,-100,100);
@@ -3101,7 +3297,7 @@ function tryPull(now){
 }
 function handlePull(d){
   if(gameMode!=="tug"||d.round!==round)return;
-  foePullAt=performance.now();
+  foePullAt=gameNow();
   if(role==="host"&&state==="playing"){
     var p=clamp(d.p||0,0,2);
     ropePos=clamp(ropePos+p*2.3,-100,100);
@@ -3112,14 +3308,14 @@ function handlePull(d){
 /* ---- daruma ---- */
 function hostDarumaPhase(phase){
   if(role!=="host")return;
-  darumaPhase=phase;darumaPhaseAt=performance.now();
+  darumaPhase=phase;darumaPhaseAt=gameNow();
   send({t:"daruma",phase:phase,strikes:strikes,round:round});
   applyDarumaPhase(phase);
 }
 function applyDarumaPhase(phase){
-  darumaPhase=phase;darumaPhaseAt=performance.now();
+  darumaPhase=phase;darumaPhaseAt=gameNow();
   if(phase==="turn"){
-    turnGraceUntil=performance.now()+220;
+    turnGraceUntil=gameNow()+220;
     bigMsg("止まれ！！","動いたらスタートに戻るよ",1100);sBeep(true);
   }else if(phase==="chant"){
     bigMsg("だるまさんが…","ころんだ！の間に進め",1200);sBeep(false);
@@ -3175,7 +3371,7 @@ function tryPedal(now){
   /* rhythm beats mashing: a steady ~300ms cadence is strongest */
   var power=interval<190?.45:(interval>=240&&interval<=470?1.45:1.0);
   if(bikeDraft)power*=1.4;
-  if(performance.now()<bikeSpurtUntil)power*=1.35;
+  if(gameNow()<bikeSpurtUntil)power*=1.35;
   if(power>1.2&&bikeSpeed>3)setStatus("いいリズム！");
   bikeSpeed=Math.min(15,bikeSpeed+1.15*power);
   tone(300+bikeSpeed*30,200,.07,"triangle",.05);
@@ -3409,8 +3605,8 @@ function resetBoss(){
   bossTargetPos=bossPos.clone();
   bossYaw=0;bossDead=false;bossHitFlashT=0;
   bossTargetRole=Math.random()<.5?"host":"guest";
-  bossNextAtkAt=performance.now()+2200;
-  bossNextTargetAt=performance.now()+3000;
+  bossNextAtkAt=gameNow()+2200;
+  bossNextTargetAt=gameNow()+3000;
   bossChargeVel=null;seenBossAtk={};
   bossShots.forEach(function(b){scene.remove(b.mesh);});bossShots=[];
   bossAoes.forEach(function(a){scene.remove(a.mesh);});bossAoes=[];
@@ -3442,6 +3638,7 @@ function spawnBossShot(origin,vel,kind,targetRole){
     targetRole:targetRole,life:5});
 }
 function bossFire(kind){
+  if(paused)return;
   /* host decides and broadcasts; both sides simulate the projectiles */
   var target=bossTargetPlayerPos().clone().setY(1.1);
   var origin=bossPos.clone();origin.y+=1.6*bossDef().scale;
@@ -3504,7 +3701,7 @@ function spawnBossAoe(x,z,r){
     new THREE.MeshBasicMaterial({color:0xff3355,transparent:true,opacity:.16,
       depthWrite:false}));
   fill.rotation.x=-Math.PI/2;fill.position.set(x,.05,z);scene.add(fill);
-  bossAoes.push({x:x,z:z,r:r,mesh:mesh,fill:fill,at:performance.now()+950});
+  bossAoes.push({x:x,z:z,r:r,mesh:mesh,fill:fill,at:gameNow()+950});
   tone(660,660,.12,"square",.1);
 }
 function updateBossHost(dt,now){
@@ -3665,8 +3862,8 @@ function updateBossClient(dt,now){
       continue;
     }
     if(!dead&&solo&&state==="playing"&&foe.life>0&&
-       performance.now()>botBossHurtAt&&segCapsule(prev,b.pos,foe.pos)){
-      botBossHurtAt=performance.now()+700;
+       gameNow()>botBossHurtAt&&segCapsule(prev,b.pos,foe.pos)){
+      botBossHurtAt=gameNow()+700;
       foe.life=Math.max(0,foe.life-1);updateHearts();foeHitT=.35;
       burst(foe.pos.clone().setY(1.3),0xff5f6b,24,2.6,.5,.24);
       if(foe.life<=0)setStatus("なかまBOTが倒れた…あとは任せた！");
@@ -3728,7 +3925,7 @@ function adoptMelon(m){
   melonTurn=m.turn||0;melonAttacker=m.attacker||"host";
   if(m.pos)melonPos=new THREE.Vector3(m.pos[0],0,m.pos[1]);
   if(m.times)melonTimes=m.times;
-  melonSplitAt=m.split?performance.now():0;
+  melonSplitAt=m.split?gameNow():0;
   placeMelon();updateMelonRoles();
 }
 function placeMelon(){
@@ -3767,18 +3964,18 @@ function hostMelonTurn(turn){
   melonTurn=turn;
   melonAttacker=turn===1?"host":"guest";
   melonPos=randomMelonPos();melonSplitAt=0;
-  melonStartAt=performance.now();
+  melonStartAt=gameNow();
   send({t:"melon",round:round,state:melonState()});
   applyMelonTurn();
 }
 function applyMelonTurn(){
-  melonStartAt=performance.now();
+  melonStartAt=gameNow();
   melonSpawnPos();placeMelon();updateMelonRoles();
   if(solo){ /* BOT takes the other role's start position */
     if(melonAttacker==="guest"){botPos.set(0,0,12);botYaw=0;botGuideCmd="";botSwingQueued=false;}
     else{botPos.set(7.5,0,8.5);botYaw=Math.atan2(7.5,8.5);}
     botVel.set(0,0,0);
-    foe.buf=[{x:botPos.x,z:botPos.z,yaw:botYaw,pitch:0,moving:false,at:performance.now()}];
+    foe.buf=[{x:botPos.x,z:botPos.z,yaw:botYaw,pitch:0,moving:false,at:gameNow()}];
   }
   $("guideMsg").style.display="none";
   bigMsg(role===melonAttacker?"🙈 あなたの番！":"📣 指示してあげて！",
@@ -3790,9 +3987,12 @@ function melonTurnDone(timeMs){
   /* host only */
   melonTimes[melonAttacker]=timeMs;
   if(melonTurn===1){
-    setTimeout(function(){
-      if(state==="playing"&&gameMode==="melon")hostMelonTurn(2);
-    },2200);
+    (function nextTurn(){
+      setTimeout(function(){
+        if(paused){nextTurn();return;}
+        if(state==="playing"&&gameMode==="melon")hostMelonTurn(2);
+      },2200);
+    })();
   }else{
     var h=melonTimes.host,g=melonTimes.guest;
     var hOk=h!=null&&h<=60000,gOk=g!=null&&g<=60000;
@@ -3885,7 +4085,7 @@ function eatBlocked(now){
   return false;
 }
 function eatBite(){
-  var now=performance.now();
+  var now=gameNow();
   if(eatBlocked(now))return;
   if(eatMouth>45){setStatus("口がいっぱい！噛んで！");return;}
   audio();eatAnimAt=now;
@@ -3895,7 +4095,7 @@ function eatBite(){
   updateModeHud();
 }
 function eatChew(){
-  var now=performance.now();
+  var now=gameNow();
   if(eatBlocked(now))return;
   if(eatMouth<=0){setStatus("まず食べて！");return;}
   audio();eatAnimAt=now;
@@ -3907,7 +4107,7 @@ function eatChew(){
   updateModeHud();
 }
 function eatSwallow(){
-  var now=performance.now();
+  var now=gameNow();
   if(gameMode!=="eat"||state!=="playing"||now<eatChokeUntil)return;
   if(eatMouth<=0){setStatus("口が空だよ");return;}
   audio();eatAnimAt=now;
@@ -3936,7 +4136,7 @@ function eatSwallow(){
   updateEatFoodMeshes();updateModeHud();sendState(false);
 }
 function eatWater(){
-  var now=performance.now();
+  var now=gameNow();
   if(gameMode!=="eat"||state!=="playing"||now<eatWaterReadyAt)return;
   audio();eatWaterReadyAt=now+2600;eatAnimAt=now;
   eatHeat=Math.max(0,eatHeat-42);
@@ -3947,7 +4147,7 @@ function eatWater(){
   updateModeHud();
 }
 function eatSabotage(){
-  var now=performance.now();
+  var now=gameNow();
   if(gameMode!=="eat"||state!=="playing"||now<eatSabotageReadyAt)return;
   if(eatProg>=foeProg*100){setStatus("妨害は負けてるときだけ！");return;}
   audio();eatSabotageReadyAt=now+12000;
@@ -4032,7 +4232,7 @@ function applyToiletAction(id,tool,quality,fromRole){
   /* host authoritative */
   if(role!=="host"||state!=="playing")return;
   var t=toilets[id];if(!t||t.stage>=4)return;
-  var now=performance.now();
+  var now=gameNow();
   var ok=false;
   if(tool==="spray"&&t.stage===0){t.stage=1;t.soakUntil=now+3200;ok=true;}
   else if(tool==="brush"&&t.stage===1&&now>=t.soakUntil){
@@ -4070,7 +4270,7 @@ function toiletFeedback(t,ok){
 }
 function useToiletTool(){
   if(gameMode!=="toilet"||state!=="playing"||confirmOpen)return;
-  var now=performance.now();
+  var now=gameNow();
   if(now<slowUntil)return;
   var t=nearestToilet();
   if(!t){setStatus("トイレに近づいてね");return;}
@@ -4083,7 +4283,7 @@ function useToiletTool(){
   else send({t:"clean",id:t.id,tool:toiletTool,q:q,round:round});
 }
 function toiletSabotage(){
-  var now=performance.now();
+  var now=gameNow();
   if(gameMode!=="toilet"||state!=="playing"||now<toiletSabotageReadyAt)return;
   if(Math.hypot(me.pos.x-foe.pos.x,me.pos.z-foe.pos.z)>9){
     setStatus("妨害は相手に近づいてから！");return;
@@ -4202,7 +4402,7 @@ function applyDigResult(id,type,byRole){
   }else if(type==="trap"){
     burst(pos,0xff5f6b,45,4.5,.8,.28);sBoom(.8);
     if(byRole===role){
-      stunUntil=performance.now()+2000;shake=Math.min(shake+1,1.5);
+      stunUntil=gameNow()+2000;shake=Math.min(shake+1,1.5);
       bigMsg("💥 罠だ！","びっくりして動けない…",1500);
     }else setStatus("相手が罠を掘った！チャンス！");
   }else{
@@ -4237,14 +4437,15 @@ function renderToolPad(){
 }
 /* generic primary-button press for mash modes */
 function modeActionPress(){
-  var now=performance.now();
+  if(paused)return;
+  var now=gameNow();
   if(gameMode==="eat")eatChew();
   else if(gameMode==="tug")tryPull(now);
   else if(gameMode==="bike")tryPedal(now);
   else if(gameMode==="daruma")tryTurn(now);
 }
 function rewindPos(){
-  var back=clamp(150+rttMs/2,150,450),target=performance.now()-back;
+  var back=clamp(150+rttMs/2,150,450),target=gameNow()-back;
   if(!myHist.length)return me.pos;
   var a=myHist[0],b=myHist[myHist.length-1];
   if(target<=a.at)return a;
@@ -4269,7 +4470,7 @@ function handleFoeShot(d){
       new THREE.Vector3(d.d[0],d.d[1],d.d[2]).normalize(),0x2fd6b5,false,d.id);
     return;
   }
-  var now=performance.now();
+  var now=gameNow();
   var shotKey=d.from+":"+d.id;
   if(seenShots[shotKey])return;            // de-dupe
   seenShots[shotKey]=now;
@@ -4379,11 +4580,11 @@ function spawnBomb(origin,vel,mine,id){
   scene.add(trail);
   bombs.push({pos:origin.clone(),vel:vel.clone(),mesh:mesh,trail:trail,
     trailPts:[origin.clone()],fuse:BOMB_FUSE,mine:mine,id:id,
-    nextBeep:performance.now()+250,spin:Math.random()*6});
+    nextBeep:gameNow()+250,spin:Math.random()*6});
 }
 function throwBomb(){
   if(gameMode!=="shoot")return;
-  if(state!=="playing"||confirmOpen||myBombLeft<=0||me.life<=0||foe.life<=0)return;
+  if(state!=="playing"||confirmOpen||paused||myBombLeft<=0||me.life<=0||foe.life<=0)return;
   audio();
   myBombLeft--;updateBombBtn();
   var camDir=new THREE.Vector3();camera.getWorldDirection(camDir);
@@ -4425,7 +4626,7 @@ function handleFoeBomb(d){
   },1600);
 }
 function explodeBomb(b){
-  lastBombBoomAt=performance.now();
+  lastBombBoomAt=gameNow();
   var pos=b.pos.clone();pos.y=Math.max(pos.y,.25);
   burst(pos,0xff9e5f,55,5.5,.8,.32);
   burst(pos,0xffd23f,45,4,.7,.28);
@@ -4471,7 +4672,7 @@ function explodeBomb(b){
    before deciding win/lose/draw, instead of each side declaring itself
    the winner. Also used when a gun/spear kill lands while a bomb is live. */
 function maybeBombDelayEnd(){
-  if(bombs.length>0||performance.now()-lastBombBoomAt<750){
+  if(bombs.length>0||gameNow()-lastBombBoomAt<750){
     scheduleBombEndCheck();return true;
   }
   return false;
@@ -4481,6 +4682,7 @@ function scheduleBombEndCheck(){
   bombEndPending=true;
   bombEndTimer=setTimeout(function(){
     bombEndTimer=null;bombEndPending=false;
+    if(paused){scheduleBombEndCheck();return;}
     if(state!=="playing")return;
     if(bombs.length>0){scheduleBombEndCheck();return;}
     if(me.life<=0&&foe.life<=0)endRound(false,"爆弾で両者ダウン！",true);
@@ -4538,6 +4740,53 @@ function updateBombs(dt,now){
   }
 }
 
+/* ============ pause (synced in 2P, local in solo) ============ */
+function clearPauseInputs(){
+  firing=false;firingR=false;keys={};dashTouch=false;guardTouch=false;
+  if(typeof stickVec!=="undefined"){stickVec.x=0;stickVec.y=0;}
+}
+function setPaused(v,by){
+  if(v===paused)return;
+  if(v){
+    paused=true;pauseBy=by||"me";pauseStartedReal=performance.now();
+    clearPauseInputs();closeConfirm();
+    if(document.pointerLockElement)document.exitPointerLock();
+    $("pauseText").textContent=solo
+      ?"1人練習を止めています。再開すると続きから始まるよ。"
+      :(pauseBy==="foe"
+        ?"相手が一時停止しました。再開すると2人同時に続きから始まるよ。"
+        :"相手の画面にも「一時停止中」と表示されています。再開すると2人同時に続きから始まるよ。");
+    $("pauseWrap").classList.add("open");
+    setStatus("⏸ 一時停止中");
+  }else{
+    pausedTotalMs+=performance.now()-pauseStartedReal;
+    paused=false;pauseBy=null;clearPauseInputs();
+    $("pauseWrap").classList.remove("open");
+    if(state==="playing")setStatus(modeStatusText());
+    else if(state==="countdown")setStatus("まもなく開始！");
+    /* gameplay that arrived while paused, in order */
+    var q=pauseQueue;pauseQueue=[];
+    q.forEach(function(d){onData(d);});
+  }
+}
+function requestPause(){
+  if(paused||(state!=="playing"&&state!=="countdown"))return;
+  audio();setPaused(true,"me");
+  send({t:"pause",paused:true,round:round});
+}
+function requestResume(){
+  if(!paused)return;
+  audio();setPaused(false,"me");
+  send({t:"pause",paused:false,round:round});
+}
+/* round/room transitions drop any pause without syncing a resume */
+function clearPauseLocal(){
+  if(!paused)return;
+  pausedTotalMs+=performance.now()-pauseStartedReal;
+  paused=false;pauseBy=null;pauseQueue=[];
+  var w=$("pauseWrap");if(w)w.classList.remove("open");
+}
+
 /* ============ end / quit ============ */
 function openConfirm(){
   if(state==="ended"||confirmOpen)return;
@@ -4557,6 +4806,7 @@ function closeConfirm(){
   var w=$("confirmWrap");if(w)w.classList.remove("open");
 }
 function showEnded(who){
+  clearPauseLocal();
   closeConfirm();
   state="ended";firing=false;keys={};
   document.body.classList.remove("inmatch");document.body.classList.remove("playing");
@@ -4597,6 +4847,11 @@ function quitGame(){
 
 /* ============ input ============ */
 addEventListener("keydown",function(e){
+  if(e.code==="KeyP"&&!e.repeat){
+    if(paused)requestResume();else requestPause();
+    return;
+  }
+  if(paused)return;
   keys[e.code]=true;
   if(e.code==="Space"){e.preventDefault();if(!e.repeat)modeActionPress();}
   if(e.code==="KeyG"&&!e.repeat){throwBomb();toiletSabotage();}
@@ -4680,12 +4935,12 @@ $("newRoomBtn").addEventListener("click",function(){
   audio();
   enterRoom("new");
 });
-$("copyBtn").addEventListener("click",function(){
+function copyInvite(btn,label){
   audio();
-  var url=inviteURL(),btn=$("copyBtn");
+  var url=inviteURL();
   function done(ok){
     btn.textContent=ok?"✅ コピーできた！相手に送ってね":"コピーできなかった…もう一度押してね";
-    setTimeout(function(){btn.textContent="🔗 招待リンクをコピー";},2600);
+    setTimeout(function(){btn.textContent=label;},2600);
   }
   // Safari: synchronous copy inside the tap gesture is the most reliable path
   var ok=false;
@@ -4703,6 +4958,12 @@ $("copyBtn").addEventListener("click",function(){
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(url).then(function(){done(true);},function(){done(false);});
   }else done(false);
+}
+$("copyBtn").addEventListener("click",function(){
+  copyInvite($("copyBtn"),"🔗 招待リンクをコピー");
+});
+$("copyBtnTop").addEventListener("click",function(){
+  copyInvite($("copyBtnTop"),"🔗 招待リンクをコピー");
 });
 $("rematchBtn").addEventListener("click",function(){
   audio();
@@ -4722,6 +4983,8 @@ $("bombBtn").addEventListener("pointerdown",function(e){
 document.querySelectorAll(".endOpenBtn").forEach(function(btn){
   btn.addEventListener("click",function(){openConfirm();});
 });
+$("pauseBtn").addEventListener("click",function(){requestPause();});
+$("resumeBtn").addEventListener("click",function(){requestResume();});
 $("confirmCancelBtn").addEventListener("click",function(){audio();closeConfirm();});
 $("confirmEndBtn").addEventListener("click",function(){quitGame();});
 $("endedNewBtn").addEventListener("click",function(){audio();enterRoom("new");});
@@ -4761,7 +5024,7 @@ var botToiletId=-1,botActAt=0;
 var botTurnAt=0,botMistakeUntil=0,botCaughtAt=0;
 var botCheckPos=new THREE.Vector3(),botCheckAt=0,botSideUntil=0,botSideDir=1;
 function startSolo(){
-  audio();lobbyError("");quitToken++;closeConfirm();
+  audio();lobbyError("");quitToken++;closeConfirm();clearPauseLocal();
   destroyNet(true); /* leave any 2P room cleanly */
   solo=true;role="host";foeId="bot";lastFoeMsgAt=Date.now();
   round=0;swapSides=false;darumaTurn=0;scoreCountedRound=0;
@@ -4775,12 +5038,12 @@ function startSolo(){
 }
 function botResetRound(){
   botPos.copy(foe.pos);botYaw=foe.yaw;botVel.set(0,0,0);
-  botNextAtkAt=performance.now()+1400;botStrafe=Math.random()<.5?-1:1;
+  botNextAtkAt=gameNow()+1400;botStrafe=Math.random()<.5?-1:1;
   botStrafeAt=0;botGuardUntil=0;botStunUntil=0;botStamina=100;
   botSnow=3;botMakingUntil=0;foeMaking=false;foeGuarding=false;
   botBombUsed=false;botBossHurtAt=0;botSlowUntil=0;
   botTheta=0;botLane=1.1;botSpeed=0;foeProg=0;
-  botEatProg=0;botEatDelayUntil=0;botSabotageAt=performance.now()+9000;
+  botEatProg=0;botEatDelayUntil=0;botSabotageAt=gameNow()+9000;
   botGuideCmd="";botSwingQueued=false;botGuideSentAt=0;botGuideLastCmd="";
   botDigId=-1;botDigProg=0;
   botDigOrder=digSpots.map(function(sp){return sp.id;})
@@ -4788,8 +5051,8 @@ function botResetRound(){
   botToiletId=-1;botActAt=0;botTurnAt=0;botMistakeUntil=0;botCaughtAt=0;
   botCheckAt=0;botSideUntil=0;
   foeChar.visible=true;
-  foe.buf=[{x:botPos.x,z:botPos.z,yaw:botYaw,pitch:0,moving:false,at:performance.now()}];
-  botSample(performance.now(),false);
+  foe.buf=[{x:botPos.x,z:botPos.z,yaw:botYaw,pitch:0,moving:false,at:gameNow()}];
+  botSample(gameNow(),false);
 }
 function botSample(now,moving){
   foe.buf.push({x:botPos.x,z:botPos.z,yaw:botYaw,pitch:0,moving:!!moving,at:now});
@@ -4806,7 +5069,8 @@ function botDamage(amount,id,extra){
 }
 /* player's outgoing traffic, judged against the BOT */
 function soloIntercept(obj){
-  var now=performance.now();
+  if(obj.t==="pause")return; /* solo pause is local only */
+  var now=gameNow();
   if(obj.t==="shot"&&gameMode==="shoot"&&state==="playing"&&foe.life>0&&obj.o&&obj.d){
     var o=new THREE.Vector3(obj.o[0],obj.o[1],obj.o[2]);
     var d=new THREE.Vector3(obj.d[0],obj.d[1],obj.d[2]).normalize();
@@ -4874,7 +5138,7 @@ function botFace(x,z,dt,rate){
 function botMoveToward(x,z,speed,dt,stopDist){
   var dx=x-botPos.x,dz=z-botPos.z,dist=Math.hypot(dx,dz);
   if(dist<=(stopDist||0))return dist;
-  var now=performance.now();
+  var now=gameNow();
   /* stuck on a cover block? sidestep around it for a moment */
   if(now<botSideUntil){
     botPos.x+=(-dz/dist)*botSideDir*speed*dt;
@@ -5191,14 +5455,16 @@ function updateBot(dt,now){
 }
 
 /* ============ main loop ============ */
-var lastT=performance.now(),lastStateSentAt=0,menuOrbit=0;
+var lastT=gameNow(),lastStateSentAt=0,menuOrbit=0;
 function angleLerp(a,b,t){var d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return a+d*t;}
-function frame(now){
+function frame(){
   requestAnimationFrame(frame);
+  var now=gameNow();
   var dt=Math.min((now-lastT)/1000,.05);lastT=now;
   try{step(dt,now);hideErr();}catch(err){showErr(err,true);}
 }
 function step(dt,now){
+  if(paused){renderer.render(scene,camera);return;}
   var inGame=(state==="playing"||state==="waiting"||state==="countdown"||state==="over");
   /* movement */
   var moving=false;
@@ -5683,6 +5949,9 @@ function step(dt,now){
   var endBtnEl=$("endBtn");
   if((endBtnEl.style.display==="block")!==showEnd)
     endBtnEl.style.display=showEnd?"block":"none";
+  var pauseBtnEl=$("pauseBtn");
+  if(pauseBtnEl&&(pauseBtnEl.style.display==="block")!==showEnd)
+    pauseBtnEl.style.display=showEnd?"block":"none";
   var canBomb=(gameMode==="shoot"&&state==="playing"&&myBombLeft>0);
   if($("bombBtn").disabled===canBomb)updateBombBtn();
   updateBullets(dt);
